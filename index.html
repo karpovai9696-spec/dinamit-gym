@@ -471,15 +471,24 @@
   @media (max-width: 520px) { .why-grid { grid-template-columns: 1fr; } }
 
   /* ---------- Движение ---------- */
-  .reveal { transition: opacity .55s cubic-bezier(.22,.61,.36,1), transform .55s cubic-bezier(.22,.61,.36,1); }
-  html.js .reveal { opacity: 0; transform: translateY(14px); }
+  :root { --reveal-y: 22px; --reveal-t: .6s; }
+  .reveal {
+    transition: opacity var(--reveal-t) cubic-bezier(.22,.61,.36,1),
+                transform var(--reveal-t) cubic-bezier(.22,.61,.36,1);
+  }
+  html.js .reveal { opacity: 0; transform: translateY(var(--reveal-y)); }
   html.js .reveal.is-in { opacity: 1; transform: none; }
+  html.js .reveal img { transform: scale(1.03); transition: transform .8s cubic-bezier(.22,.61,.36,1); }
+  html.js .reveal.is-in img { transform: none; }
   .btn:hover { transform: translateY(-1px); }
   .btn:active { transform: translateY(0); }
   .dir-card, .coach-card, .price-card, .c-card { transition: border-color .2s, transform .25s cubic-bezier(.22,.61,.36,1); }
   .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: translateY(-3px); }
+  /* При reduce убираем движение, но оставляем мягкое появление:
+     сайт не «мёртвый», а вестибулярную нагрузку не создаёт. */
   @media (prefers-reduced-motion: reduce) {
-    html.js .reveal { opacity: 1; transform: none; transition: none; }
+    :root { --reveal-y: 0px; --reveal-t: .3s; }
+    html.js .reveal img { transform: none; }
     .btn:hover, .btn:active, .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: none; }
   }
 
@@ -1078,8 +1087,7 @@
 
   // Появление блоков: opacity + сдвиг, без библиотек.
   // Класс .reveal вешается только из JS — если скрипт не выполнился, текст виден сразу.
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window) {
     const autoReveal = document.querySelectorAll('.sec-label, .sec-title, .sec-sub, .lead-form, .map, .table-wrap')
     const staggered = document.querySelectorAll('[data-stagger] > *')
     const all = [...autoReveal, ...staggered]
