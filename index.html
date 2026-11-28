@@ -6,18 +6,18 @@
 <meta name="theme-color" content="#17130F" />
 <!-- Соцсети и поисковики -->
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Тренажёрный зал «Динамит»" />
+<meta property="og:site_name" content="Dynamite Gym" />
 <meta property="og:locale" content="ru_RU" />
 <meta property="og:url" content="https://karpovai9696-spec.github.io/dinamit-gym/" />
-<meta property="og:title" content="«Динамит» — тренажёрный зал в Казани" />
+<meta property="og:title" content="Dynamite Gym — тренажёрный зал в Казани" />
 <meta property="og:description" content="Ямашева, 71А. Силовые тренажёры, свободные веса, бокс, ММА, детские группы. Первая тренировка бесплатно." />
 <meta property="og:image" content="https://karpovai9696-spec.github.io/dinamit-gym/assets/og-cover.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Тренажёрный зал «Динамит»: силовые рамы и блины у кирпичных колонн" />
+<meta property="og:image:alt" content="Тренажёрный зал Dynamite Gym: силовые тренажёры и гантельные стойки" />
 <meta name="twitter:card" content="summary_large_image" />
-<title>Тренажёрный зал «Динамит» в Казани — Ямашева, 71А</title>
-<meta name="description" content="Тренажёрный зал «Динамит» на Ямашева, 71А в Казани. Силовые тренажёры, свободные веса, бокс, ММА, детские группы. Первая тренировка бесплатно." />
+<title>Тренажёрный зал Dynamite Gym в Казани — Ямашева, 71А</title>
+<meta name="description" content="Тренажёрный зал Dynamite Gym на Ямашева, 71А в Казани. Силовые тренажёры, свободные веса, бокс, ММА, детские группы. Первая тренировка бесплатно." />
 <script>
   /* Тема — по настройке браузера. Ручной выбор запоминается и перекрывает систему.
      Скрипт стоит до CSS: страница сразу красится в нужный цвет, без вспышки. */
@@ -39,8 +39,8 @@
 {
   "@context": "https://schema.org",
   "@type": "HealthClub",
-  "name": "Динамит",
-  "alternateName": "Dynamite Gym",
+  "name": "Dynamite Gym",
+  "alternateName": "Динамит",
   "description": "Тренажёрный зал в Казани: силовые тренажёры, свободные веса, кардиозона, работа с тренером, группы бокса, кикбоксинга, ММА и детские группы.",
   "url": "https://karpovai9696-spec.github.io/dinamit-gym/",
   "image": "https://karpovai9696-spec.github.io/dinamit-gym/assets/og-cover.jpg",
@@ -245,7 +245,7 @@
   .header-in { display: flex; align-items: center; gap: 32px; height: 72px; }
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
   .logo-mark { width: 12px; height: 12px; background: var(--accent); border-radius: 3px; }
-  .logo-text { font-family: var(--font-display); font-size: 21px; letter-spacing: 0.08em; }
+  .logo-text { font-family: var(--font-display); font-size: 17px; letter-spacing: 0.06em; }
   .nav { display: flex; gap: 28px; margin-left: auto; }
   .nav a {
     color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600;
@@ -361,6 +361,8 @@
   }
   @keyframes kin-rise { from { transform: translateY(115%); } to { transform: translateY(0); } }
     .coach-photo img { filter: grayscale(1); transition: filter .45s ease, transform .45s ease; }
+  /* на тач-устройствах hover нет: иначе портреты навсегда остаются ч/б */
+  @media (hover: none) { .coach-photo img { filter: none; } }
   .coach-card:hover .coach-photo img { filter: grayscale(0); transform: scale(1.03); }
     /* ---------- Бегущая строка ---------- */
   .ticker {
@@ -445,6 +447,8 @@
   .coach-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
   .coach-photo { aspect-ratio: 3 / 4; background: var(--raised); overflow: hidden; }
   .coach-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .coach-link { display: block; color: inherit; text-decoration: none; }
+  .coach-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .coach-body { padding: 16px 18px 20px; border-top: 1px solid var(--hairline); }
   .coach-name { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.02em; line-height: 1.15; }
   .coach-tag { color: var(--muted); font-size: 13px; margin-top: 4px; }
@@ -496,6 +500,29 @@
   .why-desc { color: var(--muted); font-size: 14px; }
   @media (max-width: 900px) { .why-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .why-grid { grid-template-columns: 1fr; } }
+
+
+  /* ---------- Мобильные карусели: свайп вместо длинной страницы ---------- */
+  @media (max-width: 720px) {
+    .about-photos, .dir-grid, .coach-grid, .price-grid {
+      display: flex; flex-wrap: nowrap; gap: 12px;
+      overflow-x: auto; overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      margin-inline: -24px; padding: 0 24px 10px;
+      scrollbar-width: none;
+    }
+    .about-photos::-webkit-scrollbar, .dir-grid::-webkit-scrollbar,
+    .coach-grid::-webkit-scrollbar, .price-grid::-webkit-scrollbar { display: none; }
+    .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * {
+      flex: 0 0 78%; scroll-snap-align: start;
+    }
+    .about-photos .ph-main { grid-column: auto; aspect-ratio: 16 / 10; }
+    .price-grid { max-width: none; }
+    .coach-name { font-size: 17px; }
+  }
+  @media (max-width: 420px) {
+    .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * { flex-basis: 84%; }
+  }
 
   /* ---------- Движение ---------- */
   /* Анимации включены всегда: настройка prefers-reduced-motion намеренно игнорируется. */
@@ -613,7 +640,7 @@
   <div class="container header-in">
     <a class="logo" href="#top">
       <span class="logo-mark" aria-hidden="true"></span>
-      <span class="logo-text">ДИНАМИТ</span>
+      <span class="logo-text">DYNAMITE GYM</span>
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#about">Зал</a>
@@ -772,74 +799,94 @@
     <p class="sec-sub">Часть команды — десять человек из зала на Ямашева. Регалии, стаж и специализацию добавим, когда пришлёте данные.</p>
     <div class="coach-grid" data-stagger>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-01.html">
         <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="Айрат Самерханов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Айрат Самерханов</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-02.html">
         <div class="coach-photo"><img src="assets/trainers/t-02.webp" alt="Александр Садовников — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-02.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Александр Садовников</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-03.html">
         <div class="coach-photo"><img src="assets/trainers/t-03.webp" alt="Александр Семенов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-03.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Александр Семенов</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-04.html">
         <div class="coach-photo"><img src="assets/trainers/t-04.webp" alt="Алексей Сунейкин — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-04.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Алексей Сунейкин</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-05.html">
         <div class="coach-photo"><img src="assets/trainers/t-05.webp" alt="Антон Никонов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-05.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Антон Никонов</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-06.html">
         <div class="coach-photo"><img src="assets/trainers/t-06.webp" alt="Алена Ганина — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-06.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Алена Ганина</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-07.html">
         <div class="coach-photo"><img src="assets/trainers/t-07.webp" alt="Алена Лисовец — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-07.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Алена Лисовец</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-08.html">
         <div class="coach-photo"><img src="assets/trainers/t-08.webp" alt="Валерия Кабулова — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-08.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Валерия Кабулова</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-09.html">
         <div class="coach-photo"><img src="assets/trainers/t-09.webp" alt="Виктория Ермакова — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-09.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Виктория Ермакова</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
       <article class="coach-card">
+        <a class="coach-link" href="trainer-t-10.html">
         <div class="coach-photo"><img src="assets/trainers/t-10.webp" alt="Дмитрий Титов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-10.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Дмитрий Титов</h3>
           <p class="coach-tag">Тренер</p>
         </div>
+        </a>
       </article>
     </div>
   </div>
@@ -1059,7 +1106,7 @@
 <!-- ==================== ФУТЕР ==================== -->
 <footer class="footer">
   <div class="container">
-    <div class="footer-logo"><span class="logo-mark" aria-hidden="true"></span>ДИНАМИТ</div>
+    <div class="footer-logo"><span class="logo-mark" aria-hidden="true"></span>DYNAMITE GYM</div>
     <p class="footer-note">Тренажёрный зал • Казань • © 2026</p>
   </div>
 </footer>
