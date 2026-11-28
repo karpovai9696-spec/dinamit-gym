@@ -295,7 +295,12 @@ try {
 
   // фото
   await evalJs(`document.querySelector('#tabs [data-tab="photos"]').click()`);
-  await sleep(1200);
+  await sleep(600);
+  for (let i = 0; i < 20; i++) {
+    const pending = await evalJs(`Array.from(document.querySelectorAll('[data-photo] img')).filter(i => !i.complete || i.naturalWidth === 0).length`);
+    if (!pending) break;
+    await sleep(500);
+  }
   const imgs = await evalJs(`Array.from(document.querySelectorAll('[data-photo] img')).map(i => ({src: i.getAttribute('src'), w: i.naturalWidth}))`);
   check('фото: картинки грузятся с сервера API',
     Array.isArray(imgs) && imgs.length === 10 && imgs.every((i) => i.w > 0),

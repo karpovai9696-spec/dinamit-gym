@@ -171,14 +171,14 @@ CORS открыт только для `https://karpovai9696-spec.github.io` и �
 GitHub Pages админку не обслуживает — это Python-сервис, а Pages умеет только
 статику. Поэтому наружу она выходит HTTPS-туннелем с сервера:
 
-- `admin/tunnel-public.sh` поднимает Cloudflare quick tunnel к `127.0.0.1:8097`
-  (аккаунт не нужен), адрес пишет в `logs/public-url.txt`, cron проверяет
-  процесс раз в минуту и поднимает заново;
-- адрес `https://<случайное-имя>.trycloudflare.com` меняется при перезапуске
-  туннеля или сервера — актуальный всегда в `logs/public-url.txt`;
-- стабильное имя без третьих лиц — Tailscale Funnel
-  (`tailscale funnel --bg 8097` после включения Funnel в консоли Tailscale),
-  тогда `tunnel-public.sh` можно выключить.
+- основной адрес — Tailscale Funnel: `https://fitwave-227.tail55a726.ts.net/`
+  → `127.0.0.1:8097`, постоянный;
+- `admin/tunnel-public.sh` раз в минуту проверяет Funnel (DoH +
+  `--resolve`, локальный DNS сети не видит `*.ts.net`) и, если он жив,
+  оставляет только его; `admin/api.json` для фронтенда тоже указывает сюда;
+- если Funnel отвалится, скрипт сам поднимет Cloudflare quick tunnel
+  (случайный `https://<имя>.trycloudflare.com`, адрес в `logs/public-url.txt`),
+  чтобы админка не осталась без доступа.
 
 Защита рассчитана на публичный доступ:
 
