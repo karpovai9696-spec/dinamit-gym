@@ -588,6 +588,15 @@
     .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * { flex-basis: 84%; }
   }
 
+  /* ---------- Счётчик ленты тренеров ---------- */
+  .rail-count { display: none; }
+  @media (max-width: 720px) {
+    .rail-count {
+      display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em;
+      color: var(--muted); margin: -6px 0 8px; text-align: right; font-variant-numeric: tabular-nums;
+    }
+  }
+
   /* ---------- Нижняя панель записи (только телефон) ---------- */
   .m-bar { display: none; }
   @media (max-width: 720px) {
@@ -890,6 +899,7 @@
   <div class="container">
     <p class="sec-label">03 — Команда</p>
     <h2 class="sec-title">Тренеры</h2>
+    <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
     <p class="sec-sub">Тренерский состав зала на Ямашева: бокс, кикбоксинг, ММА и тренажёрный зал. Первая тренировка — бесплатно.</p>
     <div class="coach-grid" data-stagger>
       <article class="coach-card">
@@ -1267,6 +1277,23 @@
       })
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 })
     all.forEach((el) => { el.classList.add('reveal'); io.observe(el) })
+  }
+
+  // Счётчик ленты тренеров: «3 / 10» при горизонтальном свайпе
+  const rail = document.querySelector('.coach-grid')
+  const railCount = document.getElementById('coachCount')
+  if (rail && railCount) {
+    let ticking = false
+    const update = () => {
+      ticking = false
+      const step = rail.scrollWidth / rail.children.length
+      const idx = Math.min(rail.children.length, Math.round(rail.scrollLeft / step) + 1)
+      railCount.textContent = idx + ' / ' + rail.children.length
+    }
+    rail.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update) }
+    }, { passive: true })
+    update()
   }
 
   // Нижняя панель: видна, пока «Записаться» из первого экрана не в кадре
