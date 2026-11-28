@@ -22,6 +22,7 @@ const esc = (value) => String(value === undefined || value === null ? '' : value
 const TABS = [
   ['contacts', 'Контакты'],
   ['texts', 'Тексты'],
+  ['blocks', 'Блоки'],
   ['schedule', 'Расписание'],
   ['prices', 'Цены'],
   ['faq', 'Вопросы'],
@@ -173,6 +174,7 @@ function render() {
   const renderers = {
     contacts: renderContacts,
     texts: renderTexts,
+    blocks: renderBlocks,
     schedule: renderSchedule,
     prices: renderPrices,
     faq: renderFaq,
@@ -353,6 +355,74 @@ function renderTexts(data) {
     ${groupsHtml}
     <div class="row"><button class="btn accent" data-save="texts">Сохранить тексты</button></div>
     <div id="out-texts"></div>
+  </div>`;
+}
+
+/* ---------- блоки ---------- */
+
+const BLOCK_SECTIONS = [
+  {
+    key: 'ticker', title: 'Бегущая строка',
+    hint: 'Слова, которые бегут под первым экраном. Строка повторяется дважды сама.',
+    simple: true,
+  },
+  {
+    key: 'facts', title: 'Факты под кнопкой первого экрана',
+    hint: 'Три короткие строки, например «Разовое — 500 ₽».',
+    simple: true,
+  },
+  {
+    key: 'dirs', title: 'Направления в анкете',
+    hint: 'Варианты в поле «Направление» формы записи.',
+    simple: true,
+  },
+  {
+    key: 'about', title: 'Карточки «Зал»',
+    hint: 'Список под первым абзацем блока «Зал»: номер, название, описание.',
+  },
+  {
+    key: 'programs', title: 'Карточки «Программы»',
+    hint: 'Направления клуба: номер, название, описание.',
+  },
+  {
+    key: 'why', title: 'Пункты «Почему мы»',
+    hint: 'Четыре причины: номер, заголовок, текст.',
+  },
+];
+
+function renderBlocks(data) {
+  const blocks = data.site.blocks || {};
+  const sections = BLOCK_SECTIONS.map((section) => {
+    const items = blocks[section.key] || [];
+    const rows = section.simple
+      ? items.map((value, i) => `<div class="item" data-block="${section.key}" data-simple>
+          <div class="item-head"><h3>Пункт ${i + 1}</h3>
+            <button class="btn small danger del" data-block-remove="${section.key}" data-index="${i}">Удалить</button></div>
+          <input type="text" data-block-value value="${esc(value)}">
+        </div>`).join('')
+      : items.map((item, i) => `<div class="item" data-block="${section.key}">
+          <div class="item-head"><h3>Карточка ${i + 1}</h3>
+            <button class="btn small danger del" data-block-remove="${section.key}" data-index="${i}">Удалить</button></div>
+          <div class="grid2">
+            <label class="field"><span>Номер</span><input type="text" data-block-num value="${esc(item.num || '')}"></label>
+            <label class="field"><span>Заголовок</span><input type="text" data-block-title value="${esc(item.title || '')}"></label>
+          </div>
+          <label class="field"><span>Текст</span><textarea data-block-desc>${esc(item.desc || '')}</textarea></label>
+        </div>`).join('');
+    return `<div class="item">
+      <div class="item-head"><h3>${esc(section.title)}</h3></div>
+      <p class="hint small">${esc(section.hint)}</p>
+      ${rows}
+      <button class="btn ghost small" data-block-add="${section.key}">+ Добавить</button>
+    </div>`;
+  }).join('');
+  return `<div class="card">
+    <h1>Блоки</h1>
+    <p class="hint">Списки на странице: бегущая строка, факты первого экрана, карточки
+      «Зал» и «Программы», причины «Почему мы», варианты направления в анкете.</p>
+    ${sections}
+    <div class="row"><button class="btn accent" data-save="blocks">Сохранить блоки</button></div>
+    <div id="out-blocks"></div>
   </div>`;
 }
 
@@ -553,6 +623,22 @@ function collectContacts() {
   return out;
 }
 
+function collectBlocks() {
+  const result = {};
+  BLOCK_SECTIONS.forEach(({ key, simple }) => {
+    const nodes = Array.from(document.querySelectorAll(`[data-block="${key}"]`));
+    result[key] = nodes.map((node) => {
+      if (simple) return node.querySelector('[data-block-value]').value.trim();
+      return {
+        num: node.querySelector('[data-block-num]').value.trim(),
+        title: node.querySelector('[data-block-title]').value.trim(),
+        desc: node.querySelector('[data-block-desc]').value.trim(),
+      };
+    });
+  });
+  return result;
+}
+
 function collectTexts() {
   const out = {};
   document.querySelectorAll('[data-text]').forEach((el) => {
@@ -651,6 +737,18 @@ async function saveContacts() {
   } catch (e) {
     toast(e.message, true);
   } finally { setBusy(false); }
+}
+
+async function saveBlocks() {
+  const blocks = collectBlocks();
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { blocks } });
+    app.data = res.state;
+    toast('Блоки сохранены');
+    render();
+    showOutput('#out-blocks', res.ok, res.output);
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
 async function saveTexts() {
@@ -796,6 +894,7 @@ function bind() {
       if (kind === 'contacts') saveContacts();
       if (kind === 'schedule') saveSchedule();
       if (kind === 'texts') saveTexts();
+      if (kind === 'blocks') saveBlocks();
       if (kind === 'prices') savePrices();
       if (kind === 'faq') saveFaq();
       if (kind === 'trainers') saveTrainers();
@@ -866,6 +965,28 @@ function bind() {
         app.data.trainers = trainers;
         render();
       }
+      return;
+    }
+    const blockAdd = event.target.closest('[data-block-add]');
+    if (blockAdd) {
+      const key = blockAdd.dataset.blockAdd;
+      const blocks = collectBlocks();
+      const section = BLOCK_SECTIONS.find((s) => s.key === key);
+      blocks[key].push(section && section.simple
+        ? ''
+        : { num: '', title: '', desc: '' });
+      app.data.site.blocks = blocks;
+      render();
+      return;
+    }
+    const blockRemove = event.target.closest('[data-block-remove]');
+    if (blockRemove) {
+      const key = blockRemove.dataset.blockRemove;
+      const index = parseInt(blockRemove.dataset.index, 10);
+      const blocks = collectBlocks();
+      blocks[key].splice(index, 1);
+      app.data.site.blocks = blocks;
+      render();
       return;
     }
     const uploadBtn = event.target.closest('[data-upload]');

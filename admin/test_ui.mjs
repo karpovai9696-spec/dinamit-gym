@@ -168,7 +168,7 @@ try {
 
   // вкладки
   const tabs = await evalJs(`Array.from(document.querySelectorAll('#tabs [data-tab]')).map(b => b.dataset.tab)`);
-  check('семь вкладок', Array.isArray(tabs) && tabs.length === 7, tabs);
+  check('восемь вкладок', Array.isArray(tabs) && tabs.length === 8, tabs);
   check('есть вкладка расписания', Array.isArray(tabs) && tabs.includes('schedule'), tabs);
 
   check('есть ссылка на инструкцию',
@@ -189,6 +189,24 @@ try {
   await sleep(2500);
   const toast1 = await evalJs(`document.getElementById('toast').textContent`);
   check('контакты сохраняются', /сохранены|пересобран/i.test(toast1 || ''), toast1);
+
+  // блоки
+  await evalJs(`document.querySelector('#tabs [data-tab="blocks"]').click()`);
+  await sleep(400);
+  check('блоки: бегущая строка из 8 пунктов',
+    (await evalJs(`document.querySelectorAll('[data-block="ticker"] [data-block-value]').length`)) === 8);
+  check('блоки: четыре карточки «Зал»',
+    (await evalJs(`document.querySelectorAll('[data-block="about"] [data-block-title]').length`)) === 4);
+  check('блоки: первая карточка «Зал» с текстом',
+    (await evalJs(`document.querySelector('[data-block="about"] [data-block-title]').value`)).length > 3);
+  await evalJs(`document.querySelector('[data-block-add="why"]').click()`);
+  await sleep(300);
+  check('блоки: «+ Добавить» даёт пятую причину',
+    (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 5);
+  await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-remove]')[4].click()`);
+  await sleep(300);
+  check('блоки: удаление возвращает четыре',
+    (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 4);
 
   // тексты
   await evalJs(`document.querySelector('#tabs [data-tab="texts"]').click()`);

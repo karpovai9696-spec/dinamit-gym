@@ -138,6 +138,61 @@ def render_faq(faq):
     return '\n'.join(FAQ_ITEM.format(q=esc(i['q']), a=esc(i['a'])) for i in faq)
 
 
+def render_blocks(site):
+    """Блоки-списки из site.json -> разметка для маркеров."""
+    b = site.get('blocks') or {}
+
+    def need(key, label):
+        items = b.get(key) or []
+        if not items:
+            raise SystemExit('blocks.%s в site.json пустой — блок «%s» останется без '
+                             'содержимого' % (key, label))
+        return items
+
+    def card(kind, item, pad):
+        num = esc(item.get('num', ''))
+        title = esc(item.get('title', ''))
+        desc = esc(item.get('desc', ''))
+        if kind == 'program':
+            return (pad + '<article class="dir-card">\n'
+                    + pad + '  <div class="dir-body">\n'
+                    + pad + '    <span class="dir-num">' + num + '</span>\n'
+                    + pad + '    <h3 class="dir-title">' + title + '</h3>\n'
+                    + pad + '    <p class="dir-desc">' + desc + '</p>\n'
+                    + pad + '  </div>\n'
+                    + pad + '</article>')
+        return (pad + '<div class="why-item">\n'
+                + pad + '  <span class="why-num">' + num + '</span>\n'
+                + pad + '  <h3 class="why-title">' + title + '</h3>\n'
+                + pad + '  <p class="why-desc">' + desc + '</p>\n'
+                + pad + '</div>')
+
+    ticker = need('ticker', 'бегущая строка')
+    ticker_line = '    ' + ''.join('<span>%s</span>' % esc(x) for x in ticker)
+    facts = '\n'.join('        <li>%s</li>' % esc(x) for x in need('facts', 'факты первого экрана'))
+
+    about = []
+    for item in need('about', 'карточки «Зал»'):
+        about.append('          <li>\n'
+                     '            <span class="about-num">' + esc(item.get('num', '')) + '</span>\n'
+                     '            <div><b>' + esc(item.get('title', '')) + '</b><p>'
+                     + esc(item.get('desc', '')) + '</p></div>\n'
+                     '          </li>')
+
+    programs = '\n'.join(card('program', item, '      ') for item in need('programs', 'программы'))
+    why = '\n'.join(card('why', item, '      ') for item in need('why', 'почему мы'))
+    dirs = '\n'.join('            <option>%s</option>' % esc(x) for x in need('dirs', 'направления'))
+
+    return {
+        'ticker': ticker_line + '\n' + ticker_line,
+        'facts': facts,
+        'aboutitems': '\n'.join(about),
+        'programitems': programs,
+        'whyitems': why,
+        'dirs': dirs,
+    }
+
+
 def render_index_template(site):
     """index.tpl + site.json -> HTML. Тексты: {{key}}, {{key|nlbr}}, {{{key}}}."""
     texts = site.get('texts') or {}
@@ -453,6 +508,8 @@ def main():
     out = replace_block(src, 'coaches', render_cards(trainers))
     out = replace_block(out, 'prices', render_prices(site.get('prices', [])))
     out = replace_block(out, 'faq', render_faq(site.get('faq', [])))
+    for key, payload in render_blocks(site).items():
+        out = replace_block(out, key, payload)
     for key, payload in render_schedule(site).items():
         out = replace_block(out, key, payload)
     out = apply_contacts(out, site)

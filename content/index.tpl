@@ -779,9 +779,10 @@
         <span class="hero-note">{{hero.note}}</span>
       </div>
       <ul class="hero-facts">
-        <li>Разовое — 500 ₽</li>
+<!--c:facts:start-->        <li>Разовое — 500 ₽</li>
         <li>8 занятий — 3 200 ₽</li>
         <li>Безлимит — 4 500 ₽</li>
+<!--c:facts:end-->
       </ul>
     </div>
     <div class="hero-photo">
@@ -806,8 +807,9 @@
 <!-- ==================== БЕГУЩАЯ СТРОКА ==================== -->
 <div class="ticker" aria-hidden="true">
   <div class="ticker-in">
+<!--c:ticker:start-->    <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
     <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
-    <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
+<!--c:ticker:end-->
   </div>
 </div>
 
@@ -825,7 +827,7 @@
       <div>
         <p class="sec-sub" style="margin-bottom: 28px;">{{about.sub}}</p>
         <ul class="about-list" data-stagger>
-          <li>
+<!--c:aboutitems:start-->          <li>
             <span class="about-num">01</span>
             <div><b>Силовые тренажёры</b><p>Базовые станции для всех групп мышц — зал выдерживает и утренние, и вечерние пиковые часы.</p></div>
           </li>
@@ -841,6 +843,7 @@
             <span class="about-num">04</span>
             <div><b>Работа с тренером</b><p>Постановка техники, программа под цель, контроль на каждой тренировке.</p></div>
           </li>
+<!--c:aboutitems:end-->
         </ul>
       </div>
     </div>
@@ -854,7 +857,7 @@
     <h2 class="sec-title">{{programs.title|nlbr}}</h2>
     <p class="sec-sub">{{programs.sub}}</p>
     <div class="dir-grid" data-stagger>
-      <article class="dir-card">
+<!--c:programitems:start-->      <article class="dir-card">
         <div class="dir-body">
           <span class="dir-num">01</span>
           <h3 class="dir-title">Бокс</h3>
@@ -882,6 +885,7 @@
           <p class="dir-desc">Дисциплина и уверенность с 6 лет. Группы 6–9 и 10–14 лет.</p>
         </div>
       </article>
+<!--c:programitems:end-->
     </div>
   </div>
 </section>
@@ -980,7 +984,7 @@
     <p class="sec-label">{{why.label}}</p>
     <h2 class="sec-title">{{why.title}}</h2>
     <div class="why-grid" data-stagger>
-      <div class="why-item">
+<!--c:whyitems:start-->      <div class="why-item">
         <span class="why-num">01</span>
         <h3 class="why-title">Работаем с 2004 года</h3>
         <p class="why-desc">Двадцать два года в одном зале на Ямашева. Видели, как люди возвращаются после пауз и приводят детей.</p>
@@ -1000,6 +1004,7 @@
         <h3 class="why-title">10 минут от центра</h3>
         <p class="why-desc">Десять минут от центра на машине, парковка у входа. Третий этаж комбината «Здоровье», вход с торца.</p>
       </div>
+<!--c:whyitems:end-->
     </div>
   </div>
 </section>
@@ -1050,9 +1055,10 @@
         <div class="field">
           <label for="inDir">{{lead.dirLabel}}</label>
           <select id="inDir">
-            <option>Тренажёрный зал</option>
+<!--c:dirs:start-->            <option>Тренажёрный зал</option>
             <option>Групповая программа</option>
             <option>Детская группа</option>
+<!--c:dirs:end-->
           </select>
         </div>
         <input class="hp" id="inCompany" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />

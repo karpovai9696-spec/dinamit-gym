@@ -171,6 +171,18 @@ def main():
         code, payload, _ = request('POST', '/api/site', {'texts': texts}, headers=auth)
         check('тексты сохраняются без изменений', code == 200 and payload['ok'],
               payload.get('errors'))
+        blocks = state['site'].get('blocks') or {}
+        check('блоки в state: строка, факты, карточки',
+              len(blocks.get('ticker') or []) == 8 and len(blocks.get('about') or []) == 4
+              and len(blocks.get('why') or []) == 4, {k: len(v) for k, v in blocks.items()})
+        code, payload, _ = request('POST', '/api/site', {'blocks': blocks}, headers=auth)
+        check('блоки сохраняются без изменений', code == 200 and payload['ok'],
+              payload.get('errors'))
+        broken = json.loads(json.dumps(blocks))
+        broken['programs'][0]['title'] = ''
+        code, payload, _ = request('POST', '/api/site', {'blocks': broken}, headers=auth)
+        check('блоки: карточка без заголовка — 400', code == 400, payload.get('errors'))
+
         code, payload, _ = request('POST', '/api/site', {'texts': {'seo.title': ''}}, headers=auth)
         check('тексты: пустой текст — 400', code == 400, payload.get('errors'))
         changed = dict(texts)

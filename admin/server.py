@@ -420,6 +420,46 @@ def read_trainers(form):
     return items
 
 
+BLOCK_LABELS = {
+    'ticker': 'бегущая строка',
+    'facts': 'факты первого экрана',
+    'about': 'карточки «Зал»',
+    'programs': 'карточки «Программы»',
+    'why': 'пункты «Почему мы»',
+    'dirs': 'направления в анкете',
+}
+BLOCK_SIMPLE = ('ticker', 'facts', 'dirs')
+BLOCK_CARDS = ('about', 'programs', 'why')
+
+
+def validate_blocks(blocks):
+    errors = []
+    if not isinstance(blocks, dict) or not blocks:
+        return ['Нет блоков для сохранения']
+    for key in BLOCK_SIMPLE:
+        items = blocks.get(key)
+        if not isinstance(items, list) or not items:
+            errors.append('%s: нужен хотя бы один пункт' % BLOCK_LABELS[key])
+            continue
+        for i, value in enumerate(items, 1):
+            if not isinstance(value, str) or not value.strip():
+                errors.append('%s: пустой пункт %d' % (BLOCK_LABELS[key], i))
+    for key in BLOCK_CARDS:
+        items = blocks.get(key)
+        if not isinstance(items, list) or not items:
+            errors.append('%s: нужна хотя бы одна карточка' % BLOCK_LABELS[key])
+            continue
+        for i, item in enumerate(items, 1):
+            if not isinstance(item, dict):
+                errors.append('%s: карточка %d не объект' % (BLOCK_LABELS[key], i))
+                continue
+            if not str(item.get('title') or '').strip():
+                errors.append('%s: карточка %d без заголовка' % (BLOCK_LABELS[key], i))
+            if not str(item.get('desc') or '').strip():
+                errors.append('%s: карточка %d без текста' % (BLOCK_LABELS[key], i))
+    return errors
+
+
 def validate_texts(texts):
     errors = []
     if not isinstance(texts, dict) or not texts:
@@ -901,6 +941,7 @@ class Handler(BaseHTTPRequestHandler):
             'site': {
                 'contacts': site.get('contacts') or {},
                 'texts': site.get('texts') or {},
+                'blocks': site.get('blocks') or {},
                 'schedule': site.get('schedule') or {},
                 'prices': site.get('prices') or [],
                 'faq': site.get('faq') or [],
@@ -997,6 +1038,11 @@ class Handler(BaseHTTPRequestHandler):
             errors += validate_prices(prices)
             if not errors:
                 site['prices'] = prices
+        if 'blocks' in body:
+            blocks = body.get('blocks') or {}
+            errors += validate_blocks(blocks)
+            if not errors:
+                site['blocks'] = blocks
         if 'texts' in body:
             texts = body.get('texts') or {}
             errors += validate_texts(texts)
