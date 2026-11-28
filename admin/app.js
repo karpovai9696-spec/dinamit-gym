@@ -1,0 +1,644 @@
+'use strict';
+
+/* Админка Dynamite Gym: статический фронтенд (GitHub Pages), вся логика — на
+   сервере .227 по JSON API. Токен хранится в localStorage, пароль не хранится. */
+
+const LS_API = 'dg_api';
+const LS_TOKEN = 'dg_token';
+
+const app = {
+  api: '',
+  token: '',
+  data: null,
+  tab: 'contacts',
+  busy: false,
+};
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (value) => String(value === undefined || value === null ? '' : value)
+  .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const TABS = [
+  ['contacts', 'Контакты'],
+  ['prices', 'Цены'],
+  ['faq', 'Вопросы'],
+  ['trainers', 'Тренеры'],
+  ['photos', 'Фото'],
+];
+
+/* ---------- связь с сервером ---------- */
+
+async function readApiConfig() {
+  try {
+    const res = await fetch('api.json', { cache: 'no-store' });
+    if (!res.ok) return '';
+    const data = await res.json();
+    return (data.api || '').replace(/\/+$/, '');
+  } catch (e) {
+    return '';
+  }
+}
+
+class ApiError extends Error {
+  constructor(message, status, payload) {
+    super(message);
+    this.status = status;
+    this.payload = payload || {};
+  }
+}
+
+async function apiCall(path, options = {}) {
+  if (!app.api) throw new ApiError('Не задан адрес сервера', 0, {});
+  const { method = 'GET', body = null, form = null, auth = true } = options;
+  const headers = {};
+  if (auth && app.token) headers.Authorization = 'Bearer ' + app.token;
+  let payload = null;
+  if (form) {
+    payload = form;
+  } else if (body !== null) {
+    headers['Content-Type'] = 'application/json';
+    payload = JSON.stringify(body);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 40000);
+  let res;
+  try {
+    res = await fetch(app.api + path, { method, headers, body: payload, signal: controller.signal });
+  } catch (e) {
+    clearTimeout(timer);
+    const hint = e.name === 'AbortError' ? 'сервер не ответил за 40 секунд' : 'сервер недоступен';
+    throw new ApiError(hint + ' — проверь адрес API (⚙) и туннель', 0, {});
+  }
+  clearTimeout(timer);
+
+  let data = {};
+  try { data = await res.json(); } catch (e) { /* пустой ответ */ }
+  if (res.status === 401 && auth) {
+    logout('Сессия истекла, войди заново');
+  }
+  if (!res.ok) {
+    const errors = data.errors || ['ошибка ' + res.status];
+    throw new ApiError(errors.join('\n'), res.status, data);
+  }
+  return data;
+}
+
+/* ---------- интерфейс ---------- */
+
+function toast(message, bad) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.className = 'toast' + (bad ? ' bad' : '');
+  el.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.hidden = true; }, bad ? 9000 : 4000);
+}
+
+function setBusy(busy) {
+  app.busy = busy;
+  document.querySelectorAll('[data-save], #btnPublish').forEach((btn) => { btn.disabled = busy; });
+}
+
+function showLogin(message) {
+  $('#loginCard').hidden = false;
+  $('#workspace').hidden = true;
+  $('#btnPublish').hidden = true;
+  $('#btnLogout').hidden = true;
+  $('#repoInfo').hidden = true;
+  $('#apiLabel').textContent = app.api || 'не задан';
+  const err = $('#loginError');
+  if (message) { err.textContent = message; err.hidden = false; } else { err.hidden = true; }
+  $('#loginPassword').focus();
+}
+
+function showWorkspace() {
+  $('#loginCard').hidden = true;
+  $('#workspace').hidden = false;
+  $('#btnPublish').hidden = false;
+  $('#btnLogout').hidden = false;
+  renderTabs();
+  render();
+}
+
+function logout(message) {
+  app.token = '';
+  localStorage.removeItem(LS_TOKEN);
+  app.data = null;
+  showLogin(message);
+}
+
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([key, title]) => (
+    `<button data-tab="${key}" aria-selected="${key === app.tab}">${esc(title)}</button>`
+  )).join('');
+}
+
+function render() {
+  if (!app.data) return;
+  const renderers = {
+    contacts: renderContacts,
+    prices: renderPrices,
+    faq: renderFaq,
+    trainers: renderTrainers,
+    photos: renderPhotos,
+  };
+  $('#view').innerHTML = renderers[app.tab](app.data);
+  const repo = app.data.repo || {};
+  const info = $('#repoInfo');
+  info.textContent = repo.head ? 'git ' + repo.head + (repo.dirty ? ' · есть несохранённые' : '') : '';
+  info.hidden = !repo.head;
+}
+
+/* ---------- контакты ---------- */
+
+function renderContacts(data) {
+  const c = data.site.contacts || {};
+  return `<div class="card">
+    <h1>Контакты</h1>
+    <p class="hint">Отсюда телефон, адрес и часы попадают в шапку сайта, первый экран,
+      карточки контактов, анкету, страницы тренеров и разметку для поисковиков.</p>
+    <div class="grid2">
+      ${field('Телефон, только цифры', 'phone', c.phone, 'text', 'например 78435285958')}
+      ${field('Как показывать телефон', 'phoneDisplay', c.phoneDisplay, 'text', 'например +7 (843) 528-59-58')}
+      ${field('Город', 'city', c.city)}
+      ${field('Год открытия', 'since', c.since, 'number')}
+    </div>
+    ${field('Адрес', 'address', c.address, 'text', 'например просп. Ямашева, 71А, 3 этаж')}
+    ${field('Короткий адрес для первого экрана', 'addressShort', c.addressShort, 'text', 'например Ямашева, 71А')}
+    ${field('Как найти вход', 'addressNote', c.addressNote)}
+    <div class="grid2">
+      ${field('Открываемся', 'hoursOpen', c.hoursOpen, 'text', 'например 7:00')}
+      ${field('Закрываемся', 'hoursClose', c.hoursClose, 'text', 'например 22:00')}
+    </div>
+    <div class="row end"><button class="btn accent" data-save="contacts">Сохранить</button></div>
+    <div id="out-contacts"></div>
+  </div>`;
+}
+
+/* ---------- цены ---------- */
+
+function renderPrices(data) {
+  const prices = data.site.prices || [];
+  const items = prices.map((p, i) => `<div class="item" data-price>
+    <div class="item-head"><h3>Тариф ${i + 1}</h3>
+      <button class="btn small danger del" data-remove="price" data-index="${i}">Удалить</button></div>
+    <div class="grid2">
+      ${field('Название', 'label', p.label, 'text', '', true)}
+      ${field('Цена', 'amount', p.amount, 'text', '', true)}
+    </div>
+    ${field('Подпись под ценой', 'per', p.per, 'text', '', true)}
+    ${area('Что входит — по строке на пункт', 'features', (p.features || []).join('\n'), true)}
+    <div class="grid2">
+      ${field('Плашка (можно пусто)', 'chip', p.chip, 'text', '', true)}
+      ${field('Текст кнопки', 'button', p.button, 'text', '', true)}
+    </div>
+    <div class="grid2">
+      <label class="field"><span>Кнопка</span>
+        <select name="buttonStyle" data-item>
+          <option value="outline"${p.buttonStyle === 'primary' ? '' : ' selected'}>обычная</option>
+          <option value="primary"${p.buttonStyle === 'primary' ? ' selected' : ''}>яркая</option>
+        </select></label>
+      <label class="check"><input type="checkbox" name="featured" data-item${p.featured ? ' checked' : ''}>
+        Выделить как популярный</label>
+    </div>
+  </div>`).join('');
+  return `<div class="card">
+    <h1>Цены</h1>
+    <p class="hint">Первый экран и блок «Абонементы» берут тарифы отсюда.
+      Плашка «Популярный» показывается на карточке.</p>
+    ${items}
+    <div class="row"><button class="btn ghost" data-add="price">+ Добавить тариф</button>
+      <button class="btn accent" data-save="prices">Сохранить</button></div>
+    <div id="out-prices"></div>
+  </div>`;
+}
+
+/* ---------- вопросы ---------- */
+
+function renderFaq(data) {
+  const faq = data.site.faq || [];
+  const items = faq.map((item, i) => `<div class="item" data-faq>
+    <div class="item-head"><h3>Вопрос ${i + 1}</h3>
+      <button class="btn small danger del" data-remove="faq" data-index="${i}">Удалить</button></div>
+    ${field('Вопрос', 'q', item.q, 'text', '', true)}
+    ${area('Ответ', 'a', item.a, true)}
+  </div>`).join('');
+  return `<div class="card">
+    <h1>Частые вопросы</h1>
+    <p class="hint">Эти вопросы видит посетитель и поисковик — разметка обновляется сама.</p>
+    ${items}
+    <div class="row"><button class="btn ghost" data-add="faq">+ Добавить вопрос</button>
+      <button class="btn accent" data-save="faq">Сохранить</button></div>
+    <div id="out-faq"></div>
+  </div>`;
+}
+
+/* ---------- тренеры ---------- */
+
+function renderTrainers(data) {
+  const trainers = data.trainers || [];
+  const published = trainers.filter((t) => t.published !== false).length;
+  const items = trainers.map((t, i) => `<div class="item" data-trainer>
+    <div class="item-head"><h3>${esc(t.name || 'Новый тренер')}</h3>
+      <button class="btn small danger del" data-remove="trainer" data-index="${i}">Удалить</button></div>
+    <div class="grid2">
+      ${field('Имя', 'name', t.name, 'text', '', true)}
+      ${field('Роль', 'role', t.role, 'text', '', true)}
+    </div>
+    <div class="grid2">
+      ${field('Порядок', 'order', t.order, 'number', '', true)}
+      ${field('Адрес страницы', 'slug', t.slug, 'text', 'латиница, например t-11', true)}
+    </div>
+    <label class="check"><input type="checkbox" name="published" data-item${t.published === false ? '' : ' checked'}>
+      На сайте</label>
+  </div>`).join('');
+  return `<div class="card">
+    <h1>Тренеры</h1>
+    <p class="hint">На сайте ${published} из ${trainers.length}. Снятая галочка убирает карточку
+      и страницу тренера. Фото меняется на вкладке «Фото».</p>
+    ${items}
+    <div class="row"><button class="btn ghost" data-add="trainer">+ Добавить тренера</button>
+      <button class="btn accent" data-save="trainers">Сохранить</button></div>
+    <div id="out-trainers"></div>
+  </div>`;
+}
+
+/* ---------- фото ---------- */
+
+function renderPhotos(data) {
+  const trainers = data.trainers || [];
+  const photos = data.photos || {};
+  const cards = trainers.map((t) => {
+    const state = photos[t.slug] || {};
+    const webp = state.webp;
+    const version = webp ? webp.version : 0;
+    const img = webp
+      ? `<img src="${esc(app.api)}/api/photo/${esc(t.slug)}?v=${version}" alt="${esc(t.name)}">`
+      : '<div class="noimg">фото нет</div>';
+    const sizes = webp
+      ? `WebP ${Math.round(webp.size / 1024)} КБ${state.jpg ? ', JPG ' + Math.round(state.jpg.size / 1024) + ' КБ' : ''}`
+      : 'карточка на сайте будет без картинки';
+    return `<div class="item" data-photo="${esc(t.slug)}">
+      <div class="photos">${img}
+        <div>
+          <div class="item-head" style="margin-bottom:6px"><h3>${esc(t.name)}</h3></div>
+          <p class="hint small">${esc(t.slug)} · ${esc(sizes)}</p>
+          <label class="field"><span>Новое фото (JPG или PNG, до 12 МБ)</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input></label>
+          <div class="row" style="margin-top:8px"><button class="btn" data-upload="${esc(t.slug)}">Загрузить</button></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="card">
+    <h1>Фото тренеров</h1>
+    <p class="hint">Фото режется до 480×640 (лицо лучше в верхней трети кадра) и сохраняется
+      в двух форматах: WebP для сайта и JPG как запасной.</p>
+    ${cards}
+    <div class="row"><button class="btn ghost" data-reload>Обновить</button></div>
+  </div>`;
+}
+
+/* ---------- мелкие помощники разметки ---------- */
+
+function field(label, name, value, type, note, item) {
+  return `<label class="field"><span>${esc(label)}</span>
+    <input type="${type || 'text'}" name="${name}" data-field${item ? ' data-item' : ''}
+      value="${esc(value === undefined || value === null ? '' : value)}">
+    ${note ? `<span class="note">${esc(note)}</span>` : ''}</label>`;
+}
+
+function area(label, name, value, item) {
+  return `<label class="field"><span>${esc(label)}</span>
+    <textarea name="${name}"${item ? ' data-item' : ''}>${esc(value || '')}</textarea></label>`;
+}
+
+function readItem(item) {
+  item.querySelectorAll('[data-item]').forEach((el) => {});
+  const out = {};
+  item.querySelectorAll('input[name], textarea[name], select[name]').forEach((el) => {
+    out[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim();
+  });
+  return out;
+}
+
+/* ---------- сбор данных из DOM ---------- */
+
+function collectContacts() {
+  const card = document.querySelector('#view .card');
+  const out = {};
+  ['phone', 'phoneDisplay', 'city', 'since', 'address', 'addressShort', 'addressNote',
+    'hoursOpen', 'hoursClose'].forEach((name) => {
+    const el = card.querySelector(`[name="${name}"]`);
+    out[name] = el ? el.value.trim() : '';
+  });
+  return out;
+}
+
+function collectPrices() {
+  return Array.from(document.querySelectorAll('[data-price]')).map((item) => {
+    const v = readItem(item);
+    return {
+      label: v.label || '',
+      amount: v.amount || '',
+      per: v.per || '',
+      features: (v.features || '').split('\n').map((s) => s.trim()).filter(Boolean),
+      featured: !!v.featured,
+      chip: v.chip || '',
+      button: v.button || 'Выбрать',
+      buttonStyle: v.buttonStyle === 'primary' ? 'primary' : 'outline',
+    };
+  });
+}
+
+function collectFaq() {
+  return Array.from(document.querySelectorAll('[data-faq]')).map((item) => {
+    const v = readItem(item);
+    return { q: v.q || '', a: v.a || '' };
+  });
+}
+
+function collectTrainers() {
+  return Array.from(document.querySelectorAll('[data-trainer]')).map((item) => {
+    const v = readItem(item);
+    const order = parseInt(v.order, 10);
+    return {
+      slug: v.slug || '',
+      name: v.name || '',
+      role: v.role || 'Тренер',
+      order: Number.isFinite(order) ? order : 999,
+      published: !!v.published,
+    };
+  });
+}
+
+/* ---------- действия ---------- */
+
+function showOutput(slotId, ok, output) {
+  const slot = document.querySelector(slotId);
+  if (!slot) return;
+  if (!output) { slot.innerHTML = ''; return; }
+  slot.innerHTML = `<div class="${ok ? 'ok-box' : 'err'}">${ok ? 'Готово' : 'Не сохранилось'}</div>
+    <details class="output"><summary>Что сделала сборка</summary><pre>${esc(output)}</pre></details>`;
+}
+
+async function saveContacts() {
+  const contacts = collectContacts();
+  if (!/^\d{11}$/.test(contacts.phone)) return toast('Телефон: нужно 11 цифр', true);
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { contacts } });
+    app.data = res.state;
+    toast('Контакты сохранены, сайт пересобран');
+    showOutput('#out-contacts', res.ok, res.output);
+    render();
+  } catch (e) {
+    toast(e.message, true);
+  } finally { setBusy(false); }
+}
+
+async function savePrices() {
+  const prices = collectPrices();
+  if (!prices.length) return toast('Нужен хотя бы один тариф', true);
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { prices } });
+    app.data = res.state;
+    toast('Цены сохранены');
+    render();
+    showOutput('#out-prices', res.ok, res.output);
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
+}
+
+async function saveFaq() {
+  const faq = collectFaq();
+  if (!faq.length) return toast('Нужен хотя бы один вопрос', true);
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { faq } });
+    app.data = res.state;
+    toast('Вопросы сохранены');
+    render();
+    showOutput('#out-faq', res.ok, res.output);
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
+}
+
+async function saveTrainers() {
+  const trainers = collectTrainers();
+  if (!trainers.length) return toast('Нужен хотя бы один тренер', true);
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/trainers', { method: 'POST', body: { trainers } });
+    app.data = res.state;
+    toast('Тренеры сохранены');
+    render();
+    showOutput('#out-trainers', res.ok, res.output);
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
+}
+
+async function uploadPhoto(slug, input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return toast('Сначала выбери файл', true);
+  if (file.size > 12 * 1024 * 1024) return toast('Файл больше 12 МБ', true);
+  const form = new FormData();
+  form.append('slug', slug);
+  form.append('photo', file);
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/photo', { method: 'POST', form });
+    app.data = res.state;
+    toast(`Фото ${slug} обновлено`);
+    render();
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
+}
+
+async function publish() {
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/publish', { method: 'POST', body: {} });
+    toast('Изменения отправлены в GitHub, сайт обновится через минуту');
+    app.data = res.state;
+    render();
+    showOutput('#view .card:last-child', true, res.output);
+  } catch (e) {
+    toast(e.message + (e.payload && e.payload.output ? '\n' + e.payload.output.slice(-400) : ''), true);
+  } finally { setBusy(false); }
+}
+
+async function refresh() {
+  const data = await apiCall('/api/state');
+  app.data = data;
+}
+
+/* ---------- события ---------- */
+
+function bind() {
+  $('#loginForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const password = $('#loginPassword').value;
+    const btn = event.target.querySelector('button');
+    btn.disabled = true;
+    try {
+      const res = await apiCall('/api/login', { method: 'POST', body: { password }, auth: false });
+      app.token = res.token;
+      localStorage.setItem(LS_TOKEN, res.token);
+      $('#loginPassword').value = '';
+      await refresh();
+      showWorkspace();
+      toast('Вошёл');
+    } catch (e) {
+      const err = $('#loginError');
+      err.textContent = e.status === 429
+        ? 'Слишком много попыток. Подожди 15 минут или проверь адрес API.'
+        : e.message;
+      err.hidden = false;
+    } finally { btn.disabled = false; }
+  });
+
+  $('#btnLogout').addEventListener('click', () => logout());
+
+  $('#btnPublish').addEventListener('click', () => {
+    if (confirm('Отправить изменения в GitHub? Сайт обновится примерно через минуту.')) publish();
+  });
+
+  $('#tabs').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-tab]');
+    if (!btn) return;
+    app.tab = btn.dataset.tab;
+    renderTabs();
+    render();
+  });
+
+  $('#view').addEventListener('click', (event) => {
+    const saveBtn = event.target.closest('[data-save]');
+    if (saveBtn) {
+      const kind = saveBtn.dataset.save;
+      if (kind === 'contacts') saveContacts();
+      if (kind === 'prices') savePrices();
+      if (kind === 'faq') saveFaq();
+      if (kind === 'trainers') saveTrainers();
+      return;
+    }
+    const addBtn = event.target.closest('[data-add]');
+    if (addBtn) {
+      const kind = addBtn.dataset.add;
+      if (kind === 'price') {
+        const prices = collectPrices();
+        prices.push({ label: '', amount: '', per: '', features: [], featured: false,
+          chip: '', button: 'Выбрать', buttonStyle: 'outline' });
+        app.data.site.prices = prices;
+        render();
+      }
+      if (kind === 'faq') {
+        const faq = collectFaq();
+        faq.push({ q: '', a: '' });
+        app.data.site.faq = faq;
+        render();
+      }
+      if (kind === 'trainer') {
+        const trainers = collectTrainers();
+        const maxOrder = trainers.reduce((max, t) => Math.max(max, t.order || 0), 0);
+        const numbers = trainers.map((t) => {
+          const m = /^t-(\d+)$/.exec(t.slug || '');
+          return m ? parseInt(m[1], 10) : 0;
+        });
+        const next = Math.max(0, ...numbers) + 1;
+        trainers.push({ slug: 't-' + String(next).padStart(2, '0'), name: 'Новый тренер',
+          role: 'Тренер', order: maxOrder + 1, published: false });
+        app.data.trainers = trainers;
+        render();
+      }
+      return;
+    }
+    const delBtn = event.target.closest('[data-remove]');
+    if (delBtn) {
+      const index = parseInt(delBtn.dataset.index, 10);
+      const kind = delBtn.dataset.remove;
+      if (kind === 'price') {
+        const prices = collectPrices();
+        prices.splice(index, 1);
+        app.data.site.prices = prices;
+        render();
+      }
+      if (kind === 'faq') {
+        const faq = collectFaq();
+        faq.splice(index, 1);
+        app.data.site.faq = faq;
+        render();
+      }
+      if (kind === 'trainer') {
+        const trainers = collectTrainers();
+        trainers.splice(index, 1);
+        app.data.trainers = trainers;
+        render();
+      }
+      return;
+    }
+    const uploadBtn = event.target.closest('[data-upload]');
+    if (uploadBtn) {
+      const slug = uploadBtn.dataset.upload;
+      const item = uploadBtn.closest('[data-photo]');
+      uploadPhoto(slug, item.querySelector('[data-photo-input]'));
+      return;
+    }
+    if (event.target.closest('[data-reload]')) {
+      refresh().then(render).catch((e) => toast(e.message, true));
+    }
+  });
+
+  $('#btnSettings').addEventListener('click', () => {
+    $('#apiInput').value = app.api;
+    $('#apiError').hidden = true;
+    $('#settings').hidden = false;
+  });
+  $('#btnApiClose').addEventListener('click', () => { $('#settings').hidden = true; });
+  $('#btnApiSave').addEventListener('click', async () => {
+    const value = $('#apiInput').value.trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//.test(value)) {
+      $('#apiError').textContent = 'Нужен адрес вида https://…';
+      $('#apiError').hidden = false;
+      return;
+    }
+    app.api = value;
+    localStorage.setItem(LS_API, value);
+    $('#settings').hidden = true;
+    $('#apiLabel').textContent = app.api;
+    if (app.token) {
+      try { await refresh(); showWorkspace(); toast('Адрес сохранён'); }
+      catch (e) { showLogin('Сервер по этому адресу не ответил: ' + e.message); }
+    } else {
+      showLogin();
+    }
+  });
+  $('#btnApiReset').addEventListener('click', async () => {
+    localStorage.removeItem(LS_API);
+    const fromFile = await readApiConfig();
+    $('#apiInput').value = fromFile;
+    $('#apiError').textContent = fromFile ? 'Взял адрес из api.json, нажми «Сохранить»'
+      : 'api.json не найден — впиши адрес вручную';
+    $('#apiError').hidden = false;
+  });
+}
+
+/* ---------- старт ---------- */
+
+(async function boot() {
+  bind();
+  app.api = (localStorage.getItem(LS_API) || await readApiConfig() || '').replace(/\/+$/, '');
+  app.token = localStorage.getItem(LS_TOKEN) || '';
+  $('#apiLabel').textContent = app.api || 'не задан';
+  if (!app.api) {
+    showLogin('Не знаю адрес сервера. Нажми ⚙ и укажи его.');
+    return;
+  }
+  if (!app.token) {
+    showLogin();
+    return;
+  }
+  try {
+    await refresh();
+    showWorkspace();
+  } catch (e) {
+    logout(e.status === 401 ? 'Сессия истекла, войди заново' : e.message);
+  }
+})();

@@ -812,6 +812,8 @@ class Handler(BaseHTTPRequestHandler):
             return None, 'тело запроса не JSON: %s' % e
 
     def api_get(self, path):
+        if path.startswith('/api/photo/'):
+            return self.api_photo_get(path[len('/api/photo/'):])
         if path == '/api/health':
             return self.api_send(200, {'ok': True, 'time': int(time.time()),
                                        'port': self.server.server_address[1]})
@@ -820,6 +822,21 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/state':
             return self.api_send(200, self.api_state())
         return self.api_send(404, {'ok': False, 'errors': ['нет такого метода']})
+
+    def api_photo_get(self, slug):
+        """Фото тренера как есть. Оно и так публичное — лежит на сайте и в git."""
+        if not SLUG_RE.match(slug):
+            return self.api_send(400, {'ok': False, 'errors': ['плохой адрес тренера']})
+        webp, jpg = photo_paths(slug)
+        for path in (webp, jpg):
+            if os.path.isfile(path):
+                with open(path, 'rb') as f:
+                    data = f.read()
+                ctype = 'image/webp' if path.endswith('.webp') else 'image/jpeg'
+                self._start(200, ctype, len(data), self.api_cors())
+                self.wfile.write(data)
+                return
+        return self.api_send(404, {'ok': False, 'errors': ['фото нет']})
 
     def api_post(self, path, length, ctype):
         if path == '/api/login':
@@ -914,9 +931,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.api_send(200, payload)
 
     def api_publish(self):
-        cmds = [['git', 'add', '-A'],
-                ['git', 'commit', '-m', 'Контент из админки'],
-                ['git', 'push', 'origin', 'HEAD']]
+        cmds = publish_commands()
         log = []
         for cmd in cmds:
             code, out = run(cmd)
@@ -1130,9 +1145,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.page(page_photos(trainers, saved=saved_block(True, msg)))
 
     def publish(self):
-        cmds = [['git', 'add', '-A'],
-                ['git', 'commit', '-m', 'Контент из админки'],
-                ['git', 'push', 'origin', 'HEAD']]
+        cmds = publish_commands()
         log = []
         for cmd in cmds:
             code, out = run(cmd)
@@ -1146,6 +1159,14 @@ class Handler(BaseHTTPRequestHandler):
         return self.page('<h1>Опубликовано</h1><div class="msg ok">Изменения ушли в GitHub,'
                          ' сайт обновится через минуту.\n\n%s</div>'
                          '<div class="row"><a href="/">← назад</a></div>' % esc(chr(10).join(log)))
+
+
+def publish_commands():
+    """Что делает «Опубликовать». При PUSH=0 в origin не отправляем."""
+    cmds = [['git', 'add', '-A'], ['git', 'commit', '-m', 'Контент из админки']]
+    if PUSH:
+        cmds.append(['git', 'push', 'origin', 'HEAD'])
+    return cmds
 
 
 def action_is_save(form):

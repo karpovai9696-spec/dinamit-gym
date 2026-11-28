@@ -1,0 +1,205 @@
+# -*- coding: utf-8 -*-
+"""Проверка JSON API админки (его зовёт фронтенд с GitHub Pages).
+
+Поднимает admin/server.py на свободном порту с PUSH=0, проходит авторизацию,
+CORS, чтение состояния, сохранение, валидацию и загрузку фото. Публикацию не
+трогает — она делает настоящий коммит.
+
+Запуск (из корня репозитория):
+    python admin/test_api.py
+"""
+import io
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+import uuid
+
+PY = sys.executable
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PASS = 'api-test-pass'
+ORIGIN = 'https://karpovai9696-spec.github.io'
+passed = failed = 0
+
+
+def check(name, ok, extra=None):
+    global passed, failed
+    if ok:
+        passed += 1
+        print('PASS  ' + name)
+    else:
+        failed += 1
+        print('FAIL  ' + name + ('  -> ' + str(extra)[:400] if extra is not None else ''))
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+PORT = free_port()
+BASE = 'http://127.0.0.1:%d' % PORT
+
+
+def request(method, path, data=None, headers=None, ctype=None, origin=ORIGIN):
+    h = {}
+    if origin:
+        h['Origin'] = origin
+    h.update(headers or {})
+    body = None
+    if data is not None:
+        h['Content-Type'] = ctype or 'application/json'
+        body = data if isinstance(data, bytes) else json.dumps(data).encode('utf-8')
+    req = urllib.request.Request(BASE + path, data=body, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read().decode('utf-8')), dict(r.headers)
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode('utf-8')
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError:
+            payload = {'raw': raw}
+        return e.code, payload, dict(e.headers)
+
+
+def multipart(path, fields, filename, content, headers):
+    boundary = '----api' + uuid.uuid4().hex
+    buf = io.BytesIO()
+    for k, v in fields.items():
+        buf.write(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n'
+                   % (boundary, k, v)).encode())
+    buf.write(('--%s\r\nContent-Disposition: form-data; name="photo"; filename="%s"\r\n'
+               'Content-Type: image/jpeg\r\n\r\n' % (boundary, filename)).encode())
+    buf.write(content)
+    buf.write(('\r\n--%s--\r\n' % boundary).encode())
+    req = urllib.request.Request(BASE + path, data=buf.getvalue(), method='POST',
+                                 headers=dict(headers, **{
+                                     'Origin': ORIGIN,
+                                     'Content-Type': 'multipart/form-data; boundary=' + boundary}))
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read().decode('utf-8'))
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read().decode('utf-8'))
+
+
+def main():
+    site_path = os.path.join(REPO, 'content', 'site.json')
+    trainers_path = os.path.join(REPO, 'content', 'trainers.json')
+    backup = {p: open(p, 'rb').read() for p in (site_path, trainers_path)}
+    photos = {p: open(p, 'rb').read()
+              for p in (os.path.join(REPO, 'assets', 'trainers', 't-10.webp'),
+                        os.path.join(REPO, 'assets', 'trainers', 't-10.jpg'))}
+
+    env = dict(os.environ, ADMIN_PASS=PASS, PUSH='0', REPO_DIR=REPO,
+               API_ORIGINS=ORIGIN + ',http://127.0.0.1:8099')
+    srv = subprocess.Popen([PY, os.path.join('admin', 'server.py'), '--port', str(PORT)],
+                           cwd=REPO, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(40):
+            try:
+                request('GET', '/api/health')
+                break
+            except Exception:
+                time.sleep(0.25)
+
+        code, payload, _ = request('GET', '/api/health')
+        check('health доступен без токена', code == 200 and payload['ok'], payload)
+
+        req = urllib.request.Request(BASE + '/api/state', method='OPTIONS', headers={
+            'Origin': ORIGIN, 'Access-Control-Request-Method': 'GET',
+            'Access-Control-Request-Headers': 'authorization'})
+        with urllib.request.urlopen(req) as r:
+            pre, pre_headers = r.status, dict(r.headers)
+        check('preflight: 204 и наш origin разрешён',
+              pre == 204 and pre_headers.get('Access-Control-Allow-Origin') == ORIGIN,
+              pre_headers.get('Access-Control-Allow-Origin'))
+        check('preflight: заголовок Authorization разрешён',
+              'Authorization' in (pre_headers.get('Access-Control-Allow-Headers') or ''),
+              pre_headers.get('Access-Control-Allow-Headers'))
+
+        code, _, _ = request('OPTIONS', '/api/state', origin='https://evil.example')
+        check('чужой origin отбит', code == 403, code)
+
+        code, payload, _ = request('GET', '/api/state')
+        check('state без токена — 401', code == 401 and not payload['ok'], code)
+
+        code, payload, _ = request('POST', '/api/login', {'password': 'wrong'})
+        check('неверный пароль — 401', code == 401, code)
+        code, payload, _ = request('POST', '/api/login', {'password': PASS})
+        check('вход прошёл, токен выдан', code == 200 and payload.get('token'), code)
+        auth = {'Authorization': 'Bearer ' + payload['token']}
+
+        code, state, headers = request('GET', '/api/state', headers=auth)
+        check('state с токеном', code == 200 and len(state['trainers']) == 10 and state['site']['faq'], code)
+        check('state: CORS на ответе', headers.get('Access-Control-Allow-Origin') == ORIGIN,
+              headers.get('Access-Control-Allow-Origin'))
+        check('state: фото видны', 't-10' in state['photos'] and state['photos']['t-10'],
+              state['photos'].get('t-10'))
+
+        code, payload, _ = request('GET', '/api/state', headers={'Authorization': 'Bearer nonsense'})
+        check('битый токен — 401', code == 401, code)
+
+        before = open(site_path, 'rb').read()
+        code, payload, _ = request('POST', '/api/site', {'contacts': state['site']['contacts']},
+                                   headers=auth)
+        check('контакты без изменений: ok и файл не тронут',
+              code == 200 and payload['ok'] and open(site_path, 'rb').read() == before,
+              payload.get('errors'))
+
+        code, payload, _ = request('POST', '/api/site', {'contacts': {
+            'phone': '1', 'city': '', 'address': '', 'hoursOpen': 'x', 'hoursClose': 'y'}},
+            headers=auth)
+        check('валидация: 400 и список ошибок', code == 400 and len(payload['errors']) >= 3,
+              payload.get('errors'))
+
+        code, payload, _ = request('POST', '/api/site', {
+            'prices': state['site']['prices'], 'faq': state['site']['faq']}, headers=auth)
+        check('цены и вопросы сохраняются', code == 200 and payload['ok'], payload.get('errors'))
+
+        off = json.loads(json.dumps(state['trainers']))
+        off[1]['published'] = False
+        code, payload, _ = request('POST', '/api/trainers', {'trainers': off}, headers=auth)
+        check('тренеры: снятие с публикации', code == 200 and payload['ok'], payload.get('errors'))
+        check('снятый тренер больше не публикуется',
+              [t for t in payload['state']['trainers'] if t['slug'] == off[1]['slug']][0]['published'] is False,
+              None)
+
+        code, payload, _ = request('POST', '/api/trainers', {'trainers': []}, headers=auth)
+        check('пустой список тренеров — 400', code == 400 and 'Нужен хотя бы один тренер' in payload['errors'][0],
+              payload.get('errors'))
+
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new('RGB', (700, 1000), (90, 40, 60)).save(buf, 'JPEG', quality=88)
+        code, payload = multipart('/api/photo', {'slug': 't-10'}, 'p.jpg', buf.getvalue(), auth)
+        check('фото через API принято', code == 200 and payload['ok'] and payload['photo']['webp'] > 0,
+              payload.get('errors'))
+        check('фото 480x640',
+              Image.open(os.path.join(REPO, 'assets', 'trainers', 't-10.webp')).size == (480, 640), None)
+
+        code, payload = multipart('/api/photo', {'slug': '../hack'}, 'p.jpg', buf.getvalue(), auth)
+        check('фото: неизвестный тренер — 400', code == 400, code)
+    finally:
+        srv.terminate()
+        srv.wait(timeout=5)
+        for path, data in backup.items():
+            open(path, 'wb').write(data)
+        for path, data in photos.items():
+            open(path, 'wb').write(data)
+        subprocess.run([PY, 'build.py', '--apply'], cwd=REPO, capture_output=True)
+
+    print('\nИТОГО: %d/%d' % (passed, passed + failed))
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

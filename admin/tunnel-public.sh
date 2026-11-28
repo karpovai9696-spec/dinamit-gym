@@ -34,3 +34,21 @@ sleep 8
 URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOGFILE" | tail -1)
 [ -n "$URL" ] && printf '%s\n' "$URL" > "$URLFILE"
 echo "$(date '+%F %T') tunnel start url=$URL" >> "$APP/logs/tunnel.log"
+
+# Фронтенд админки лежит на GitHub Pages и берёт адрес API из admin/api.json.
+# Когда туннель перезапустился и адрес сменился — обновляем файл и публикуем.
+APIFILE="$APP/admin/api.json"
+CURRENT=$(sed -n 's/.*"api": *"\([^"]*\)".*/\1/p' "$APIFILE" 2>/dev/null | head -1)
+if [ -n "$URL" ] && [ "$URL" != "$CURRENT" ]; then
+  printf '{\n  "api": "%s"\n}\n' "$URL" > "$APIFILE"
+  cd "$APP" || exit 0
+  git add admin/api.json 2>/dev/null
+  if git commit -q -m "Админка: адрес API = $URL" 2>/dev/null; then
+    if ! git push -q origin HEAD 2>/dev/null; then
+      git fetch -q origin main 2>/dev/null
+      git rebase -q --autostash origin/main 2>/dev/null
+      git push -q origin HEAD 2>/dev/null || true
+    fi
+    echo "$(date '+%F %T') api.json = $URL (запушен)" >> "$APP/logs/tunnel.log"
+  fi
+fi

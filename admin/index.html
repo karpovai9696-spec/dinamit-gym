@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17130F">
+<title>Dynamite Gym — админка</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span>
+    <span class="brand-name">DYNAMITE GYM</span><span class="dim">админка</span></div>
+  <div class="top-actions">
+    <span id="repoInfo" class="repo" hidden></span>
+    <button id="btnPublish" class="btn accent" hidden>Опубликовать</button>
+    <button id="btnSettings" class="btn ghost" title="Адрес сервера" aria-label="Адрес сервера">⚙</button>
+    <button id="btnLogout" class="btn ghost" hidden>Выйти</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="loginCard" class="card login" hidden>
+    <h1>Вход в админку</h1>
+    <p class="hint">Пароль тот же, что у старой админки. Он хранится на сервере
+      в <code>.admin.env</code>.</p>
+    <form id="loginForm" autocomplete="on">
+      <label class="field"><span>Пароль</span>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn accent wide" type="submit">Войти</button>
+    </form>
+    <p class="err" id="loginError" hidden></p>
+    <p class="hint small">Сервер: <span id="apiLabel">—</span></p>
+  </section>
+
+  <section id="workspace" hidden>
+    <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
+    <div id="view"></div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<div id="settings" class="modal" hidden>
+  <div class="card modal-card">
+    <h2>Адрес сервера</h2>
+    <p class="hint">Сюда фронтенд отправляет запросы. По умолчанию берётся из
+      <code>api.json</code> в этом же каталоге.</p>
+    <label class="field"><span>URL сервера</span>
+      <input id="apiInput" type="url" placeholder="https://example.trycloudflare.com"></label>
+    <div class="row">
+      <button class="btn accent" id="btnApiSave">Сохранить</button>
+      <button class="btn ghost" id="btnApiReset">Сбросить к api.json</button>
+      <button class="btn ghost" id="btnApiClose">Закрыть</button>
+    </div>
+    <p class="err" id="apiError" hidden></p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
