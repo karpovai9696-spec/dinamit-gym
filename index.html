@@ -173,12 +173,13 @@
     --font-text: 'Golos Text', 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', 'Consolas', monospace;
     --container: 1200px;
-    --radius-sm: 10px;      /* поля, мелкие кнопки */
-    --radius: 16px;         /* карточки, фото, карта */
-    --radius-pill: 999px;   /* кнопки и чипы */
+    --radius-sm: 2px;       /* кнопки, поля, чипы, бейджи */
+    --radius: 12px;         /* карточки, фото, карта */
+    --radius-pill: 2px;     /* пилюль больше нет: прямоугольная геометрия */
     --text-soft: #D8D1C9;   /* текст на карточках */
     --placeholder: #8A8580;
     --field-border: #7A736C;  /* 3.5:1 к фону поля — граница видна */
+    --focus-ring: rgba(255, 106, 88, 0.22);
   }
 
   /* ---------- Светлая тема: костяная база + красный акцент ---------- */
@@ -198,6 +199,7 @@
     --text-soft: #3A322C;
     --placeholder: #6E6862;
     --field-border: #7A736C;
+    --focus-ring: rgba(192, 36, 28, 0.16);
   }
   [data-theme="light"] .header { background: rgba(246, 244, 240, 0.92); }
 
@@ -299,12 +301,12 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     font-family: var(--font-display); font-size: 16px; letter-spacing: 0.05em;
     text-transform: uppercase; text-decoration: none;
-    padding: 16px 34px; border-radius: var(--radius-pill); border: 1px solid transparent;
+    padding: 14px 28px; border-radius: var(--radius-sm); border: 2px solid transparent;
     cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s;
-    min-height: 56px;
+    min-height: 52px;
   }
   .btn-primary { background: var(--accent); color: var(--on-accent); }
-  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
   .btn-outline { border-color: var(--hairline); color: var(--text); }
   .btn-outline:hover { border-color: var(--muted); }
   .btn:disabled, .btn.disabled {
@@ -486,22 +488,28 @@
   .lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
   .lead-form {
     background: var(--bg); border: 1px solid var(--hairline); border-radius: var(--radius);
-    padding: 36px 32px; display: grid; gap: 18px;
+    padding: 32px 28px; display: grid; gap: 18px;
   }
   .field { display: grid; gap: 8px; }
+  .field-row { display: grid; gap: 18px; }
+  @media (min-width: 760px) { .field-row { grid-template-columns: 1fr 1fr; } }
   .field label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
   .field input, .field select {
-    width: 100%; background: var(--surface); border: 1px solid var(--field-border);
+    width: 100%; height: 48px; background: var(--surface); border: 2px solid var(--field-border);
     border-radius: var(--radius-sm); color: var(--text);
-    font-family: var(--font-text); font-size: 16px; padding: 15px 16px;
-    transition: border-color 0.2s; appearance: none;
+    font-family: var(--font-text); font-size: 16px; padding: 0 16px;
+    transition: border-color 0.2s, box-shadow 0.2s; appearance: none;
   }
   .field select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 21px) 50%, calc(100% - 16px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
   .field input::placeholder { color: var(--placeholder); }
-  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
-  .field.error input { border-color: var(--error); }
+  .field input:focus, .field select:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  .field.error input, .field.error select { border-color: var(--error); }
+  .field.error label { color: var(--error); }
   .field .err-msg { display: none; color: var(--error); font-size: 13px; }
   .field.error .err-msg { display: block; }
+  .lead-form .btn { width: 100%; }
   .lead-note { font-size: 12.5px; color: var(--muted); text-align: center; }
   .lead-note a { color: var(--muted); }
   .lead-ok {
@@ -875,6 +883,7 @@
         <p class="sec-sub">Оставь имя и телефон — перезвоним в течение 30 минут, ответим на вопросы и подберём время.</p>
       </div>
       <form class="lead-form" id="leadForm" novalidate data-endpoint="">
+        <div class="field-row">
         <div class="field" id="fName">
           <label for="inName">Имя</label>
           <input id="inName" type="text" placeholder="Как к тебе обращаться" autocomplete="name" />
@@ -884,6 +893,7 @@
           <label for="inPhone">Телефон</label>
           <input id="inPhone" type="tel" placeholder="+7 ___ ___-__-__" autocomplete="tel" />
           <span class="err-msg">Введите телефон полностью</span>
+        </div>
         </div>
         <div class="field">
           <label for="inDir">Направление</label>
