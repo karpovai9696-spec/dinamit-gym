@@ -95,6 +95,15 @@ def post_file(base, auth, path, fields, filename, content, content_type='image/j
         return e.code, e.read().decode('utf-8')
 
 
+def raw_get(base, path, headers):
+    req = urllib.request.Request(base + path, headers=headers)
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, r.headers
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers
+
+
 def make_portrait():
     img = Image.new('RGB', (900, 1400), (40, 60, 90))
     d = ImageDraw.Draw(img)
@@ -148,6 +157,25 @@ def main():
 
         code, _ = get('/', use_auth=False)
         check('без пароля — 401', code == 401, code)
+
+        # заголовки безопасности на обычной странице
+        code, headers = raw_get(base, '/', {'Authorization': auth})
+        check('заголовки: no-store, DENY, nosniff',
+              code == 200
+              and headers.get('Cache-Control') == 'no-store'
+              and headers.get('X-Frame-Options') == 'DENY'
+              and headers.get('X-Content-Type-Options') == 'nosniff',
+              {k: headers.get(k) for k in ('Cache-Control', 'X-Frame-Options')})
+
+        # перебор пароля: 8 провалов -> блокировка с 9-й попытки (свой IP через XFF)
+        bad = {'Authorization': 'Basic ' + base64.b64encode(b'admin:wrong').decode(),
+               'X-Forwarded-For': '203.0.113.7'}
+        codes = [raw_get(base, '/', bad)[0] for _ in range(9)]
+        check('перебор: 8 подряд 401, 9-й — 429',
+              codes[:8] == [401] * 8 and codes[8] == 429, codes)
+        code, headers = raw_get(base, '/', bad)
+        check('блокировка возвращает Retry-After', code == 429 and headers.get('Retry-After'),
+              {'code': code, 'retry': headers.get('Retry-After')})
 
         for path, needle in [
             ('/', 'Контакты'),

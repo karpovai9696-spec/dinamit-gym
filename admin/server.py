@@ -26,6 +26,7 @@
 """
 import argparse
 import base64
+import hmac
 import html
 import io
 import json
@@ -33,6 +34,8 @@ import os
 import re
 import subprocess
 import sys
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -54,6 +57,21 @@ PHOTO_SIZE = (480, 640)        # совпадает с width/height у <img> в 
 PHOTO_MAX_BYTES = 12 * 1024 * 1024
 PHOTO_WEBP_QUALITY = 82
 PHOTO_JPG_QUALITY = 86
+
+# защита от перебора пароля: админка может смотреть в интернет через туннель
+AUTH_FAIL_DELAY = 0.35      # секунд задержки на каждый провал
+AUTH_LOCK_AFTER = 8         # провалов подряд до блокировки
+AUTH_LOCK_SECONDS = 900     # блокировка IP на 15 минут
+AUTH_TABLE = {}             # ip -> [провалов, блокировка до]
+AUTH_LOCK = threading.Lock()
+
+SECURITY_HEADERS = {
+    'Cache-Control': 'no-store',
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'Strict-Transport-Security': 'max-age=31536000',
+}
 
 PAGE = '''<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -652,7 +670,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stdout.write('%s - %s\n' % (self.address_string(), fmt % args))
 
-    def authed(self):
+    def client_ip(self):
+        # за туннелем настоящий адрес в X-Forwarded-For; без него — сокет
+        xff = (self.headers.get('X-Forwarded-For') or '').split(',')[0].strip()
+        return xff or self.client_address[0]
+
+    def password_ok(self):
         head = self.headers.get('Authorization', '')
         if not head.startswith('Basic '):
             return False
@@ -660,27 +683,66 @@ class Handler(BaseHTTPRequestHandler):
             user, _, pwd = base64.b64decode(head[6:]).decode('utf-8').partition(':')
         except Exception:
             return False
-        return user == ADMIN_USER and pwd == ADMIN_PASS
+        return (hmac.compare_digest(user, ADMIN_USER)
+                and hmac.compare_digest(pwd, ADMIN_PASS))
+
+    def auth_state(self):
+        """'ok' | 'denied' | 'locked' — с задержкой и блокировкой по IP."""
+        ip = self.client_ip()
+        now = time.time()
+        with AUTH_LOCK:
+            fails, until = AUTH_TABLE.get(ip, [0, 0])
+            if until > now:
+                self.lock_left = int(until - now)
+                return 'locked'
+            if self.password_ok():
+                AUTH_TABLE.pop(ip, None)
+                return 'ok'
+            fails += 1
+            if fails >= AUTH_LOCK_AFTER:
+                AUTH_TABLE[ip] = [0, now + AUTH_LOCK_SECONDS]
+            else:
+                AUTH_TABLE[ip] = [fails, 0]
+        time.sleep(AUTH_FAIL_DELAY)
+        return 'denied'
+
+    def authed(self):
+        """Совместимость: True только при успешной проверке."""
+        return self.auth_state() == 'ok'
+
+    def check_auth(self):
+        """Проверить доступ и, если нельзя, ответить 401/429. True — можно."""
+        state = self.auth_state()
+        if state == 'locked':
+            self.send_text(429, 'Слишком много попыток входа. Подожди и попробуй снова.',
+                           extra={'Retry-After': str(max(self.lock_left, 1))})
+            return False
+        if state != 'ok':
+            self.need_auth()
+            return False
+        return True
+
+    def _start(self, code, ctype, size, extra):
+        self.send_response(code)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(size))
+        for key, value in SECURITY_HEADERS.items():
+            self.send_header(key, value)
+        for key, value in (extra or {}).items():
+            self.send_header(key, value)
+        self.end_headers()
 
     def send_html(self, code, body, extra=None):
         data = (PAGE.replace('__BODY__', body)).encode('utf-8')
-        self.send_response(code)
-        self.send_header('Content-Type', 'text/html; charset=utf-8')
-        self.send_header('Content-Length', str(len(data)))
-        for k, v in (extra or {}).items():
-            self.send_header(k, v)
-        self.end_headers()
+        self._start(code, 'text/html; charset=utf-8', len(data), extra)
         self.wfile.write(data)
 
     def send_text(self, code, text, extra=None):
         data = text.encode('utf-8')
-        self.send_response(code)
-        self.send_header('Content-Type', 'text/plain; charset=utf-8')
-        self.send_header('Content-Length', str(len(data)))
-        for k, v in (extra or {}).items():
-            self.send_header(k, v)
-        self.end_headers()
+        self._start(code, 'text/plain; charset=utf-8', len(data), extra)
         self.wfile.write(data)
+
+    lock_left = 0
 
     def need_auth(self):
         self.send_text(401, 'Нужен пароль', extra={'WWW-Authenticate': 'Basic realm="Dynamite"'})
@@ -691,8 +753,8 @@ class Handler(BaseHTTPRequestHandler):
     # --- GET ---
 
     def do_GET(self):
-        if not self.authed():
-            return self.need_auth()
+        if not self.check_auth():
+            return
         url = urlparse(self.path)
         path = url.path.rstrip('/') or '/'
         if path == '/logout':
@@ -719,8 +781,8 @@ class Handler(BaseHTTPRequestHandler):
     # --- POST ---
 
     def do_POST(self):
-        if not self.authed():
-            return self.need_auth()
+        if not self.check_auth():
+            return
         length = int(self.headers.get('Content-Length') or 0)
         path = urlparse(self.path).path.rstrip('/') or '/'
         ctype = self.headers.get('Content-Type') or ''
