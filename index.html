@@ -3,14 +3,29 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#17130F" />
 <title>ДИНАМИТ — тренажёрный зал в Казани | Первая тренировка бесплатно</title>
 <meta name="description" content="Тренажёрный зал «Динамит» в Казани: тренажёры, свободные веса, кардиозона, работа с тренером-чемпионом. Бокс, кикбоксинг, ММА, детские группы. Первая тренировка — бесплатно. Ямашева, 71А." />
+<script>
+  /* Тема — по настройке браузера. Ручной выбор запоминается и перекрывает систему.
+     Скрипт стоит до CSS: страница сразу красится в нужный цвет, без вспышки. */
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('dinamit-theme'); } catch (e) {}
+    var manual = saved === 'light' || saved === 'dark';
+    var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    root.setAttribute('data-theme', manual ? saved : system);
+    root.setAttribute('data-theme-source', manual ? 'manual' : 'system');
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
-  /* ============ ДИЗАЙН-СИСТЕМА «СЕРЫЙ + СИНИЙ» (цвета зала) ============ */
+  /* ============ ДИЗАЙН-СИСТЕМА «КОСТЯНОЙ + УГОЛЬНЫЙ + КРАСНЫЙ» (цвета логотипа) ============ */
   :root {
+    color-scheme: dark;      /* системные контролы и скроллбар в тёмной теме */
     --bg: #17130F;          /* Ember — тёплый угольный, не «дырявит» экран */
     --surface: #241E1A;     /* Coal — основная поверхность */
     --raised: #3A322C;      /* Ash — приподнятые карточки на тёмном */
@@ -36,6 +51,7 @@
 
   /* ---------- Светлая тема: костяная база + красный акцент ---------- */
   [data-theme="light"] {
+    color-scheme: light;
     --bg: #F6F4F0;          /* Bone — основной фон */
     --surface: #E2DED7;     /* Concrete — секции, карточки, поля */
     --raised: #D3CDC4;      /* Slate — приподнятые карточки, линии */
@@ -790,20 +806,46 @@
 </section>
 
 <script>
-  // Переключение темы (тёмная по умолчанию, выбор запоминается)
+  // Тема: по умолчанию — как в системе, клик переключает и запоминает выбор,
+  // Shift+клик возвращает следование системе.
   const themeToggle = document.getElementById('themeToggle')
-  if (localStorage.getItem('dinamit-theme') === 'light') {
-    document.documentElement.dataset.theme = 'light'
-  }
-  themeToggle.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'light' ? '' : 'light'
-    if (next) {
-      document.documentElement.dataset.theme = next
-    } else {
-      delete document.documentElement.dataset.theme
+  const root = document.documentElement
+  const lightMQ = window.matchMedia('(prefers-color-scheme: light)')
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+
+  function applyTheme(theme, manual) {
+    root.dataset.theme = theme
+    root.dataset.themeSource = manual ? 'manual' : 'system'
+    const label = theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему'
+    const hint = manual
+      ? 'Тема выбрана вручную. Shift+клик — как в системе'
+      : 'Как в системе. Клик — переключить'
+    themeToggle.setAttribute('aria-label', label)
+    themeToggle.setAttribute('title', hint)
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme === 'light' ? '#F6F4F0' : '#17130F')
     }
-    localStorage.setItem('dinamit-theme', next || 'dark')
+  }
+
+  themeToggle.addEventListener('click', (e) => {
+    if (e.shiftKey) {
+      try { localStorage.removeItem('dinamit-theme') } catch (err) {}
+      applyTheme(lightMQ.matches ? 'light' : 'dark', false)
+      return
+    }
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light'
+    try { localStorage.setItem('dinamit-theme', next) } catch (err) {}
+    applyTheme(next, true)
   })
+
+  // Система сменила тему — следуем, если пользователь не выбирал вручную
+  lightMQ.addEventListener('change', (e) => {
+    if (root.dataset.themeSource === 'manual') return
+    applyTheme(e.matches ? 'light' : 'dark', false)
+  })
+
+  applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark',
+    root.dataset.themeSource === 'manual')
 
   // Мобильное меню
   const burger = document.getElementById('burger')
