@@ -109,6 +109,37 @@ JSON-LD `FAQPage` и `HealthClub` (телефон, адрес, часы) ген�
 `python build.py --check`. Локально то же самое: `python build.py` покажет
 расхождение, `--apply` его запишет.
 
+## Публичный доступ (из любой сети)
+
+GitHub Pages админку не обслуживает — это Python-сервис, а Pages умеет только
+статику. Поэтому наружу она выходит HTTPS-туннелем с сервера:
+
+- `admin/tunnel-public.sh` поднимает Cloudflare quick tunnel к `127.0.0.1:8097`
+  (аккаунт не нужен), адрес пишет в `logs/public-url.txt`, cron проверяет
+  процесс раз в минуту и поднимает заново;
+- адрес `https://<случайное-имя>.trycloudflare.com` меняется при перезапуске
+  туннеля или сервера — актуальный всегда в `logs/public-url.txt`;
+- стабильное имя без третьих лиц — Tailscale Funnel
+  (`tailscale funnel --bg 8097` после включения Funnel в консоли Tailscale),
+  тогда `tunnel-public.sh` можно выключить.
+
+Защита рассчитана на публичный доступ:
+
+- Basic Auth, пароль из `ADMIN_PASS`, сравнение через `hmac.compare_digest`;
+- задержка на каждый неверный пароль и блокировка IP на 15 минут после
+  8 провалов подряд (ответ `429` с `Retry-After`);
+- клиентский адрес берётся из `X-Forwarded-For`, иначе все попытки выглядели бы
+  как один localhost;
+- заголовки `Cache-Control: no-store`, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, HSTS.
+
+Выключить публичный доступ:
+
+```bash
+pkill -f 'cloudflared tunnel'
+crontab -l | grep -v tunnel-public.sh | crontab -
+```
+
 ## Проверка админки
 
 Самопроверка без ручной работы: поднимает сервер на свободном порту, проходит
