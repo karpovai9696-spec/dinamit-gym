@@ -138,6 +138,14 @@ try {
   check('шесть вкладок', Array.isArray(tabs) && tabs.length === 6, tabs);
   check('есть вкладка расписания', Array.isArray(tabs) && tabs.includes('schedule'), tabs);
 
+  check('есть ссылка на инструкцию',
+    !!(await evalJs(`document.querySelector('a[href="help.html"]')`)));
+
+  const helpHtml = await (await fetch(frontend + 'help.html')).text();
+  check('инструкция открывается и говорит по делу',
+    helpHtml.includes('Как войти') && helpHtml.includes('Что нельзя делать')
+    && helpHtml.includes('Опубликовать'), helpHtml.length);
+
   const contactsHtml = await evalJs(`document.querySelector('#view .card').innerHTML`);
   check('контакты: телефон заполнен', contactsHtml.includes('78435285958'), contactsHtml.slice(0, 120));
   check('вкладка контактов активна по умолчанию',
