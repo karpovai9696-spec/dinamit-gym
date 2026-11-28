@@ -224,6 +224,8 @@ def main():
         before_photo = {p: open(p, 'rb').read() for p in photo_files}
         code, body = post_file(base, auth, '/upload', {'slug': 't-10'}, 'portrait.jpg', raw)
         check('фото: загрузка принята', code == 200 and 'Фото обновлено' in body, code)
+        check('фото: при успехе нет ложного «сборка не прошла»',
+              'не прошла' not in body and 'предупреждение' not in body, None)
         check('фото: webp 480x640',
               Image.open(photo_files[0]).size == (480, 640), Image.open(photo_files[0]).size)
         check('фото: jpg 480x640',

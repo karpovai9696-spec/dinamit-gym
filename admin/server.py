@@ -174,6 +174,14 @@ def parse_multipart(body, boundary):
     return fields, files
 
 
+def fmt_size(size):
+    if size >= 1024 * 1024:
+        return '%.1f МБ' % (size / (1024 * 1024))
+    if size >= 1024:
+        return '%d КБ' % round(size / 1024)
+    return '%d байт' % size
+
+
 def photo_paths(slug):
     base = os.path.join(PHOTO_DIR, slug)
     return base + '.webp', base + '.jpg'
@@ -817,11 +825,12 @@ class Handler(BaseHTTPRequestHandler):
         info, err = save_photo(slug, files['photo'][1])
         if err:
             return self.page(page_photos(trainers, errors=[err]))
-        ok, out = run([sys.executable, 'build.py', '--apply'])
-        msg = ('Фото обновлено: WebP %d КБ, JPG %d КБ (из %s).'
-               % (info['webp'] // 1024, info['jpg'] // 1024, info['from']))
-        if not ok:
-            msg += ' Сборка выдала предупреждение, проверь «Опубликовать».'
+        code, out = run([sys.executable, 'build.py', '--apply'])
+        msg = ('Фото обновлено: WebP %s, JPG %s (кроп 480×640 из %s).'
+               % (fmt_size(info['webp']), fmt_size(info['jpg']), info['from']))
+        if code != 0:
+            msg += '\nСборка не прошла — проверь вывод ниже.'
+            return self.page(page_photos(trainers, saved=saved_block(False, msg + '\n' + out)))
         return self.page(page_photos(trainers, saved=saved_block(True, msg)))
 
     def publish(self):
