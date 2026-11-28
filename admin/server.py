@@ -155,12 +155,15 @@ def save_json(name, data):
     """Записать JSON и сразу собрать сайт. При падении сборки — откат."""
     path = content_path(name)
     old = None
+    old_bytes = b''
     if os.path.isfile(path):
         with open(path, encoding='utf-8') as f:
             old = f.read()
+        with open(path, 'rb') as f:
+            old_bytes = f.read()
     # переводы строк — как в файле: иначе каждое сохранение меняет все байты
     # (на Windows text-mode превращает \n в \r\n) и даёт ложный diff
-    crlf = b'\r\n' in old.encode('utf-8') if old else False
+    crlf = b'\r\n' in old_bytes
     text = json.dumps(data, ensure_ascii=False, indent=2)
     if old is not None and old.endswith('\n'):
         text += '\r\n' if crlf else '\n'
