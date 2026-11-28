@@ -32,6 +32,7 @@
     root.classList.add('js');
   })();
 </script>
+<link rel="canonical" href="https://karpovai9696-spec.github.io/dinamit-gym/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -200,7 +201,7 @@
     --on-accent: #FFFFFF;   /* на #C0241C белый даёт 6.0:1 */
     --error: #A81F18;
     --text-soft: #3A322C;
-    --placeholder: #6E6862;
+    --placeholder: #5A5652;
     --field-border: #7A736C;
     --focus-ring: rgba(192, 36, 28, 0.16);
   }
@@ -282,11 +283,12 @@
   }
   @media (max-width: 640px) {
     .header-in { height: 60px; gap: 12px; }
+    .mobile-menu { inset: 60px 0 auto 0; }
     .logo-text { font-size: 22px; }
     .head-phone { display: none; }
   }
   .mobile-menu {
-    display: none; position: fixed; inset: 60px 0 auto 0; z-index: 49;
+    display: none; position: fixed; inset: 72px 0 auto 0; z-index: 49;
     background: var(--surface); border-bottom: 1px solid var(--hairline);
     padding: 16px 24px 24px;
   }
@@ -460,6 +462,7 @@
   .sched thead th:first-child { background: var(--bg); }
   table.sched { width: 100%; border-collapse: collapse; min-width: 640px; background: var(--surface); }
   .sched th, .sched td { padding: 16px 18px; text-align: center; font-size: 15px; }
+  .sched caption { caption-side: top; text-align: left; padding: 14px 18px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .sched thead th {
     font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--accent);
     text-transform: uppercase; border-bottom: 1px solid var(--hairline); background: var(--bg);
@@ -756,7 +759,6 @@
     <p class="sec-sub">Направления клуба — вторым планом после тренажёрного зала: приходи на силовую, а группы добавляй по настроению. Первое занятие в любой группе — бесплатно.</p>
     <div class="dir-grid" data-stagger>
       <article class="dir-card">
-        <div class="dir-photo"><span class="ph-tag">фото направления</span></div>
         <div class="dir-body">
           <span class="dir-num">01</span>
           <h3 class="dir-title">Бокс</h3>
@@ -764,7 +766,6 @@
         </div>
       </article>
       <article class="dir-card">
-        <div class="dir-photo"><span class="ph-tag">фото направления</span></div>
         <div class="dir-body">
           <span class="dir-num">02</span>
           <h3 class="dir-title">Кикбоксинг</h3>
@@ -772,7 +773,6 @@
         </div>
       </article>
       <article class="dir-card">
-        <div class="dir-photo"><span class="ph-tag">фото направления</span></div>
         <div class="dir-body">
           <span class="dir-num">03</span>
           <h3 class="dir-title">ММА</h3>
@@ -780,7 +780,6 @@
         </div>
       </article>
       <article class="dir-card">
-        <div class="dir-photo"><img src="assets/gym-hall.webp" alt="Зал групповых занятий: свободный деревянный пол, зеркала" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-hall.jpg'"><span class="ph-tag" style="display:none">фото</span></div>
         <div class="dir-body">
           <span class="dir-num">04</span>
           <h3 class="dir-title">Детские группы</h3>
@@ -796,7 +795,7 @@
   <div class="container">
     <p class="sec-label">03 — Команда</p>
     <h2 class="sec-title">Тренеры</h2>
-    <p class="sec-sub">Часть команды — десять человек из зала на Ямашева. Регалии, стаж и специализацию добавим, когда пришлёте данные.</p>
+    <p class="sec-sub">Тренерский состав зала на Ямашева: бокс, кикбоксинг, ММА и тренажёрный зал. Первая тренировка — бесплатно.</p>
     <div class="coach-grid" data-stagger>
       <article class="coach-card">
         <a class="coach-link" href="trainer-t-01.html">
@@ -900,8 +899,9 @@
     <p class="sec-sub">Утро — свободный зал и ОФП. Вечер — группы по направлениям.</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Расписание занятий, прокручивается по горизонтали">
       <table class="sched">
+        <caption>Расписание групповых занятий</caption>
         <thead>
-          <tr><th>День</th><th>Утро 7:00–10:00</th><th>Вечер 18:00–21:00</th><th>Дети</th></tr>
+          <tr><th scope="col">День</th><th scope="col">Утро 7:00–10:00</th><th scope="col">Вечер 18:00–21:00</th><th scope="col">Дети</th></tr>
         </thead>
         <tbody>
           <tr><td>ПН</td><td>ОФП 7:30</td><td>Бокс 19:00</td><td>6–9 лет 17:30</td></tr>
@@ -1032,7 +1032,7 @@
         <div class="field-row">
         <div class="field" id="fName">
           <label for="inName">Имя</label>
-          <input id="inName" type="text" placeholder="Как к тебе обращаться" autocomplete="name" required aria-required="true" />
+          <input id="inName" type="text" placeholder="Как к тебе обращаться" autocomplete="name" required aria-required="true" aria-describedby="fNameErr" />
           <span class="err-msg" id="fNameErr" role="alert">Введите имя</span>
         </div>
         <div class="field" id="fPhone">
@@ -1091,7 +1091,6 @@
         </div>
         <div class="messengers">
           <a class="chip" href="https://wa.me/78435285958" target="_blank" rel="noopener">WhatsApp</a>
-          <a class="chip" href="https://t.me/+78435285958" target="_blank" rel="noopener">Telegram</a>
         </div>
       </div>
       <div class="map">
@@ -1204,7 +1203,7 @@
   }
 
   function showOk(title, text, waUrl) {
-    form.querySelectorAll('.field-row, .field, .btn, .lead-note').forEach((el) => (el.style.display = 'none'))
+    form.querySelectorAll('.field-row, .field, .btn:not(#leadCopy), .lead-note').forEach((el) => (el.style.display = 'none'))
     leadOkTitle.textContent = title
     leadOkText.textContent = text
     if (waUrl) {
@@ -1225,7 +1224,7 @@
     const dir = document.getElementById('inDir')
     leadError.style.display = 'none'
     const nameOk = name.value.trim().length >= 2
-    const phoneOk = phone.value.replace(/\D/g, '').length >= 10
+    const phoneOk = phone.value.replace(/\D/g, '').length === 11
     document.getElementById('fName').classList.toggle('error', !nameOk)
     document.getElementById('fPhone').classList.toggle('error', !phoneOk)
     name.setAttribute('aria-invalid', String(!nameOk))
