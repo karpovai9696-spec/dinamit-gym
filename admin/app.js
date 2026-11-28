@@ -850,17 +850,35 @@ async function refresh() {
 
 /* ---------- события ---------- */
 
+// Браузер предлагает сохранить пароль: сначала Credential Management API
+// (Chrome/Edge показывают своё окно), потом срабатывает очистка поля.
+async function offerToSavePassword(login, password) {
+  try {
+    if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+      const cred = new window.PasswordCredential({ id: login, password, name: login });
+      await navigator.credentials.store(cred);
+    }
+  } catch (e) {
+    // Safari/Firefox/старые браузеры — молча, там работает автосохранение
+  }
+}
+
 function bind() {
   $('#loginForm').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const password = $('#loginPassword').value;
+    const login = ($('#loginUser') || {}).value || 'admin';
+    const passwordField = $('#loginPassword');
+    const password = passwordField.value;
     const btn = event.target.querySelector('button');
     btn.disabled = true;
     try {
       const res = await apiCall('/api/login', { method: 'POST', body: { password }, auth: false });
       app.token = res.token;
       localStorage.setItem(LS_TOKEN, res.token);
-      $('#loginPassword').value = '';
+      await offerToSavePassword(login, password);
+      // очистка поля после успешного входа — сигнал «пароль сработал»
+      // для менеджеров паролей, которые не умеют Credential Management API
+      passwordField.value = '';
       await refresh();
       showWorkspace();
       toast('Вошёл');

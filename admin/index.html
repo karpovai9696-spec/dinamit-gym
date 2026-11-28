@@ -28,9 +28,15 @@
     <h1>Вход в админку</h1>
     <p class="hint">Пароль тот же, что у старой админки. Он хранится на сервере
       в <code>.admin.env</code>.</p>
-    <form id="loginForm" autocomplete="on">
+    <form id="loginForm" autocomplete="on" method="post" action="#">
+      <label class="field"><span>Пользователь</span>
+        <input id="loginUser" name="username" type="text" autocomplete="username"
+               value="admin" autocapitalize="off" spellcheck="false">
+        <span class="note">нужен только менеджеру паролей браузера</span>
+      </label>
       <label class="field"><span>Пароль</span>
-        <input id="loginPassword" type="password" autocomplete="current-password" required>
+        <input id="loginPassword" name="password" type="password"
+               autocomplete="current-password" required>
       </label>
       <button class="btn accent wide" type="submit">Войти</button>
     </form>

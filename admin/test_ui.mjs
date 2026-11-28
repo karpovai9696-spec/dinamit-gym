@@ -103,6 +103,14 @@ try {
     console.log('симуляция устаревшего api.json:', DEAD_API, '→ живой:', liveApi);
   }
   // подсовываем адрес API до загрузки страницы (как делает кнопка ⚙)
+  const credStub = `window.__savedCred = null;
+    try {
+      if (!navigator.credentials) navigator.credentials = {};
+      navigator.credentials.store = (cred) => {
+        window.__savedCred = { id: cred.id, password: cred.password, name: cred.name };
+        return Promise.resolve();
+      };
+    } catch (e) {}`;
   const shim = staleConfig
     ? `const _fetch = window.fetch;
        window.fetch = async (url, opts) => {
@@ -115,7 +123,7 @@ try {
        };`
     : '';
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: (staleConfig
+    source: credStub + '; ' + (staleConfig
       ? `${shim} try { localStorage.removeItem('dg_api'); localStorage.removeItem('dg_token'); } catch (e) {}`
       : (autoConfig
         ? `try { localStorage.removeItem('dg_api'); localStorage.removeItem('dg_token'); } catch (e) {}`
@@ -172,6 +180,21 @@ try {
   check('токен сохранён', !!(await evalJs(`localStorage.getItem('dg_token')`)));
 
   // вкладки
+  check('форма входа размечена для менеджера паролей',
+    await evalJs(`(() => {
+      const u = document.getElementById('loginUser');
+      const p = document.getElementById('loginPassword');
+      const f = document.getElementById('loginForm');
+      return !!u && u.autocomplete === 'username' && u.name === 'username'
+        && !!p && p.autocomplete === 'current-password' && p.name === 'password'
+        && f.method === 'post';
+    })()`));
+  check('браузеру предложено сохранить пароль',
+    (await evalJs(`window.__savedCred && window.__savedCred.password`)) === password,
+    await evalJs(`window.__savedCred`));
+  check('поле пароля очищено после входа (сигнал автосохранения)',
+    (await evalJs(`document.getElementById('loginPassword').value`)) === '');
+
   const tabs = await evalJs(`Array.from(document.querySelectorAll('#tabs [data-tab]')).map(b => b.dataset.tab)`);
   check('восемь вкладок', Array.isArray(tabs) && tabs.length === 8, tabs);
   check('есть вкладка расписания', Array.isArray(tabs) && tabs.includes('schedule'), tabs);
