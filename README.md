@@ -79,6 +79,7 @@ hero → зал → программы → тренеры → расписани
 |---|---|
 | Тренеры | `content/trainers.json` (slug, имя, роль, порядок, published) |
 | Цены, вопросы, контакты, расписание | `content/site.json` |
+| Тексты и блоки страницы | `content/index.tpl` + `texts`/`blocks` в `site.json` |
 | Шаблон страницы тренера | `content/trainer-page.tpl` |
 | Сборка | `python build.py --apply` — правит блоки между маркерами `<!--c:…-->` |
 
