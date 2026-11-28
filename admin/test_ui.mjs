@@ -54,11 +54,16 @@ const path = await import('node:path');
 
 const chrome = 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe';
 const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'cdp-admin-'));
-const child = execFile(chrome, [
+const chromeArgs = [
   '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
   '--no-default-browser-check', `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${profile}`, 'about:blank',
-], { stdio: 'ignore' });
+];
+// для теста с машины, где локальный DNS (VPN) не знает *.ts.net
+if (process.env.CHROME_HOST_RESOLVE) {
+  chromeArgs.unshift(`--host-resolver-rules=MAP ${process.env.CHROME_HOST_RESOLVE}`);
+}
+const child = execFile(chrome, chromeArgs, { stdio: 'ignore' });
 
 let pass = 0;
 let fail = 0;
