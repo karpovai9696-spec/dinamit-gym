@@ -411,20 +411,16 @@
   @media (max-width: 560px) { .dir-grid { grid-template-columns: 1fr; } }
 
   /* ---------- Тренеры ---------- */
-  .coach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 44px; }
-  .coach-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
-  .coach-photo {
-    aspect-ratio: 3 / 3.4; background:
-      repeating-linear-gradient(45deg, var(--raised) 0 12px, var(--surface) 12px 24px);
-    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;
-    color: var(--muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .coach-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px; margin-top: 44px;
   }
-  .coach-photo svg { opacity: 0.5; }
-  .coach-body { padding: 20px 22px 24px; border-top: 1px solid var(--hairline); }
-  .coach-name { font-family: var(--font-display); font-size: 23px; letter-spacing: 0.03em; }
-  .coach-tag { color: var(--muted); font-size: 14px; margin-top: 4px; }
-  @media (max-width: 800px) { .coach-grid { grid-template-columns: 1fr; } }
+  .coach-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
+  .coach-photo { aspect-ratio: 3 / 4; background: var(--raised); overflow: hidden; }
+  .coach-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .coach-body { padding: 16px 18px 20px; border-top: 1px solid var(--hairline); }
+  .coach-name { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.02em; line-height: 1.15; }
+  .coach-tag { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
   /* ---------- Расписание ---------- */
   .table-wrap { overflow-x: auto; margin-top: 44px; border: 1px solid var(--hairline); border-radius: var(--radius); }
@@ -734,36 +730,76 @@
   <div class="container">
     <p class="sec-label">03 — Команда</p>
     <h2 class="sec-title">Тренеры</h2>
-    <p class="sec-sub">Тебя тренируют те, кто сам выходил на ринг. Фото и регалии уточняются — в макете нейтральные плейсхолдеры.</p>
+    <p class="sec-sub">Часть команды — десять человек из зала на Ямашева. Регалии, стаж и специализацию добавим, когда пришлёте данные.</p>
     <div class="coach-grid" data-stagger>
       <article class="coach-card">
-        <div class="coach-photo">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-          <span>фото тренера</span>
-        </div>
+        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="Айрат Самерханов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
         <div class="coach-body">
-          <h3 class="coach-name">Имя тренера</h3>
-          <p class="coach-tag">Регалии — одной строкой</p>
+          <h3 class="coach-name">Айрат Самерханов</h3>
+          <p class="coach-tag">Тренер</p>
         </div>
       </article>
       <article class="coach-card">
-        <div class="coach-photo">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-          <span>фото тренера</span>
-        </div>
+        <div class="coach-photo"><img src="assets/trainers/t-02.webp" alt="Александр Садовников — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-02.jpg'"></div>
         <div class="coach-body">
-          <h3 class="coach-name">Имя тренера</h3>
-          <p class="coach-tag">Регалии — одной строкой</p>
+          <h3 class="coach-name">Александр Садовников</h3>
+          <p class="coach-tag">Тренер</p>
         </div>
       </article>
       <article class="coach-card">
-        <div class="coach-photo">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-          <span>фото тренера</span>
-        </div>
+        <div class="coach-photo"><img src="assets/trainers/t-03.webp" alt="Александр Семенов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-03.jpg'"></div>
         <div class="coach-body">
-          <h3 class="coach-name">Имя тренера</h3>
-          <p class="coach-tag">Регалии — одной строкой</p>
+          <h3 class="coach-name">Александр Семенов</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+      </article>
+      <article class="coach-card">
+        <div class="coach-photo"><img src="assets/trainers/t-04.webp" alt="Алексей Сунейкин — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-04.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Алексей Сунейкин</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+      </article>
+      <article class="coach-card">
+        <div class="coach-photo"><img src="assets/trainers/t-05.webp" alt="Антон Никонов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-05.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Антон Никонов</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+      </article>
+      <article class="coach-card">
+        <div class="coach-photo"><img src="assets/trainers/t-06.webp" alt="Алена Ганина — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-06.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Алена Ганина</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+      </article>
+      <article class="coach-card">
+        <div class="coach-photo"><img src="assets/trainers/t-07.webp" alt="Алена Лисовец — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-07.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Алена Лисовец</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+      </article>
+      <article class="coach-card">
+        <div class="coach-photo"><img src="assets/trainers/t-08.webp" alt="Валерия Кабулова — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-08.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Валерия Кабулова</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+      </article>
+      <article class="coach-card">
+        <div class="coach-photo"><img src="assets/trainers/t-09.webp" alt="Виктория Ермакова — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-09.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Виктория Ермакова</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+      </article>
+      <article class="coach-card">
+        <div class="coach-photo"><img src="assets/trainers/t-10.webp" alt="Дмитрий Титов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-10.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Дмитрий Титов</h3>
+          <p class="coach-tag">Тренер</p>
         </div>
       </article>
     </div>
