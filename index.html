@@ -29,6 +29,7 @@
     var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     root.setAttribute('data-theme', manual ? saved : system);
     root.setAttribute('data-theme-source', manual ? 'manual' : 'system');
+    root.classList.add('js');
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -473,6 +474,19 @@
   @media (max-width: 900px) { .why-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .why-grid { grid-template-columns: 1fr; } }
 
+  /* ---------- Движение ---------- */
+  .reveal { transition: opacity .55s cubic-bezier(.22,.61,.36,1), transform .55s cubic-bezier(.22,.61,.36,1); }
+  html.js .reveal { opacity: 0; transform: translateY(14px); }
+  html.js .reveal.is-in { opacity: 1; transform: none; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .dir-card, .coach-card, .price-card, .c-card { transition: border-color .2s, transform .25s cubic-bezier(.22,.61,.36,1); }
+  .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: translateY(-3px); }
+  @media (prefers-reduced-motion: reduce) {
+    html.js .reveal { opacity: 1; transform: none; transition: none; }
+    .btn:hover, .btn:active, .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: none; }
+  }
+
   /* ---------- Вопросы ---------- */
   .faq-list { margin-top: 40px; border-top: 1px solid var(--hairline); }
   .faq-item { border-bottom: 1px solid var(--hairline); }
@@ -605,7 +619,7 @@
 <!-- ==================== 1. ПЕРВЫЙ ЭКРАН ==================== -->
 <section class="hero" id="top">
   <div class="container hero-in">
-    <div class="hero-copy">
+    <div class="hero-copy" data-stagger>
       <p class="hero-eyebrow">Казань · Ямашева, 71А · с 2004 года</p>
       <h1 class="hero-title">Тренажёрный<br />зал на Ямашева</h1>
       <p class="hero-sub">Рамы, свободные веса и кардио. Первая тренировка — бесплатно, перчатки в аренду — 0 ₽.</p>
@@ -642,14 +656,14 @@
     <p class="sec-label">01 — Зал</p>
     <h2 class="sec-title">Зал, в котором<br />удобно тренироваться</h2>
     <div class="about-grid">
-      <div class="about-photos">
+      <div class="about-photos" data-stagger>
         <div class="ph ph-main"><img src="assets/gym-main.webp" alt="Силовая зона зала: тренажёры, стойки и свободные веса" loading="lazy" decoding="async" width="1200" height="750" onerror="this.onerror=null;this.src='assets/gym-main.jpg'"></div>
         <div class="ph ph-small"><img src="assets/gym-weights.webp" alt="Стойки с гантелями и блины в зоне свободных весов" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-weights.jpg'"></div>
         <div class="ph ph-small"><img src="assets/gym-cardio.webp" alt="Дорожки кардиозоны у панорамных окон" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-cardio.jpg'"></div>
       </div>
       <div>
         <p class="sec-sub" style="margin-bottom: 28px;">Это прежде всего тренажёрный зал: светлые зоны силовых тренажёров, свободные веса и кардио. При необходимости тренер составит программу и покажет технику.</p>
-        <ul class="about-list">
+        <ul class="about-list" data-stagger>
           <li>
             <span class="about-num">01</span>
             <div><b>Силовые тренажёры</b><p>Базовые станции для всех групп мышц — зал выдерживает и утренние, и вечерние пиковые часы.</p></div>
@@ -678,7 +692,7 @@
     <p class="sec-label">02 — Программы</p>
     <h2 class="sec-title">Групповые<br />программы</h2>
     <p class="sec-sub">Направления клуба — вторым планом после тренажёрного зала: приходи на силовую, а группы добавляй по настроению. Первое занятие в любой группе — бесплатно.</p>
-    <div class="dir-grid">
+    <div class="dir-grid" data-stagger>
       <article class="dir-card">
         <div class="dir-photo"><span class="ph-tag">фото направления</span></div>
         <div class="dir-body">
@@ -721,7 +735,7 @@
     <p class="sec-label">03 — Команда</p>
     <h2 class="sec-title">Тренеры</h2>
     <p class="sec-sub">Тебя тренируют те, кто сам выходил на ринг. Фото и регалии уточняются — в макете нейтральные плейсхолдеры.</p>
-    <div class="coach-grid">
+    <div class="coach-grid" data-stagger>
       <article class="coach-card">
         <div class="coach-photo">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
@@ -787,7 +801,7 @@
     <p class="sec-label">05 — Цены</p>
     <h2 class="sec-title">Абонементы</h2>
     <p class="sec-sub">Первая тренировка бесплатна. Оплата — только после пробного занятия.</p>
-    <div class="price-grid">
+    <div class="price-grid" data-stagger>
       <div class="price-card">
         <span class="price-label">Разовое занятие</span>
         <div class="price-amount">500 ₽</div>
@@ -831,7 +845,7 @@
   <div class="container">
     <p class="sec-label">06 — Факты</p>
     <h2 class="sec-title">Почему мы</h2>
-    <div class="why-grid">
+    <div class="why-grid" data-stagger>
       <div class="why-item">
         <span class="why-num">01</span>
         <h3 class="why-title">Работаем с 2004 года</h3>
@@ -862,7 +876,7 @@
   <div class="container">
     <p class="sec-label">07 — Вопросы</p>
     <h2 class="sec-title">Частые вопросы</h2>
-    <div class="faq-list">
+    <div class="faq-list" data-stagger>
       <details class="faq-item">
         <summary>Что взять на первую тренировку?</summary>
         <p>Спортивную форму, сменную обувь и воду. Перчатки для бокса и кикбоксинга дадим в аренду бесплатно — свои покупать не нужно. Приходи за 10–15 минут до начала, чтобы спокойно переодеться.</p>
@@ -937,7 +951,7 @@
     <p class="sec-label">09 — Контакты</p>
     <h2 class="sec-title">Контакты</h2>
     <div class="contact-grid">
-      <div class="contact-info">
+      <div class="contact-info" data-stagger>
         <div class="c-card">
           <p class="c-label">Адрес</p>
           <p class="c-text">Казань, просп. Ямашева, 71А, 3 этаж</p>
@@ -1025,6 +1039,27 @@
     burger.setAttribute('aria-expanded', open)
   })
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')))
+
+  // Появление блоков: opacity + сдвиг, без библиотек.
+  // Класс .reveal вешается только из JS — если скрипт не выполнился, текст виден сразу.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+    const autoReveal = document.querySelectorAll('.sec-label, .sec-title, .sec-sub, .lead-form, .map, .table-wrap')
+    const staggered = document.querySelectorAll('[data-stagger] > *')
+    const all = [...autoReveal, ...staggered]
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        const el = entry.target
+        const parent = el.parentElement
+        const idx = parent && parent.hasAttribute('data-stagger') ? [...parent.children].indexOf(el) : 0
+        el.style.transitionDelay = Math.min(idx, 6) * 70 + 'ms'
+        el.classList.add('is-in')
+        io.unobserve(el)
+      })
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 })
+    all.forEach((el) => { el.classList.add('reveal'); io.observe(el) })
+  }
 
   // Анкета: проверка, отправка на бэкенд или уход заявки в WhatsApp.
   // Если data-endpoint пуст — собираем сообщение и открываем чат;
