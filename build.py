@@ -2,8 +2,12 @@
 """Сборка страниц из content/*.json по маркерам.
 
 Запуск:  python build.py            # показать, что изменится
-         python build.py --apply    # записать index.html
+         python build.py --apply    # записать index.html и страницы тренеров
          python build.py --check    # только проверить (exit 1, если есть диффы)
+
+Страницы тренеров собираются из content/trainer-page.tpl: подстановка имени,
+роли, телефона и футера из trainers.json + site.json. Шаблон не правится
+руками в HTML — правки данных идут в JSON.
 
 Маркеры в index.html:
     <!--c:coaches:start-->  …  <!--c:coaches:end-->   (тренеры)
@@ -24,11 +28,15 @@ import html
 import json
 import os
 import re
+import string
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(ROOT, 'content')
 INDEX = os.path.join(ROOT, 'index.html')
+TRAINER_TPL = os.path.join(CONTENT, 'trainer-page.tpl')
+TRAINER_PAGE_RE = re.compile(r'^trainer-([a-z0-9]+(?:-[a-z0-9]+)*)\.html$')
+SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
 CARD = '''      <article class="coach-card">
         <a class="coach-link" href="trainer-{slug}.html">
@@ -231,8 +239,7 @@ def sync_club_ld(src, site):
             return m.group(0)
         data['telephone'] = x['schemaPhone']
         address = data.get('address') or {'@type': 'PostalAddress'}
-        street = x['address'] if not x['noteLower'] else '%s, %s' % (x['address'], x['noteLower'])
-        address['streetAddress'] = street
+        address['streetAddress'] = schema_street(x)
         address.setdefault('addressLocality', 'Казань')
         data['address'] = address
         specs = data.get('openingHoursSpecification') or []
@@ -276,6 +283,66 @@ def apply_contacts(src, site):
     return out
 
 
+def schema_street(x):
+    """Улица для JSON-LD: адрес плюс примечание со строчной буквы."""
+    return x['address'] if not x['noteLower'] else '%s, %s' % (x['address'], x['noteLower'])
+
+
+def trainer_values(t, x):
+    """Значения для content/trainer-page.tpl: тренер + контакты."""
+    values = {
+        'name': esc(t['name']),
+        'role': esc(t.get('role', 'Тренер')),
+        'slug': html.escape(t['slug'], quote=True),
+        'phoneDisplay': esc(x['display']),
+        'phoneHref': x['href'],
+        'schemaPhone': x['schemaPhone'],
+        'street': esc(schema_street(x)),
+        'footer': esc('Dynamite Gym · %s, %s · ежедневно %s' % (x['city'], x['address'], x['hours'])),
+    }
+    for key, value in values.items():
+        # JSON-LD в шаблоне подставляется строкой: кавычки и обратный слэш его порвут
+        if '"' in value or '\\' in value:
+            raise SystemExit('в значении %s есть кавычка или слэш: %r' % (key, value))
+    return values
+
+
+def render_trainer_pages(trainers, site):
+    """Страницы тренеров: {имя файла: содержимое} только для published."""
+    x = contact_ctx(site)
+    with open(TRAINER_TPL, encoding='utf-8') as f:
+        tpl = string.Template(f.read())
+    pages = {}
+    for t in trainers:
+        if not t.get('published', True):
+            continue
+        slug = str(t.get('slug', '')).strip()
+        if not SLUG_RE.match(slug):
+            raise SystemExit('trainers.json: slug %r не годится для имени файла' % slug)
+        text = tpl.substitute(trainer_values(t, x))
+        m = re.search(r'<script type="application/ld\+json">(.*?)</script>', text, re.S)
+        if m:
+            try:
+                json.loads(m.group(1))
+            except json.JSONDecodeError as e:
+                raise SystemExit('страница тренера %s: JSON-LD сломался (%s)' % (slug, e))
+        pages['trainer-%s.html' % slug] = text
+    return pages
+
+
+def trainer_files_on_disk():
+    return sorted(n for n in os.listdir(ROOT)
+                  if TRAINER_PAGE_RE.match(n) and os.path.isfile(os.path.join(ROOT, n)))
+
+
+def read_page(name):
+    path = os.path.join(ROOT, name)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true')
@@ -292,22 +359,41 @@ def main():
     out = apply_contacts(out, site)
     out = sync_faq_ld(out, site.get('faq', []))
     out = sync_club_ld(out, site)
+    index_changed = out != src
 
-    changed = out != src
-    print(f'тренеров: {len(trainers)}, тарифов: {len(site.get("prices", []))}, '
-          f'вопросов: {len(site.get("faq", []))}')
-    print(f'index.html: {"расходится с JSON" if changed else "совпадает с JSON"}')
+    pages = render_trainer_pages(trainers, site)
+    page_diff = sorted(n for n, text in pages.items() if read_page(n) != text)
+    stale = sorted(n for n in trainer_files_on_disk() if n not in pages)
+
+    print(f'тренеров: {len(trainers)}, страниц тренеров: {len(pages)}, '
+          f'тарифов: {len(site.get("prices", []))}, вопросов: {len(site.get("faq", []))}')
+    print(f'index.html: {"расходится с JSON" if index_changed else "совпадает с JSON"}')
+    for name in page_diff:
+        print('  страница изменится:', name)
+    for name in stale:
+        print('  лишняя страница (тренер снят с публикации?):', name)
 
     if args.check:
-        return 1 if changed else 0
+        return 1 if (index_changed or page_diff or stale) else 0
 
-    if args.apply and changed:
-        with open(INDEX, 'w', encoding='utf-8') as f:
-            f.write(out)
-        print('index.html записан')
-
-    if not args.apply:
+    wrote = 0
+    if args.apply:
+        if index_changed:
+            with open(INDEX, 'w', encoding='utf-8') as f:
+                f.write(out)
+            print('index.html записан')
+        for name in page_diff:
+            with open(os.path.join(ROOT, name), 'w', encoding='utf-8') as f:
+                f.write(pages[name])
+            wrote += 1
+            print('записана страница:', name)
+        for name in stale:
+            os.remove(os.path.join(ROOT, name))
+            print('удалена страница:', name)
+    else:
         print('dry run. Для записи добавь --apply')
+    if args.apply:
+        print('итого страниц записано:', wrote)
     return 0
 
 
