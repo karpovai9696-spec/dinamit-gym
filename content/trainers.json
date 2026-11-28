@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "t-01",
+    "name": "Айрат Самерханов",
+    "role": "Тренер",
+    "published": true,
+    "order": 1
+  },
+  {
+    "slug": "t-02",
+    "name": "Александр Садовников",
+    "role": "Тренер",
+    "published": true,
+    "order": 2
+  },
+  {
+    "slug": "t-03",
+    "name": "Александр Семенов",
+    "role": "Тренер",
+    "published": true,
+    "order": 3
+  },
+  {
+    "slug": "t-04",
+    "name": "Алексей Сунейкин",
+    "role": "Тренер",
+    "published": true,
+    "order": 4
+  },
+  {
+    "slug": "t-05",
+    "name": "Антон Никонов",
+    "role": "Тренер",
+    "published": true,
+    "order": 5
+  },
+  {
+    "slug": "t-06",
+    "name": "Алена Ганина",
+    "role": "Тренер",
+    "published": true,
+    "order": 6
+  },
+  {
+    "slug": "t-07",
+    "name": "Алена Лисовец",
+    "role": "Тренер",
+    "published": true,
+    "order": 7
+  },
+  {
+    "slug": "t-08",
+    "name": "Валерия Кабулова",
+    "role": "Тренер",
+    "published": true,
+    "order": 8
+  },
+  {
+    "slug": "t-09",
+    "name": "Виктория Ермакова",
+    "role": "Тренер",
+    "published": true,
+    "order": 9
+  },
+  {
+    "slug": "t-10",
+    "name": "Дмитрий Титов",
+    "role": "Тренер",
+    "published": true,
+    "order": 10
+  }
+]
