@@ -135,6 +135,49 @@ def render_faq(faq):
     return '\n'.join(FAQ_ITEM.format(q=esc(i['q']), a=esc(i['a'])) for i in faq)
 
 
+def schedule_ctx(site):
+    """Расписание: колонки и дни. Возвращает (caption, columns, days, note)."""
+    s = site.get('schedule') or {}
+    columns = s.get('columns') or []
+    days = s.get('days') or []
+    if not columns:
+        raise SystemExit('schedule.columns в site.json пустой — таблице нечего выводить')
+    if not days:
+        raise SystemExit('schedule.days в site.json пустой — в таблице не будет строк')
+    keys = []
+    for col in columns:
+        key = str(col.get('key') or '').strip()
+        if not key or key in keys:
+            raise SystemExit('schedule.columns: пустой или повторяющийся key %r' % key)
+        keys.append(key)
+    for row in days:
+        cells = row.get('cells') or []
+        if len(cells) != len(columns):
+            raise SystemExit('schedule.days: у дня %r %d значений, а колонок %d'
+                             % (row.get('day'), len(cells), len(columns)))
+    return (str(s.get('caption') or 'Расписание групповых занятий'),
+            columns, days, str(s.get('note') or ''))
+
+
+def render_schedule(site):
+    caption, columns, days, note = schedule_ctx(site)
+    head = '          <tr><th scope="col">День</th>%s</tr>' % ''.join(
+        '<th scope="col">%s</th>' % esc(col['title']) for col in columns)
+    rows = []
+    for row in days:
+        cells = ''.join(
+            '<td data-col="%s">%s</td>' % (html.escape(str(col['key']), quote=True), esc(value))
+            for col, value in zip(columns, row['cells'])
+        )
+        rows.append('        <tr><td>%s</td>%s</tr>' % (esc(row['day']), cells))
+    return {
+        'schedcaption': '        <caption>%s</caption>' % esc(caption),
+        'schedhead': head,
+        'schedrows': '\n'.join(rows),
+        'schednote': '    <p class="sched-foot">%s</p>' % esc(note),
+    }
+
+
 def contact_ctx(site):
     """Один блок contacts в site.json → все формы, которые нужны странице.
 
@@ -356,6 +399,8 @@ def main():
     out = replace_block(src, 'coaches', render_cards(trainers))
     out = replace_block(out, 'prices', render_prices(site.get('prices', [])))
     out = replace_block(out, 'faq', render_faq(site.get('faq', [])))
+    for key, payload in render_schedule(site).items():
+        out = replace_block(out, key, payload)
     out = apply_contacts(out, site)
     out = sync_faq_ld(out, site.get('faq', []))
     out = sync_club_ld(out, site)

@@ -355,6 +355,25 @@ def validate_prices(prices):
     return errors
 
 
+def read_schedule(form):
+    cols = int(fget(form, 's_cols', '0') or 0)
+    columns = [{'key': fget(form, 'c%d_key' % i), 'title': fget(form, 'c%d_title' % i)}
+               for i in range(cols)]
+    rows = int(fget(form, 's_rows', '0') or 0)
+    days = []
+    for i in range(rows):
+        if fbool(form, 'd%d_del' % i):
+            continue
+        cells = [fget(form, 'd%d_c%d' % (i, c)) for c in range(cols)]
+        days.append({'day': fget(form, 'd%d_day' % i), 'cells': cells})
+    return {
+        'caption': fget(form, 's_caption'),
+        'columns': columns,
+        'days': days,
+        'note': fget(form, 's_note'),
+    }
+
+
 def read_faq(form):
     total = int(fget(form, 'q_count', '0') or 0)
     items = []
@@ -392,6 +411,34 @@ def read_trainers(form):
             'published': fbool(form, 't%d_published' % i),
         })
     return items
+
+
+def validate_schedule(schedule):
+    errors = []
+    columns = (schedule or {}).get('columns') or []
+    days = (schedule or {}).get('days') or []
+    if not columns:
+        errors.append('Нужна хотя бы одна колонка расписания')
+    if not days:
+        errors.append('Нужен хотя бы один день')
+    keys = []
+    for i, col in enumerate(columns, 1):
+        key = str(col.get('key') or '').strip()
+        if not key:
+            errors.append('Колонка %d: пустой ключ (он же подпись в карточках на телефоне)' % i)
+        elif key in keys:
+            errors.append('Колонка %d: ключ «%s» повторяется' % (i, key))
+        keys.append(key)
+        if not str(col.get('title') or '').strip():
+            errors.append('Колонка %d: пустой заголовок' % i)
+    for i, row in enumerate(days, 1):
+        if not str(row.get('day') or '').strip():
+            errors.append('Строка %d: пустое название дня' % i)
+        cells = row.get('cells') or []
+        if len(cells) != len(columns):
+            errors.append('Строка %d (%s): значений %d, а колонок %d'
+                          % (i, row.get('day') or '—', len(cells), len(columns)))
+    return errors
 
 
 def validate_trainers(items):
@@ -489,6 +536,8 @@ def page_dashboard():
     <span>тарифов: %d</span></a>
   <a class="card" href="/faq"><b>Частые вопросы</b>
     <span>вопросов: %d</span></a>
+  <a class="card" href="/schedule"><b>Расписание</b>
+    <span>%d дней, %d колонки</span></a>
   <a class="card" href="/trainers"><b>Тренеры</b>
     <span>на сайте: %d</span></a>
   <a class="card" href="/photos"><b>Фото тренеров</b>
@@ -503,7 +552,9 @@ def page_dashboard():
 ''' % (esc(c.get('phoneDisplay') or c.get('phone') or '—'),
        esc(c.get('address') or '—'),
        esc(c.get('hoursOpen') or '—'), esc(c.get('hoursClose') or '—'),
-       len(site.get('prices') or []), len(site.get('faq') or []), published)
+       len(site.get('prices') or []), len(site.get('faq') or []),
+       len((site.get('schedule') or {}).get('days') or []),
+       len((site.get('schedule') or {}).get('columns') or []), published)
 
 
 def page_contacts(errors=(), values=None, saved=''):
@@ -564,6 +615,43 @@ def page_prices(prices, errors=(), saved=''):
     body.append('<div class="row"><button name="action" value="save">Сохранить</button>'
                 '<button class="ghost" name="action" value="add">+ Добавить тариф</button>'
                 '<a href="/">← назад</a></div></form>')
+    return ''.join(body)
+
+
+def page_schedule(schedule, errors=(), saved=''):
+    schedule = schedule or {}
+    columns = schedule.get('columns') or []
+    days = schedule.get('days') or []
+    body = ['<h1>Расписание</h1>',
+            '<p class="hint">Таблица на сайте и карточки по дням на телефоне берутся отсюда. '
+            'В карточках подпись колонки — «ключ», коротко: утро, вечер, дети.</p>',
+            saved, errors_block(errors),
+            '<form method="post" action="/schedule">',
+            '<input type="hidden" name="s_cols" value="%d" />' % len(columns),
+            '<input type="hidden" name="s_rows" value="%d" />' % len(days),
+            field('Подпись таблицы', 's_caption', schedule.get('caption', 'Расписание групповых занятий')),
+            '<h2>Колонки</h2>']
+    for i, col in enumerate(columns):
+        body.append('<div class="item">')
+        body.append(item_header(i, 'Колонка %d' % (i + 1), 'c', deletable=False))
+        body.append('<div class="grid2">')
+        body.append(field('Заголовок', 'c%d_title' % i, col.get('title', '')))
+        body.append(field('Ключ для телефона', 'c%d_key' % i, col.get('key', ''), hint='например утро'))
+        body.append('</div></div>')
+    body.append('<h2>Дни</h2>')
+    for i, row in enumerate(days):
+        body.append('<div class="item">')
+        body.append(item_header(i, 'День %d' % (i + 1), 'd'))
+        body.append(field('День', 'd%d_day' % i, row.get('day', ''), hint='например ПН'))
+        cells = row.get('cells') or []
+        for c, col in enumerate(columns):
+            body.append(field(col.get('title') or col.get('key') or ('колонка %d' % (c + 1)),
+                              'd%d_c%d' % (i, c), cells[c] if c < len(cells) else '',
+                              hint='«—» если занятия нет'))
+        body.append('</div>')
+    body.append(area('Примечание под таблицей', 's_note', schedule.get('note', ''), rows=2))
+    body.append('<div class="row"><button name="action" value="save">Сохранить</button>'
+                '</div></form>')
     return ''.join(body)
 
 
@@ -793,6 +881,7 @@ class Handler(BaseHTTPRequestHandler):
             'ok': True,
             'site': {
                 'contacts': site.get('contacts') or {},
+                'schedule': site.get('schedule') or {},
                 'prices': site.get('prices') or [],
                 'faq': site.get('faq') or [],
             },
@@ -888,6 +977,11 @@ class Handler(BaseHTTPRequestHandler):
             errors += validate_prices(prices)
             if not errors:
                 site['prices'] = prices
+        if 'schedule' in body:
+            schedule = body.get('schedule') or {}
+            errors += validate_schedule(schedule)
+            if not errors:
+                site['schedule'] = schedule
         if 'faq' in body:
             faq = body.get('faq') or []
             errors += validate_faq(faq)
@@ -1001,6 +1095,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.api_get(url.path.rstrip('/'))
         if not self.check_auth():
             return
+        path = url.path.rstrip('/') or '/'
         if path == '/logout':
             return self.need_auth()
         if path == '/':
@@ -1011,6 +1106,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.page(page_prices(load_json('site.json', {}).get('prices') or []))
         if path == '/faq':
             return self.page(page_faq(load_json('site.json', {}).get('faq') or []))
+        if path == '/schedule':
+            return self.page(page_schedule(load_json('site.json', {}).get('schedule') or {}))
         if path == '/trainers':
             return self.page(page_trainers(load_json('trainers.json', [])))
         if path == '/photos':
@@ -1047,6 +1144,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.post_contacts(form)
         if path == '/prices':
             return self.post_prices(form, action)
+        if path == '/schedule':
+            return self.post_schedule(form)
         if path == '/faq':
             return self.post_faq(form, action)
         if path == '/trainers':
@@ -1092,6 +1191,16 @@ class Handler(BaseHTTPRequestHandler):
         site['faq'] = faq
         ok, out = save_json('site.json', site)
         return self.page(page_faq(faq, saved=saved_block(ok, out)))
+
+    def post_schedule(self, form):
+        site = load_json('site.json', {})
+        schedule = read_schedule(form)
+        errors = validate_schedule(schedule)
+        if errors:
+            return self.page(page_schedule(schedule, errors=errors))
+        site['schedule'] = schedule
+        ok, out = save_json('site.json', site)
+        return self.page(page_schedule(schedule, saved=saved_block(ok, out)))
 
     def post_trainers(self, form, action):
         items = read_trainers(form)
