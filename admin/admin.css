@@ -1,11 +1,11 @@
-/* Админка Dynamite Gym — тёмная тема сайта, без фреймворков */
+/* Админка Dynamite Gym — светлая тема (только она), без фреймворков */
 :root {
-  color-scheme: dark;
-  --bg: #17130F; --surface: #241E1A; --raised: #3A322C; --hairline: #453C35;
-  --text: #F6F4F0; --muted: #B3ABA4; --accent: #FF6A58; --accent-ink: #FF8B7D;
-  --on-accent: #17130F; --field: #1C1714; --field-border: #7A736C;
-  --ok-bg: #1F2A1D; --ok-border: #3F6B3A; --ok-text: #B9D8B4;
-  --err-bg: #2A1A18; --err-border: #8E1B14; --err-text: #FFB3A6;
+  color-scheme: light;
+  --bg: #F6F4F0; --surface: #FFFFFF; --raised: #E2DED7; --hairline: #D3CDC4;
+  --text: #17130F; --muted: #5A5652; --accent: #C0241C; --accent-ink: #A81F18;
+  --on-accent: #FFFFFF; --field: #FFFFFF; --field-border: #B3ABA4;
+  --ok-bg: #E9F2E6; --ok-border: #4E7D47; --ok-text: #2C5227;
+  --err-bg: #FBEAE8; --err-border: #B03A2E; --err-text: #8E1B14;
   --radius: 3px;
 }
 * { box-sizing: border-box; }
@@ -16,12 +16,12 @@ body {
 }
 h1 { font-size: 20px; margin: 0 0 6px; }
 h2 { font-size: 17px; margin: 0 0 10px; }
-code { background: var(--field); padding: 1px 5px; border-radius: 2px; font-size: 13px; }
-a { color: var(--accent); }
+code { background: var(--raised); padding: 1px 5px; border-radius: 2px; font-size: 13px; }
+a { color: var(--accent-ink); }
 
 .top {
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px;
-  padding: 10px 16px; background: rgba(23, 19, 15, .96);
+  padding: 10px 16px; background: rgba(246, 244, 240, .96);
   border-bottom: 1px solid var(--hairline); backdrop-filter: blur(6px);
 }
 .brand { display: flex; align-items: center; gap: 10px; letter-spacing: .06em; }
@@ -49,14 +49,14 @@ a { color: var(--accent); }
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 12px; }
 .tabs button {
   flex: none; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--hairline);
-  background: none; color: var(--text); font: 600 14px "Segoe UI", sans-serif; cursor: pointer;
+  background: var(--surface); color: var(--text); font: 600 14px "Segoe UI", sans-serif; cursor: pointer;
 }
 .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .field { display: block; margin: 0 0 12px; }
 .field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
 .field .note { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
-input[type=text], input[type=url], input[type=number], input[type=password], textarea, select {
+input[type=text], input[type=url], input[type=number], input[type=password], input[type=file], textarea, select {
   width: 100%; min-height: 46px; padding: 10px 12px; border-radius: var(--radius);
   border: 2px solid var(--field-border); background: var(--field); color: var(--text);
   font: 15px/1.45 "Segoe UI", sans-serif;
@@ -68,7 +68,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 
 .item {
   border: 1px solid var(--hairline); border-radius: var(--radius);
-  padding: 14px; margin: 0 0 14px; background: var(--field);
+  padding: 14px; margin: 0 0 14px; background: var(--bg);
 }
 .item-head { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
 .item-head h3 { margin: 0; font-size: 14px; color: var(--muted); font-weight: 600; }
@@ -76,10 +76,11 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 
 .btn {
   min-height: 46px; padding: 10px 20px; border-radius: var(--radius); cursor: pointer;
-  border: 2px solid transparent; background: var(--raised); color: var(--text);
-  font: 600 15px "Segoe UI", sans-serif;
+  border: 2px solid var(--hairline); background: var(--surface); color: var(--text);
+  font: 600 15px "Segoe UI", sans-serif; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.btn.accent { background: var(--accent); color: var(--on-accent); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.ghost { background: none; border-color: var(--hairline); }
 .btn.small { min-height: 38px; padding: 6px 12px; font-size: 13px; }
 .btn.danger { background: none; border-color: var(--err-border); color: var(--err-text); }
@@ -91,7 +92,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
 
 .photos { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; }
 .photos img { width: 96px; height: 128px; object-fit: cover; border-radius: var(--radius);
-  border: 1px solid var(--hairline); background: var(--field); display: block; }
+  border: 1px solid var(--hairline); background: var(--raised); display: block; }
 .photos .noimg { width: 96px; height: 128px; border: 1px dashed var(--hairline); border-radius: var(--radius);
   display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); text-align: center; }
 
@@ -99,16 +100,17 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); ou
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
   max-width: min(680px, 92vw); padding: 12px 16px; border-radius: var(--radius);
   background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text);
-  font-size: 14px; white-space: pre-wrap; z-index: 30; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  font-size: 14px; white-space: pre-wrap; z-index: 30; box-shadow: 0 8px 24px rgba(23, 19, 15, .18);
 }
 .toast.bad { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
 
-.modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex;
+.modal { position: fixed; inset: 0; background: rgba(23, 19, 15, .35); display: flex;
   align-items: flex-start; justify-content: center; padding: 10vh 16px; z-index: 20; }
 .modal-card { width: min(520px, 100%); }
 .modal[hidden], [hidden] { display: none !important; }
 
 details.output { margin-top: 10px; }
-details.output pre { max-height: 220px; overflow: auto; background: var(--field);
+details.output summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+details.output pre { max-height: 220px; overflow: auto; background: var(--raised);
   border: 1px solid var(--hairline); border-radius: var(--radius); padding: 10px;
   font: 12px/1.4 Consolas, monospace; white-space: pre-wrap; }

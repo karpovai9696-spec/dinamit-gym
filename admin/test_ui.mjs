@@ -171,6 +171,12 @@ try {
   check('восемь вкладок', Array.isArray(tabs) && tabs.length === 8, tabs);
   check('есть вкладка расписания', Array.isArray(tabs) && tabs.includes('schedule'), tabs);
 
+  check('админка в светлой теме (фон #F6F4F0)',
+    (await evalJs(`getComputedStyle(document.body).backgroundColor`)) === 'rgb(246, 244, 240)',
+    await evalJs(`getComputedStyle(document.body).backgroundColor`));
+  check('цвет текста тёмный на светлом',
+    (await evalJs(`getComputedStyle(document.body).color`)) === 'rgb(23, 19, 15)',
+    await evalJs(`getComputedStyle(document.body).color`));
   check('есть ссылка на инструкцию',
     !!(await evalJs(`document.querySelector('a[href="help.html"]')`)));
 

@@ -136,6 +136,8 @@ def main():
         check('неверный пароль — 401', code == 401, code)
         code, payload, _ = request('POST', '/api/login', {'password': PASS})
         check('вход прошёл, токен выдан', code == 200 and payload.get('token'), code)
+        hours = (payload.get('expires', 0) - time.time()) / 3600
+        check('токен живёт 72 часа', 71.5 < hours < 72.5, round(hours, 1))
         auth = {'Authorization': 'Bearer ' + payload['token']}
 
         code, state, headers = request('GET', '/api/state', headers=auth)

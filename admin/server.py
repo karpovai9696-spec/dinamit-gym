@@ -72,7 +72,7 @@ API_ORIGINS = [o.strip().rstrip('/') for o in
                               'https://karpovai9696-spec.github.io,'
                               'http://127.0.0.1:8099,http://localhost:8099').split(',')
                if o.strip()]
-API_TOKEN_TTL = 12 * 3600
+API_TOKEN_TTL = 72 * 3600
 API_TOKENS = {}          # token -> срок
 API_LOCK = threading.Lock()
 
@@ -89,46 +89,46 @@ PAGE = '''<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <title>Dynamite Gym — админка</title>
 <style>
  html{-webkit-text-size-adjust:100%}
- body{margin:0;background:#17130F;color:#F6F4F0;font:15px/1.5 "Segoe UI",sans-serif}
- header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid #453C35}
+ body{margin:0;background:#F6F4F0;color:#17130F;font:15px/1.5 "Segoe UI",sans-serif}
+ header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid #D3CDC4;background:#FFFFFF}
  header b{font-size:15px;letter-spacing:.06em}
- header .who{color:#B3ABA4;font-size:13px}
+ header .who{color:#5A5652;font-size:13px}
  header form{margin-left:auto}
  main{max-width:820px;margin:0 auto;padding:20px 20px 80px}
  h1{font-size:20px;margin:0 0 6px}
  h2{font-size:16px;margin:28px 0 10px}
- p.hint{color:#B3ABA4;font-size:13px;margin:0 0 18px}
+ p.hint{color:#5A5652;font-size:13px;margin:0 0 18px}
  .msg{margin:0 0 18px;padding:12px 14px;border-radius:2px;font-size:14px;white-space:pre-wrap}
- .ok{background:#1F2A1D;border:1px solid #3F6B3A;color:#B9D8B4}
- .err{background:#2A1A18;border:1px solid #8E1B14;color:#FFB3A6}
+ .ok{background:#E9F2E6;border:1px solid #4E7D47;color:#2C5227}
+ .err{background:#FBEAE8;border:1px solid #B03A2E;color:#8E1B14}
  .err ul{margin:6px 0 0;padding-left:20px}
  .cards{display:grid;grid-template-columns:1fr;gap:12px}
- .card{display:block;padding:16px 18px;border:1px solid #453C35;border-radius:2px;
-   background:#241E1A;color:#F6F4F0;text-decoration:none}
+ .card{display:block;padding:16px 18px;border:1px solid #D3CDC4;border-radius:2px;
+   background:#FFFFFF;color:#17130F;text-decoration:none}
  .card b{display:block;font-size:16px;margin-bottom:4px}
- .card span{color:#B3ABA4;font-size:13px}
- .card:hover{border-color:#FF6A58}
- .item{border:1px solid #453C35;border-radius:2px;padding:14px;margin:0 0 14px;background:#1C1714}
- .item h3{margin:0 0 12px;font-size:14px;color:#B3ABA4;font-weight:600}
+ .card span{color:#5A5652;font-size:13px}
+ .card:hover{border-color:#C0241C}
+ .item{border:1px solid #D3CDC4;border-radius:2px;padding:14px;margin:0 0 14px;background:#F6F4F0}
+ .item h3{margin:0 0 12px;font-size:14px;color:#5A5652;font-weight:600}
  .field{margin:0 0 12px}
- .field label{display:block;font-size:13px;color:#B3ABA4;margin-bottom:4px}
+ .field label{display:block;font-size:13px;color:#5A5652;margin-bottom:4px}
  .field .inline{display:flex;gap:10px;align-items:center}
  input[type=text],input[type=number],textarea,select{
-   width:100%;box-sizing:border-box;background:#241E1A;color:#F6F4F0;border:2px solid #7A736C;
+   width:100%;box-sizing:border-box;background:#FFFFFF;color:#17130F;border:2px solid #B3ABA4;
    border-radius:2px;padding:10px 12px;font:15px/1.45 "Segoe UI",sans-serif;min-height:44px}
  textarea{min-height:88px;resize:vertical}
- input[type=checkbox]{width:20px;height:20px;accent-color:#FF6A58}
+ input[type=checkbox]{width:20px;height:20px;accent-color:#C0241C}
  .check{display:flex;gap:10px;align-items:center;font-size:14px;margin:0 0 12px}
- .check label{color:#F6F4F0}
+ .check label{color:#17130F}
  .row{display:flex;gap:10px;align-items:center;margin:16px 0 0;flex-wrap:wrap}
  button{min-height:48px;padding:12px 22px;border:2px solid transparent;border-radius:2px;
-   background:#FF6A58;color:#17130F;font:600 15px "Segoe UI",sans-serif;cursor:pointer}
- button.ghost{background:none;border-color:#453C35;color:#F6F4F0}
- button.danger{background:none;border-color:#8E1B14;color:#FFB3A6}
- a{color:#FF6A58}
+   background:#C0241C;color:#FFFFFF;font:600 15px "Segoe UI",sans-serif;cursor:pointer}
+ button.ghost{background:none;border-color:#B3ABA4;color:#17130F}
+ button.danger{background:none;border-color:#B03A2E;color:#8E1B14}
+ a{color:#A81F18}
  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
  @media (max-width:560px){.grid2{grid-template-columns:1fr}}
- code{background:#241E1A;padding:2px 6px;border-radius:2px;font-size:13px}
+ code{background:#E2DED7;padding:2px 6px;border-radius:2px;font-size:13px}
 </style></head><body>
 <header><b>DYNAMITE GYM</b><span class="who">админка контента</span>
 <form method="post" action="/logout"><button class="ghost" style="min-height:36px;padding:6px 14px">Выйти</button></form></header>
@@ -768,7 +768,7 @@ def page_photos(items, saved='', errors=()):
         version = state.get('webp', {}).get('version', 0)
         preview = ('<img src="../assets/trainers/%s.webp?v=%d" alt="" '
                    'style="width:96px;height:128px;object-fit:cover;border-radius:2px;'
-                   'border:1px solid #453C35;background:#241E1A" />' % (esc(t['slug']), version))
+                   'border:1px solid #D3CDC4;background:#E2DED7" />' % (esc(t['slug']), version))
         if state:
             sizes = ' · '.join('%s %d КБ' % (k.upper(), v['size'] // 1024)
                                for k, v in sorted(state.items()))
