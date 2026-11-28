@@ -12,8 +12,10 @@
 //   node admin/test_ui.mjs https://karpovai9696-spec.github.io/dinamit-gym/admin/ \
 //     https://<туннель>.trycloudflare.com пароль
 const frontend = (process.argv[2] || 'http://127.0.0.1:8099/').replace(/\/$/, '') + '/';
-const apiUrl = (process.argv[3] || 'http://127.0.0.1:7216').replace(/\/$/, '');
+const apiArg = process.argv[3] || 'http://127.0.0.1:7216';
+const autoConfig = apiArg === 'auto';
 const password = process.argv[4] || 'api-test-pass';
+let apiUrl = autoConfig ? '' : apiArg.replace(/\/$/, '');
 const PORT = 9346;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const getJson = async (p) => (await fetch(`http://127.0.0.1:${PORT}${p}`)).json();
@@ -82,12 +84,20 @@ try {
     }
   });
 
+  if (autoConfig) {
+    // как у менеджера: адрес API берётся из api.json рядом с фронтендом
+    const cfg = await (await fetch(frontend + 'api.json', { cache: 'no-store' })).json();
+    apiUrl = (cfg.api || '').replace(/\/$/, '');
+    console.log('api.json →', apiUrl);
+  }
   // подсовываем адрес API до загрузки страницы (как делает кнопка ⚙)
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `try { localStorage.setItem('dg_api', ${JSON.stringify(apiUrl)}); localStorage.removeItem('dg_token'); } catch (e) {}`,
+    source: autoConfig
+      ? `try { localStorage.removeItem('dg_api'); localStorage.removeItem('dg_token'); } catch (e) {}`
+      : `try { localStorage.setItem('dg_api', ${JSON.stringify(apiUrl)}); localStorage.removeItem('dg_token'); } catch (e) {}`,
   });
   await send('Page.navigate', { url: frontend });
-  await sleep(1500);
+  await sleep(autoConfig ? 2500 : 1500);
 
   const evalJs = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
