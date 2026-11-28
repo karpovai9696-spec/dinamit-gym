@@ -312,44 +312,55 @@
   }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  /* ---------- Первый экран ---------- */
-  .hero {
-    position: relative; min-height: 100svh; display: flex; flex-direction: column;
-    padding: 0; overflow: hidden;
-  }
-  .hero-bg { position: absolute; inset: 0; }
-  .hero-bg img { width: 100%; height: 100%; object-fit: cover; }
-  .hero-bg::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(78deg, rgba(23,19,15,0.96) 20%, rgba(23,19,15,0.74) 55%, rgba(23,19,15,0.48) 100%);
-  }
+  /* ---------- Первый экран: плакат ---------- */
+  .hero { position: relative; padding: 72px 0 0; }
   .hero-in {
-    position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column;
-    justify-content: center; padding-top: 72px; padding-bottom: 48px;
+    display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    gap: 56px; align-items: center;
+    min-height: clamp(540px, 72vh, 780px); padding-block: 40px 56px;
   }
+  .hero-copy { max-width: 580px; }
   .hero-eyebrow {
-    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.2em;
-    color: #FFB3A6; text-transform: uppercase; margin-bottom: 22px;
-    text-shadow: 0 1px 8px rgba(23,19,15,0.8);
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 18px;
   }
-  .hero h1 {
+  .hero-title {
     font-family: var(--font-display); font-weight: 400;
-    font-size: clamp(36px, 7.5vw, 86px); line-height: 1.04; letter-spacing: 0.01em;
-    text-transform: uppercase; max-width: 14ch; color: #F6F4F0;
+    font-size: clamp(34px, 4.2vw, 58px); line-height: 1.0; letter-spacing: 0.005em;
+    text-transform: uppercase; margin: 0 0 20px;
   }
-  .hero-sub { margin-top: 22px; font-size: clamp(17px, 2vw, 21px); color: #E6E1DA; max-width: 46ch; }
-  .hero-sub b { color: #F6F4F0; }
-  .hero-cta { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
-  .hero-note {
-    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; color: #B3ABA4;
+  .hero-sub { font-size: 18px; line-height: 1.5; color: var(--muted); max-width: 34ch; margin: 0; }
+  .hero-cta { margin-top: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .hero-note { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--muted); }
+  .hero-facts {
+    list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px;
+    margin: 30px 0 0; padding: 20px 0 0; border-top: 1px solid var(--hairline);
+    font-size: 14px; color: var(--text-soft);
   }
-  .hero-foot {
-    position: relative; z-index: 1; border-top: 1px solid rgba(246,244,240,0.16);
-    padding: 18px 0; font-size: 13px; color: #B3ABA4; letter-spacing: 0.04em;
+  .hero-facts li { display: flex; align-items: center; gap: 8px; }
+  .hero-facts li::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-ink); flex: none;
   }
+  .hero-photo {
+    width: 100%; aspect-ratio: 3 / 2; align-self: center;
+    border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--hairline); background: var(--surface);
+  }
+  .hero-photo img {
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: 42% 45%;
+    color: transparent;
+  }
+  .hero-foot { border-top: 1px solid var(--hairline); padding: 18px 0; font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
   .hero-foot .container { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  @media (max-width: 640px) {
-    .hero-in { padding-top: 60px; }
+  @media (max-width: 900px) {
+    .hero { padding: 60px 0 0; }
+    .hero-in { grid-template-columns: 1fr; gap: 30px; min-height: 0; padding-block: 26px 40px; }
+    .hero-title { font-size: clamp(32px, 8.6vw, 52px); }
+    .hero-photo { order: 2; aspect-ratio: 16 / 10; }
+  }
+  @media (max-width: 380px) {
+    .hero-sub { display: none; }
     .hero-cta .btn { width: 100%; }
   }
 
@@ -575,16 +586,28 @@
 
 <!-- ==================== 1. ПЕРВЫЙ ЭКРАН ==================== -->
 <section class="hero" id="top">
-  <div class="hero-bg" aria-hidden="true">
-    <img src="assets/photo-6.webp" alt="" loading="eager" fetchpriority="high" decoding="async" width="1280" height="853" onerror="this.onerror=null;this.src='assets/photo-6.jpg'">
-  </div>
   <div class="container hero-in">
-    <p class="hero-eyebrow">Тренажёрный зал • Казань • с 2004 года</p>
-    <h1>Тренажёрный<br />зал «Динамит»</h1>
-    <p class="hero-sub">Тренажёры, свободные веса и кардио. Тренеры — чемпионы, первая тренировка — <b>бесплатно</b>.</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#lead">Записаться на пробную тренировку</a>
-      <span class="hero-note">Перезвоним в течение 30 минут</span>
+    <div class="hero-copy">
+      <p class="hero-eyebrow">Казань · Ямашева, 71А · с 2004 года</p>
+      <h1 class="hero-title">Тренажёрный<br />зал на Ямашева</h1>
+      <p class="hero-sub">Рамы, свободные веса и кардио. Первая тренировка — бесплатно, перчатки в аренду — 0 ₽.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#lead">Записаться на тренировку</a>
+        <span class="hero-note">Перезвоним в течение 30 минут в часы работы</span>
+      </div>
+      <ul class="hero-facts">
+        <li>Разовое — 500 ₽</li>
+        <li>8 занятий — 3 200 ₽</li>
+        <li>Безлимит — 4 500 ₽</li>
+      </ul>
+    </div>
+    <div class="hero-photo">
+      <picture>
+        <source media="(max-width: 700px)" srcset="assets/hero-390x260.webp" type="image/webp" />
+        <img src="assets/hero-900x600.webp" alt="Тренажёрный зал «Динамит»: ряды силовых тренажёров с синей обивкой и стойки с гантелями"
+             width="900" height="600" loading="eager" fetchpriority="high" decoding="async"
+             onerror="this.onerror=null;this.src='assets/hero-900x600.jpg'" />
+      </picture>
     </div>
   </div>
   <div class="hero-foot">
@@ -602,9 +625,9 @@
     <h2 class="sec-title">Зал, в котором<br />удобно тренироваться</h2>
     <div class="about-grid">
       <div class="about-photos">
-        <div class="ph ph-main"><img src="assets/photo-6.webp" alt="Зал с силовыми рамами и платформами у кирпичных колонн, панорамные окна" loading="lazy" decoding="async" width="1280" height="853" onerror="this.onerror=null;this.src='assets/photo-6.jpg'"></div>
-        <div class="ph ph-small"><img src="assets/photo-8.webp" alt="Стойки с гантелями, блины и рамы для приседаний" loading="lazy" decoding="async" width="1600" height="899" onerror="this.onerror=null;this.src='assets/photo-8.jpg'"></div>
-        <div class="ph ph-small"><img src="assets/photo-13.webp" alt="Линия силовых тренажёров с синей обивкой вдоль зала" loading="lazy" decoding="async" width="598" height="781" onerror="this.onerror=null;this.src='assets/photo-13.jpg'"></div>
+        <div class="ph ph-main"><img src="assets/gym-main.webp" alt="Силовая зона зала: тренажёры, стойки и свободные веса" loading="lazy" decoding="async" width="1200" height="750" onerror="this.onerror=null;this.src='assets/gym-main.jpg'"></div>
+        <div class="ph ph-small"><img src="assets/gym-weights.webp" alt="Стойки с гантелями и блины в зоне свободных весов" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-weights.jpg'"></div>
+        <div class="ph ph-small"><img src="assets/gym-cardio.webp" alt="Дорожки кардиозоны у панорамных окон" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-cardio.jpg'"></div>
       </div>
       <div>
         <p class="sec-sub" style="margin-bottom: 28px;">Это прежде всего тренажёрный зал: светлые зоны силовых тренажёров, свободные веса и кардио. При необходимости тренер составит программу и покажет технику.</p>
@@ -663,7 +686,7 @@
         </div>
       </article>
       <article class="dir-card">
-        <div class="dir-photo"><img src="assets/photo-11.webp" alt="Пустой зал групповых занятий: коврики на полу, высокие окна" loading="lazy" decoding="async" width="800" height="1067" onerror="this.onerror=null;this.src='assets/photo-11.jpg'"><span class="ph-tag" style="display:none">фото</span></div>
+        <div class="dir-photo"><img src="assets/gym-hall.webp" alt="Зал групповых занятий: свободный деревянный пол, зеркала" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-hall.jpg'"><span class="ph-tag" style="display:none">фото</span></div>
         <div class="dir-body">
           <span class="dir-num">04</span>
           <h3 class="dir-title">Детские группы</h3>
