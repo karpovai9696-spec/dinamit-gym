@@ -14,8 +14,11 @@
 const frontend = (process.argv[2] || 'http://127.0.0.1:8099/').replace(/\/$/, '') + '/';
 const apiArg = process.argv[3] || 'http://127.0.0.1:7216';
 const autoConfig = apiArg === 'auto';
+const staleConfig = apiArg === 'stale';
 const password = process.argv[4] || 'api-test-pass';
-let apiUrl = autoConfig ? '' : apiArg.replace(/\/$/, '');
+const liveApi = (process.argv[5] || 'http://127.0.0.1:7216').replace(/\/$/, '');
+const DEAD_API = 'http://127.0.0.1:9';
+let apiUrl = (autoConfig || staleConfig) ? '' : apiArg.replace(/\/$/, '');
 const PORT = 9346;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const getJson = async (p) => (await fetch(`http://127.0.0.1:${PORT}${p}`)).json();
@@ -90,11 +93,28 @@ try {
     apiUrl = (cfg.api || '').replace(/\/$/, '');
     console.log('api.json →', apiUrl);
   }
+  if (staleConfig) {
+    apiUrl = DEAD_API;
+    console.log('симуляция устаревшего api.json:', DEAD_API, '→ живой:', liveApi);
+  }
   // подсовываем адрес API до загрузки страницы (как делает кнопка ⚙)
+  const shim = staleConfig
+    ? `const _fetch = window.fetch;
+       window.fetch = async (url, opts) => {
+         const u = String(url);
+         if (u.includes('api.json')) {
+           const api = u.includes('raw.githubusercontent') ? ${JSON.stringify(liveApi)} : ${JSON.stringify(DEAD_API)};
+           return new Response(JSON.stringify({ api }), { headers: { 'Content-Type': 'application/json' } });
+         }
+         return _fetch(url, opts);
+       };`
+    : '';
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: autoConfig
-      ? `try { localStorage.removeItem('dg_api'); localStorage.removeItem('dg_token'); } catch (e) {}`
-      : `try { localStorage.setItem('dg_api', ${JSON.stringify(apiUrl)}); localStorage.removeItem('dg_token'); } catch (e) {}`,
+    source: (staleConfig
+      ? `${shim} try { localStorage.removeItem('dg_api'); localStorage.removeItem('dg_token'); } catch (e) {}`
+      : (autoConfig
+        ? `try { localStorage.removeItem('dg_api'); localStorage.removeItem('dg_token'); } catch (e) {}`
+        : `try { localStorage.setItem('dg_api', ${JSON.stringify(apiUrl)}); localStorage.removeItem('dg_token'); } catch (e) {}`)),
   });
   await send('Page.navigate', { url: frontend });
   await sleep(autoConfig ? 2500 : 1500);
@@ -106,7 +126,9 @@ try {
 
   check('страница загрузилась, видно форму входа',
     await evalJs(`!document.getElementById('loginCard').hidden`));
-  check('адрес API подхватился', (await evalJs(`document.getElementById('apiLabel').textContent`)) === apiUrl,
+  const expectedApi = staleConfig ? liveApi : apiUrl;
+  check(staleConfig ? 'устаревший api.json заменён живым адресом' : 'адрес API подхватился',
+    (await evalJs(`document.getElementById('apiLabel').textContent`)) === expectedApi,
     await evalJs(`document.getElementById('apiLabel').textContent`));
 
   // неверный пароль
@@ -128,14 +150,25 @@ try {
     document.getElementById('loginPassword').value = ${JSON.stringify(password)};
     f.dispatchEvent(new Event('submit', { cancelable: true }));
   })()`);
-  await sleep(2000);
+  for (let i = 0; i < 25; i++) {
+    const ready = await evalJs(`!document.getElementById('workspace').hidden`);
+    if (ready) break;
+    await sleep(200);
+  }
+  if (staleConfig) {
+    console.log('диагноз:', JSON.stringify({
+      api: await evalJs(`typeof app !== 'undefined' ? app.api : null`),
+      error: await evalJs(`document.getElementById('loginError').textContent`),
+      hidden: await evalJs(`document.getElementById('loginError').hidden`),
+    }));
+  }
   check('вход прошёл, рабочая область открыта',
     await evalJs(`!document.getElementById('workspace').hidden && document.getElementById('loginCard').hidden`));
   check('токен сохранён', !!(await evalJs(`localStorage.getItem('dg_token')`)));
 
   // вкладки
   const tabs = await evalJs(`Array.from(document.querySelectorAll('#tabs [data-tab]')).map(b => b.dataset.tab)`);
-  check('шесть вкладок', Array.isArray(tabs) && tabs.length === 6, tabs);
+  check('семь вкладок', Array.isArray(tabs) && tabs.length === 7, tabs);
   check('есть вкладка расписания', Array.isArray(tabs) && tabs.includes('schedule'), tabs);
 
   check('есть ссылка на инструкцию',
@@ -239,7 +272,7 @@ try {
     Array.isArray(imgs) && imgs.length === 10 && imgs.every((i) => i.w > 0),
     Array.isArray(imgs) ? imgs.filter((i) => !i.w).slice(0, 3) : imgs);
   check('фото: адрес картинки смотрит на API',
-    Array.isArray(imgs) && imgs.every((i) => (i.src || '').startsWith(apiUrl)), Array.isArray(imgs) ? imgs[0] : imgs);
+    Array.isArray(imgs) && imgs.every((i) => (i.src || '').startsWith(expectedApi)), Array.isArray(imgs) ? imgs[0] : imgs);
 
   // выход
   await evalJs(`document.getElementById('btnLogout').click()`);

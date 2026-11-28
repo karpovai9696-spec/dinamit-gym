@@ -8,6 +8,7 @@ const LS_TOKEN = 'dg_token';
 
 const app = {
   api: '',
+  apiSource: 'file',
   token: '',
   data: null,
   tab: 'contacts',
@@ -30,15 +31,43 @@ const TABS = [
 
 /* ---------- связь с сервером ---------- */
 
-async function readApiConfig() {
-  try {
-    const res = await fetch('api.json', { cache: 'no-store' });
-    if (!res.ok) return '';
-    const data = await res.json();
-    return (data.api || '').replace(/\/+$/, '');
-  } catch (e) {
-    return '';
+const RAW_API_JSON = 'https://raw.githubusercontent.com/karpovai9696-spec/dinamit-gym/main/admin/api.json';
+
+// Возвращает все найденные адреса: сначала api.json с Pages, потом raw из GitHub
+// (raw обновляется сразу после пуша, Pages может отдавать кеш до минуты).
+async function readApiConfig(fresh) {
+  const stamp = fresh ? '?_=' + Date.now() : '';
+  const found = [];
+  for (const url of ['./api.json' + stamp, RAW_API_JSON + stamp]) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const api = (data.api || '').replace(/\/+$/, '');
+      if (api && !found.includes(api)) found.push(api);
+    } catch (e) { /* пробуем следующий источник */ }
   }
+  return found;
+}
+
+async function pickWorkingApi(candidates) {
+  for (const api of candidates) {
+    try {
+      const res = await fetch(api + '/api/health', { cache: 'no-store' });
+      if (res.ok) return api;
+    } catch (e) { /* адрес не отвечает, пробуем следующий */ }
+  }
+  return '';
+}
+
+async function switchToFreshApi() {
+  if (app.apiSource === 'manual') return false;
+  const working = await pickWorkingApi(await readApiConfig(true));
+  if (!working || working === app.api) return false;
+  app.api = working;  // не пишем в localStorage: это автоподхват, а не ручной выбор
+  const label = document.getElementById('apiLabel');
+  if (label) label.textContent = working;
+  return true;
 }
 
 class ApiError extends Error {
@@ -51,7 +80,7 @@ class ApiError extends Error {
 
 async function apiCall(path, options = {}) {
   if (!app.api) throw new ApiError('Не задан адрес сервера', 0, {});
-  const { method = 'GET', body = null, form = null, auth = true } = options;
+  const { method = 'GET', body = null, form = null, auth = true, retried = false } = options;
   const headers = {};
   if (auth && app.token) headers.Authorization = 'Bearer ' + app.token;
   let payload = null;
@@ -68,6 +97,10 @@ async function apiCall(path, options = {}) {
     res = await fetch(app.api + path, { method, headers, body: payload, signal: controller.signal });
   } catch (e) {
     clearTimeout(timer);
+    // адрес мог устареть: туннель перезапустился и api.json уже другой
+    if (!retried && await switchToFreshApi()) {
+      return apiCall(path, { ...options, retried: true });
+    }
     const hint = e.name === 'AbortError' ? 'сервер не ответил за 40 секунд' : 'сервер недоступен';
     throw new ApiError(hint + ' — проверь адрес API (⚙) и туннель', 0, {});
   }
@@ -861,6 +894,7 @@ function bind() {
       return;
     }
     app.api = value;
+    app.apiSource = 'manual';
     localStorage.setItem(LS_API, value);
     $('#settings').hidden = true;
     $('#apiLabel').textContent = app.api;
@@ -873,7 +907,8 @@ function bind() {
   });
   $('#btnApiReset').addEventListener('click', async () => {
     localStorage.removeItem(LS_API);
-    const fromFile = await readApiConfig();
+    app.apiSource = 'file';
+    const fromFile = (await readApiConfig(true))[0] || '';
     $('#apiInput').value = fromFile;
     $('#apiError').textContent = fromFile ? 'Взял адрес из api.json, нажми «Сохранить»'
       : 'api.json не найден — впиши адрес вручную';
@@ -885,7 +920,14 @@ function bind() {
 
 (async function boot() {
   bind();
-  app.api = (localStorage.getItem(LS_API) || await readApiConfig() || '').replace(/\/+$/, '');
+  const savedApi = localStorage.getItem(LS_API);
+  app.apiSource = savedApi ? 'manual' : 'file';
+  if (savedApi) {
+    app.api = savedApi.replace(/\/+$/, '');
+  } else {
+    const candidates = await readApiConfig(false);
+    app.api = (await pickWorkingApi(candidates)) || candidates[0] || '';
+  }
   app.token = localStorage.getItem(LS_TOKEN) || '';
   $('#apiLabel').textContent = app.api || 'не задан';
   if (!app.api) {
