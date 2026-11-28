@@ -27,6 +27,7 @@
 import argparse
 import base64
 import html
+import io
 import json
 import os
 import re
@@ -34,6 +35,11 @@ import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
+
+try:
+    from PIL import Image, ImageOps
+except ImportError:  # на сервере Pillow есть; без него формы работают, фото — нет
+    Image = ImageOps = None
 
 ADMIN_USER = os.environ.get('ADMIN_USER', 'admin')
 ADMIN_PASS = os.environ.get('ADMIN_PASS', '')
@@ -43,6 +49,11 @@ CONTENT_DIR = os.path.join(REPO_DIR, 'content')
 FILES = ('trainers.json', 'site.json')
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 CLOCK_RE = re.compile(r'^(\d{1,2}):(\d{2})$')
+PHOTO_DIR = os.path.join(REPO_DIR, 'assets', 'trainers')
+PHOTO_SIZE = (480, 640)        # совпадает с width/height у <img> в разметке
+PHOTO_MAX_BYTES = 12 * 1024 * 1024
+PHOTO_WEBP_QUALITY = 82
+PHOTO_JPG_QUALITY = 86
 
 PAGE = '''<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -133,6 +144,86 @@ def save_json(name, data):
 def run(cmd):
     r = subprocess.run(cmd, cwd=REPO_DIR, capture_output=True, text=True, shell=False)
     return r.returncode, (r.stdout or '') + (r.stderr or '')
+
+
+def parse_multipart(body, boundary):
+    """Разбор multipart/form-data без cgi (в Python 3.13+ модуль удалён).
+
+    Возвращает (поля, файлы): поля — {имя: строка}, файлы — {имя: (имя, байты)}.
+    """
+    fields, files = {}, {}
+    delimiter = b'--' + boundary
+    for chunk in body.split(delimiter):
+        if not chunk or chunk.startswith(b'--'):
+            continue
+        chunk = chunk[2:] if chunk.startswith(b'\r\n') else chunk
+        head, sep, data = chunk.partition(b'\r\n\r\n')
+        if not sep:
+            continue
+        if data.endswith(b'\r\n'):
+            data = data[:-2]
+        head_text = head.decode('utf-8', 'replace')
+        name_m = re.search(r'name="([^"]*)"', head_text)
+        if not name_m:
+            continue
+        file_m = re.search(r'filename="([^"]*)"', head_text)
+        if file_m:
+            files[name_m.group(1)] = (file_m.group(1), data)
+        else:
+            fields[name_m.group(1)] = data.decode('utf-8', 'replace')
+    return fields, files
+
+
+def photo_paths(slug):
+    base = os.path.join(PHOTO_DIR, slug)
+    return base + '.webp', base + '.jpg'
+
+
+def photo_state(slug):
+    webp, jpg = photo_paths(slug)
+    state = {}
+    for kind, path in (('webp', webp), ('jpg', jpg)):
+        if os.path.isfile(path):
+            state[kind] = {
+                'size': os.path.getsize(path),
+                'version': int(os.path.getmtime(path)),
+            }
+    return state
+
+
+def save_photo(slug, raw):
+    """Принять картинку и положить её как <slug>.webp + <slug>.jpg 480x640.
+
+    Кадрируем по центру с запасом вверх (0.35) — лица обычно в верхней части.
+    """
+    if Image is None:
+        return None, 'на сервере нет Pillow — фото не обработать'
+    if not raw:
+        return None, 'файл не выбран'
+    if len(raw) > PHOTO_MAX_BYTES:
+        return None, 'файл больше %d МБ' % (PHOTO_MAX_BYTES // (1024 * 1024))
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+    except Exception as e:
+        return None, 'это не картинка (%s)' % e
+    if img.width < 240 or img.height < 240:
+        return None, 'картинка совсем маленькая: %dx%d' % img.size
+    img = ImageOps.exif_transpose(img).convert('RGB')
+    resample = getattr(getattr(Image, 'Resampling', Image), 'LANCZOS')
+    img = ImageOps.fit(img, PHOTO_SIZE, method=resample, centering=(0.5, 0.35))
+    webp, jpg = photo_paths(slug)
+    os.makedirs(PHOTO_DIR, exist_ok=True)
+    tmp_webp, tmp_jpg = webp + '.new', jpg + '.new'
+    img.save(tmp_webp, 'WEBP', quality=PHOTO_WEBP_QUALITY, method=6)
+    img.save(tmp_jpg, 'JPEG', quality=PHOTO_JPG_QUALITY, optimize=True, progressive=True)
+    os.replace(tmp_webp, webp)
+    os.replace(tmp_jpg, jpg)
+    return {
+        'webp': os.path.getsize(webp),
+        'jpg': os.path.getsize(jpg),
+        'from': '%dx%d' % (img.width, img.height),
+    }, None
 
 
 # ---------- разбор форм ----------
@@ -360,6 +451,8 @@ def page_dashboard():
     <span>вопросов: %d</span></a>
   <a class="card" href="/trainers"><b>Тренеры</b>
     <span>на сайте: %d</span></a>
+  <a class="card" href="/photos"><b>Фото тренеров</b>
+    <span>загрузить или заменить портрет</span></a>
 </div>
 <h2>Публикация</h2>
 <p class="hint">Сборка уже прошла при сохранении. Кнопка ниже отправляет изменения в GitHub.</p>
@@ -481,6 +574,47 @@ def page_trainers(items, errors=(), saved=''):
     return ''.join(body)
 
 
+def page_photos(items, saved='', errors=()):
+    rows = []
+    for t in items:
+        state = photo_state(t['slug'])
+        version = state.get('webp', {}).get('version', 0)
+        preview = ('<img src="../assets/trainers/%s.webp?v=%d" alt="" '
+                   'style="width:96px;height:128px;object-fit:cover;border-radius:2px;'
+                   'border:1px solid #453C35;background:#241E1A" />' % (esc(t['slug']), version))
+        if state:
+            sizes = ' · '.join('%s %d КБ' % (k.upper(), v['size'] // 1024)
+                               for k, v in sorted(state.items()))
+            note = sizes
+        else:
+            note = 'фото нет — карточка на сайте будет битой'
+        rows.append('''<div class="item">
+  <div class="row" style="margin:0 0 10px;align-items:flex-start;gap:14px">
+    %s
+    <div>
+      <h3 style="margin:0">%s</h3>
+      <div class="who">%s</div>
+      <div class="who">%s</div>
+    </div>
+  </div>
+  <form method="post" action="/upload" enctype="multipart/form-data">
+    <input type="hidden" name="slug" value="%s" />
+    <div class="field"><label for="file-%s">Новое фото (JPG или PNG, до 12 МБ)</label>
+      <input id="file-%s" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+    </div>
+    <div class="row"><button>Загрузить фото</button></div>
+  </form>
+</div>''' % (preview, esc(t.get('name', '')), esc(t['slug']), esc(note),
+            esc(t['slug']), esc(t['slug']), esc(t['slug'])))
+    return ('<h1>Фото тренеров</h1>'
+            '<p class="hint">Фото режется до 480×640 (как в разметке) и сохраняется в двух '
+            'форматах: WebP для сайта и JPG как запасной. Картинку лучше давать '
+            'вертикальную, лицо в верхней трети.</p>'
+            '%s%s<div class="cards">%s</div>'
+            '<div class="row"><a href="/">← назад</a></div>'
+            % (saved, errors_block(errors), ''.join(rows)))
+
+
 def plural(n, one, few, many):
     if n % 10 == 1 and n % 100 != 11:
         return one
@@ -562,6 +696,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.page(page_faq(load_json('site.json', {}).get('faq') or []))
         if path == '/trainers':
             return self.page(page_trainers(load_json('trainers.json', [])))
+        if path == '/photos':
+            return self.page(page_photos(load_json('trainers.json', [])))
         if path == '/edit':
             name = parse_qs(url.query).get('file', [''])[0]
             if name not in FILES:
@@ -575,8 +711,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authed():
             return self.need_auth()
         length = int(self.headers.get('Content-Length') or 0)
-        form = parse_qs(self.rfile.read(length).decode('utf-8'), keep_blank_values=True)
         path = urlparse(self.path).path.rstrip('/') or '/'
+        ctype = self.headers.get('Content-Type') or ''
+        if path == '/upload':
+            return self.post_upload(length, ctype)
+        form = parse_qs(self.rfile.read(length).decode('utf-8'), keep_blank_values=True)
         action = fget(form, 'action') or 'save'
 
         if path == '/logout':
@@ -659,6 +798,31 @@ class Handler(BaseHTTPRequestHandler):
             return self.page(page_raw(name, text, errors=['JSON невалиден: %s' % e]))
         ok, out = save_json(name, data)
         return self.page(page_raw(name, load_json_text(name), errors=[] if ok else [out[-800:]]))
+
+    def post_upload(self, length, ctype):
+        body = self.rfile.read(length)
+        m = re.search(r'boundary=([^;]+)', ctype)
+        if 'multipart/form-data' not in ctype or not m:
+            return self.page(page_photos(load_json('trainers.json', []),
+                                         errors=['форма должна отправлять файл (multipart)']))
+        boundary = m.group(1).strip().strip('"').encode()
+        fields, files = parse_multipart(body, boundary)
+        trainers = load_json('trainers.json', [])
+        slug = (fields.get('slug') or '').strip()
+        known = [t['slug'] for t in trainers]
+        if slug not in known:
+            return self.page(page_photos(trainers, errors=['нет такого тренера: %s' % slug]))
+        if 'photo' not in files or not files['photo'][1]:
+            return self.page(page_photos(trainers, errors=['файл не выбран']))
+        info, err = save_photo(slug, files['photo'][1])
+        if err:
+            return self.page(page_photos(trainers, errors=[err]))
+        ok, out = run([sys.executable, 'build.py', '--apply'])
+        msg = ('Фото обновлено: WebP %d КБ, JPG %d КБ (из %s).'
+               % (info['webp'] // 1024, info['jpg'] // 1024, info['from']))
+        if not ok:
+            msg += ' Сборка выдала предупреждение, проверь «Опубликовать».'
+        return self.page(page_photos(trainers, saved=saved_block(True, msg)))
 
     def publish(self):
         cmds = [['git', 'add', '-A'],

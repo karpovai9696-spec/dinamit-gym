@@ -13,6 +13,7 @@
 """
 import argparse
 import base64
+import io
 import json
 import os
 import shutil
@@ -24,6 +25,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
+
+from PIL import Image, ImageDraw
 
 PY = sys.executable
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -66,8 +70,39 @@ def build(*args):
 
 
 def restore():
-    git('checkout', '--', 'content/site.json', 'content/trainers.json')
+    git('checkout', '--', 'content/site.json', 'content/trainers.json',
+        'assets/trainers')
     build('--apply')
+
+
+def post_file(base, auth, path, fields, filename, content, content_type='image/jpeg'):
+    boundary = '----dinamit' + uuid.uuid4().hex
+    buf = io.BytesIO()
+    for k, v in fields.items():
+        buf.write(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n'
+                   % (boundary, k, v)).encode())
+    buf.write(('--%s\r\nContent-Disposition: form-data; name="photo"; filename="%s"\r\n'
+               'Content-Type: %s\r\n\r\n' % (boundary, filename, content_type)).encode())
+    buf.write(content)
+    buf.write(('\r\n--%s--\r\n' % boundary).encode())
+    req = urllib.request.Request(base + path, data=buf.getvalue(),
+                                 headers={'Authorization': auth,
+                                          'Content-Type': 'multipart/form-data; boundary=' + boundary})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, r.read().decode('utf-8')
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode('utf-8')
+
+
+def make_portrait():
+    img = Image.new('RGB', (900, 1400), (40, 60, 90))
+    d = ImageDraw.Draw(img)
+    d.ellipse((270, 210, 630, 700), fill=(230, 200, 170))
+    d.rectangle((180, 770, 720, 1330), fill=(200, 70, 50))
+    buf = io.BytesIO()
+    img.save(buf, 'JPEG', quality=90)
+    return buf.getvalue()
 
 
 def main():
@@ -179,6 +214,30 @@ def main():
         check('вопросы: FAQPage обновился', read('index.html').count('Вопрос два?') == 2)
         code, body = post('/faq', {'action': 'save', 'q_count': '0'})
         check('вопросы: пустой список — ошибка', 'Нужен хотя бы один вопрос' in body)
+
+        # фото тренеров
+        code, body = get('/photos')
+        check('GET /photos — список тренеров', code == 200 and 'Фото тренеров' in body, code)
+        raw = make_portrait()
+        photo_files = [os.path.join(REPO, 'assets', 'trainers', 't-10' + ext)
+                       for ext in ('.webp', '.jpg')]
+        before_photo = {p: open(p, 'rb').read() for p in photo_files}
+        code, body = post_file(base, auth, '/upload', {'slug': 't-10'}, 'portrait.jpg', raw)
+        check('фото: загрузка принята', code == 200 and 'Фото обновлено' in body, code)
+        check('фото: webp 480x640',
+              Image.open(photo_files[0]).size == (480, 640), Image.open(photo_files[0]).size)
+        check('фото: jpg 480x640',
+              Image.open(photo_files[1]).size == (480, 640), Image.open(photo_files[1]).size)
+        check('фото: каждый файл меньше 80 КБ',
+              all(os.path.getsize(p) < 80 * 1024 for p in photo_files),
+              [os.path.getsize(p) // 1024 for p in photo_files])
+        code, body = post_file(base, auth, '/upload', {'slug': 't-10'}, 'note.txt',
+                               b'privet', 'text/plain')
+        check('фото: не картинка — отказ', 'не картинка' in body, None)
+        code, body = post_file(base, auth, '/upload', {'slug': '../hack'}, 'x.jpg', raw)
+        check('фото: неизвестный тренер — отказ', 'нет такого тренера' in body, None)
+        for p, data in before_photo.items():
+            open(p, 'wb').write(data)
 
         # тренеры
         code, body = post('/trainers', {'action': 'save', 't_count': '2',
