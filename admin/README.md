@@ -109,6 +109,43 @@ JSON-LD `FAQPage` и `HealthClub` (телефон, адрес, часы) ген�
 `python build.py --check`. Локально то же самое: `python build.py` покажет
 расхождение, `--apply` его запишет.
 
+## Два интерфейса
+
+1. **Фронтенд на GitHub Pages** (основной) — `admin/index.html` + `admin.css` +
+   `app.js`, статика без сборки. Открывается сразу после push на Pages:
+
+   ```text
+   https://karpovai9696-spec.github.io/dinamit-gym/admin/
+   ```
+
+   Пароль не хранится в файлах: фронтенд отправляет его на сервер, получает
+   токен на 12 часов и держит его в `localStorage`. Адрес сервера берётся из
+   `admin/api.json` (его обновляет и пушит `tunnel-public.sh`, когда меняется
+   адрес туннеля); если нужно вручную — кнопка ⚙ «Адрес сервера».
+
+2. **Серверный интерфейс** — тот же функционал на `http://127.0.0.1:8097/`
+   (Basic Auth). Нужен, когда Pages недоступны или фронтенд сломался.
+
+## API
+
+Фронтенд общается с сервером только этими методами (JSON, авторизация
+`Authorization: Bearer <токен>`):
+
+| Метод | Что делает |
+|---|---|
+| `POST /api/login` | пароль → токен на 12 ч (с задержкой и блокировкой после 8 провалов) |
+| `GET /api/health` | жив ли сервер (без токена) |
+| `GET /api/state` | контакты, цены, вопросы, тренеры, наличие фото, `git HEAD` |
+| `POST /api/site` | `{contacts}` и/или `{prices}` и/или `{faq}` — валидация + сборка |
+| `POST /api/trainers` | `{trainers: [...]}` — валидация + сборка, удаляет страницы снятых |
+| `POST /api/photo` | multipart `slug` + `photo` → WebP + JPG 480×640 |
+| `POST /api/publish` | `git add/commit/push` (при `PUSH=0` только commit) |
+| `GET /api/photo/<slug>` | WebP или JPG тренера (публично, фото и так на сайте) |
+
+CORS открыт только для `https://karpovai9696-spec.github.io` и локальной
+разработки (`API_ORIGINS` в окружении сервера). Preflight `OPTIONS` отвечает
+204, чужой origin получает 403.
+
 ## Публичный доступ (из любой сети)
 
 GitHub Pages админку не обслуживает — это Python-сервис, а Pages умеет только

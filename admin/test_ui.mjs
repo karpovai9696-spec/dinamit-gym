@@ -1,0 +1,196 @@
+// Проверка фронтенда админки в headless Chrome: вход по паролю, вкладки,
+// сохранение, фото, выход. Нужен только Node 20+ и Chrome.
+//
+// Usage:
+//   node admin/test_ui.mjs <frontendUrl> <apiUrl> <password>
+//
+// Примеры:
+//   # локально: статика из admin/ на 8099, сервер на 7216
+//   node admin/test_ui.mjs http://127.0.0.1:8099/ http://127.0.0.1:7216 пароль
+//
+//   # как у менеджера: GitHub Pages + туннель
+//   node admin/test_ui.mjs https://karpovai9696-spec.github.io/dinamit-gym/admin/ \
+//     https://<туннель>.trycloudflare.com пароль
+const frontend = (process.argv[2] || 'http://127.0.0.1:8099/').replace(/\/$/, '') + '/';
+const apiUrl = (process.argv[3] || 'http://127.0.0.1:7216').replace(/\/$/, '');
+const password = process.argv[4] || 'api-test-pass';
+const PORT = 9346;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const getJson = async (p) => (await fetch(`http://127.0.0.1:${PORT}${p}`)).json();
+
+function connect(wsUrl) {
+  const listeners = [];
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(wsUrl);
+    const pending = new Map();
+    let nextId = 1;
+    ws.onopen = () => resolve({
+      send(method, params = {}, sessionId) {
+        const id = nextId++;
+        ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+        return new Promise((res) => pending.set(id, res));
+      },
+      on(fn) { listeners.push(fn) },
+      close: () => ws.close(),
+    });
+    ws.onerror = reject;
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id) }
+      else listeners.forEach((fn) => fn(msg));
+    };
+  });
+}
+
+const { execFile } = await import('node:child_process');
+const fs = await import('node:fs/promises');
+const os = await import('node:os');
+const path = await import('node:path');
+
+const chrome = 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe';
+const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'cdp-admin-'));
+const child = execFile(chrome, [
+  '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
+  '--no-default-browser-check', `--remote-debugging-port=${PORT}`,
+  `--user-data-dir=${profile}`, 'about:blank',
+], { stdio: 'ignore' });
+
+let pass = 0;
+let fail = 0;
+const check = (name, ok, extra) => {
+  if (ok) { pass++; console.log('PASS  ' + name) }
+  else { fail++; console.log('FAIL  ' + name + (extra !== undefined ? '  -> ' + JSON.stringify(extra).slice(0, 400) : '')) }
+};
+
+try {
+  let version;
+  for (let i = 0; i < 40; i++) {
+    try { version = await getJson('/json/version'); break } catch { await sleep(250) }
+  }
+  const browser = await connect(version.webSocketDebuggerUrl);
+  const target = await browser.send('Target.createTarget', { url: 'about:blank' });
+  const attached = await browser.send('Target.attachToTarget', { targetId: target.result.targetId, flatten: true });
+  const sid = attached.result.sessionId;
+  const send = (m, p = {}) => browser.send(m, p, sid);
+  await send('Page.enable');
+  await send('Runtime.enable');
+
+  const errors = [];
+  browser.on((msg) => {
+    if (msg.method === 'Runtime.exceptionThrown') {
+      errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+    }
+  });
+
+  // подсовываем адрес API до загрузки страницы (как делает кнопка ⚙)
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `try { localStorage.setItem('dg_api', ${JSON.stringify(apiUrl)}); localStorage.removeItem('dg_token'); } catch (e) {}`,
+  });
+  await send('Page.navigate', { url: frontend });
+  await sleep(1500);
+
+  const evalJs = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    return r.result.result ? r.result.result.value : undefined;
+  };
+
+  check('страница загрузилась, видно форму входа',
+    await evalJs(`!document.getElementById('loginCard').hidden`));
+  check('адрес API подхватился', (await evalJs(`document.getElementById('apiLabel').textContent`)) === apiUrl,
+    await evalJs(`document.getElementById('apiLabel').textContent`));
+
+  // неверный пароль
+  await evalJs(`(() => {
+    document.getElementById('loginPassword').value = 'wrong';
+    document.getElementById('loginForm').dispatchEvent(new Event('submit', { cancelable: true }));
+  })()`);
+  // через туннель ответ идёт медленнее: сервер ещё и специально тормозит провал
+  for (let i = 0; i < 30; i++) {
+    if (await evalJs(`!document.getElementById('loginError').hidden`)) break;
+    await sleep(200);
+  }
+  check('неверный пароль — показана ошибка', await evalJs(`!document.getElementById('loginError').hidden`),
+    await evalJs(`document.getElementById('loginError').textContent`));
+
+  // верный пароль
+  await evalJs(`(() => {
+    const f = document.getElementById('loginForm');
+    document.getElementById('loginPassword').value = ${JSON.stringify(password)};
+    f.dispatchEvent(new Event('submit', { cancelable: true }));
+  })()`);
+  await sleep(2000);
+  check('вход прошёл, рабочая область открыта',
+    await evalJs(`!document.getElementById('workspace').hidden && document.getElementById('loginCard').hidden`));
+  check('токен сохранён', !!(await evalJs(`localStorage.getItem('dg_token')`)));
+
+  // вкладки
+  const tabs = await evalJs(`Array.from(document.querySelectorAll('#tabs [data-tab]')).map(b => b.dataset.tab)`);
+  check('пять вкладок', Array.isArray(tabs) && tabs.length === 5, tabs);
+
+  const contactsHtml = await evalJs(`document.querySelector('#view .card').innerHTML`);
+  check('контакты: телефон заполнен', contactsHtml.includes('78435285958'), contactsHtml.slice(0, 120));
+  check('вкладка контактов активна по умолчанию',
+    await evalJs(`document.querySelector('#tabs [data-tab="contacts"]').getAttribute('aria-selected') === 'true'`));
+
+  // сохранение контактов без изменений
+  await evalJs(`document.querySelector('[data-save="contacts"]').click()`);
+  await sleep(2500);
+  const toast1 = await evalJs(`document.getElementById('toast').textContent`);
+  check('контакты сохраняются', /сохранены|пересобран/i.test(toast1 || ''), toast1);
+
+  // цены
+  await evalJs(`document.querySelector('#tabs [data-tab="prices"]').click()`);
+  await sleep(400);
+  check('цены: три тарифа', (await evalJs(`document.querySelectorAll('[data-price]').length`)) === 3);
+  check('цены: популярный отмечен',
+    await evalJs(`document.querySelectorAll('[data-price]')[1].querySelector('[name="featured"]').checked`));
+  await evalJs(`document.querySelector('[data-add="price"]').click()`);
+  await sleep(300);
+  check('цены: «добавить» даёт четвёртый', (await evalJs(`document.querySelectorAll('[data-price]').length`)) === 4);
+  await evalJs(`document.querySelectorAll('[data-price]')[3].querySelector('[data-remove]').click()`);
+  await sleep(300);
+  check('цены: «удалить» возвращает три', (await evalJs(`document.querySelectorAll('[data-price]').length`)) === 3);
+  await evalJs(`document.querySelector('[data-save="prices"]').click()`);
+  await sleep(2500);
+  check('цены сохраняются', /сохранены/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''));
+
+  // вопросы
+  await evalJs(`document.querySelector('#tabs [data-tab="faq"]').click()`);
+  await sleep(400);
+  check('вопросы: четыре', (await evalJs(`document.querySelectorAll('[data-faq]').length`)) === 4);
+  check('вопросы: первый заполнен',
+    (await evalJs(`document.querySelector('[data-faq] [name="q"]').value`)).includes('тренировку'));
+
+  // тренеры
+  await evalJs(`document.querySelector('#tabs [data-tab="trainers"]').click()`);
+  await sleep(400);
+  check('тренеры: десять карточек', (await evalJs(`document.querySelectorAll('[data-trainer]').length`)) === 10);
+  check('тренеры: галочка «на сайте» стоит',
+    await evalJs(`document.querySelector('[data-trainer] [name="published"]').checked`));
+
+  // фото
+  await evalJs(`document.querySelector('#tabs [data-tab="photos"]').click()`);
+  await sleep(1200);
+  const imgs = await evalJs(`Array.from(document.querySelectorAll('[data-photo] img')).map(i => ({src: i.getAttribute('src'), w: i.naturalWidth}))`);
+  check('фото: картинки грузятся с сервера API',
+    Array.isArray(imgs) && imgs.length === 10 && imgs.every((i) => i.w > 0),
+    Array.isArray(imgs) ? imgs.filter((i) => !i.w).slice(0, 3) : imgs);
+  check('фото: адрес картинки смотрит на API',
+    Array.isArray(imgs) && imgs.every((i) => (i.src || '').startsWith(apiUrl)), Array.isArray(imgs) ? imgs[0] : imgs);
+
+  // выход
+  await evalJs(`document.getElementById('btnLogout').click()`);
+  await sleep(400);
+  check('выход возвращает форму входа',
+    await evalJs(`!document.getElementById('loginCard').hidden && !localStorage.getItem('dg_token')`));
+
+  check('без JS-исключений', errors.length === 0, errors.slice(0, 3));
+
+  console.log(`\nИТОГО: ${pass}/${pass + fail}`);
+  process.exitCode = fail ? 1 : 0;
+  browser.close();
+} finally {
+  child.kill();
+  await sleep(400);
+  await fs.rm(profile, { recursive: true, force: true }).catch(() => {});
+}
