@@ -383,14 +383,6 @@
   .footer-logo .logo-mark { width: 9px; height: 9px; }
   .footer-note { color: var(--muted); font-size: 13px; }
 
-  /* ---------- Состояния для разработки ---------- */
-  .states { background: var(--surface); border-top: 1px solid var(--hairline); }
-  .states-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
-  .state-cell { background: var(--bg); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 22px; }
-  .state-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 14px; }
-  .states-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
-  @media (max-width: 900px) { .states-grid, .states-inputs { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { .states-grid, .states-inputs { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -433,7 +425,7 @@
 <!-- ==================== 1. ПЕРВЫЙ ЭКРАН ==================== -->
 <section class="hero" id="top">
   <div class="hero-bg" aria-hidden="true">
-    <img src="assets/photo-6.jpg" alt="" />
+    <img src="assets/photo-6.webp" alt="" loading="eager" fetchpriority="high" decoding="async" width="1280" height="853" onerror="this.onerror=null;this.src='assets/photo-6.jpg'">
   </div>
   <div class="container hero-in">
     <p class="hero-eyebrow">Тренажёрный зал • Казань • с 2004 года</p>
@@ -459,9 +451,9 @@
     <h2 class="sec-title">Зал, в котором<br />удобно тренироваться</h2>
     <div class="about-grid">
       <div class="about-photos">
-        <div class="ph ph-main"><img src="assets/photo-6.jpg" alt="Тренажёрный зал «Динамит» — тренажёры у кирпичных колонн" /></div>
-        <div class="ph ph-small"><img src="assets/photo-8.jpg" alt="Стойки со штангами и свободные веса" /></div>
-        <div class="ph ph-small"><img src="assets/photo-13.jpg" alt="Зал с тренажёрами — серая рама и синяя обивка" /></div>
+        <div class="ph ph-main"><img src="assets/photo-6.webp" alt="Тренажёрный зал «Динамит» — тренажёры у кирпичных колонн" loading="lazy" decoding="async" width="1280" height="853" onerror="this.onerror=null;this.src='assets/photo-6.jpg'"></div>
+        <div class="ph ph-small"><img src="assets/photo-8.webp" alt="Стойки со штангами и свободные веса" loading="lazy" decoding="async" width="1600" height="899" onerror="this.onerror=null;this.src='assets/photo-8.jpg'"></div>
+        <div class="ph ph-small"><img src="assets/photo-13.webp" alt="Зал с тренажёрами — серая рама и синяя обивка" loading="lazy" decoding="async" width="598" height="781" onerror="this.onerror=null;this.src='assets/photo-13.jpg'"></div>
       </div>
       <div>
         <p class="sec-sub" style="margin-bottom: 28px;">Это прежде всего тренажёрный зал: светлые зоны силовых тренажёров, свободные веса и кардио. При необходимости тренер составит программу и покажет технику.</p>
@@ -520,7 +512,7 @@
         </div>
       </article>
       <article class="dir-card">
-        <div class="dir-photo"><img src="assets/photo-11.jpg" alt="Зал групповых программ" /><span class="ph-tag" style="display:none">фото</span></div>
+        <div class="dir-photo"><img src="assets/photo-11.webp" alt="Зал групповых программ" loading="lazy" decoding="async" width="800" height="1067" onerror="this.onerror=null;this.src='assets/photo-11.jpg'"><span class="ph-tag" style="display:none">фото</span></div>
         <div class="dir-body">
           <span class="dir-num">04</span>
           <h3 class="dir-title">Детские группы</h3>
@@ -754,56 +746,6 @@
     <p class="footer-note">Тренажёрный зал • Казань • © 2026</p>
   </div>
 </footer>
-
-<!-- ==================== СОСТОЯНИЯ — ДЛЯ РАЗРАБОТКИ ==================== -->
-<section class="states" id="states">
-  <div class="container">
-    <p class="sec-label">Для разработки</p>
-    <h2 class="sec-title" style="font-size:clamp(28px,4vw,44px)">Состояния кнопок и полей</h2>
-    <div class="states-grid">
-      <div class="state-cell">
-        <p class="state-name">Кнопка / Default</p>
-        <button class="btn btn-primary" type="button">Записаться</button>
-      </div>
-      <div class="state-cell">
-        <p class="state-name">Кнопка / Hover — синий темнеет</p>
-        <button class="btn btn-primary" type="button" style="background:var(--accent-hover)">Записаться</button>
-      </div>
-      <div class="state-cell">
-        <p class="state-name">Кнопка / Focus — кольцо синего</p>
-        <button class="btn btn-primary" type="button" style="outline:2px solid var(--accent);outline-offset:3px">Записаться</button>
-      </div>
-      <div class="state-cell">
-        <p class="state-name">Кнопка / Disabled</p>
-        <button class="btn" type="button" disabled>Записаться</button>
-      </div>
-    </div>
-    <div class="states-inputs">
-      <div class="state-cell">
-        <p class="state-name">Поле / Default</p>
-        <div class="field">
-          <label for="st1">Телефон</label>
-          <input id="st1" type="tel" placeholder="+7 ___ ___-__-__" />
-        </div>
-      </div>
-      <div class="state-cell">
-        <p class="state-name">Поле / Focus — рамка синего</p>
-        <div class="field">
-          <label for="st2">Телефон</label>
-          <input id="st2" type="tel" value="+7 921 255-…" style="border-color:var(--accent)" />
-        </div>
-      </div>
-      <div class="state-cell">
-        <p class="state-name">Поле / Error — рамка и подпись</p>
-        <div class="field error">
-          <label for="st3">Телефон</label>
-          <input id="st3" type="tel" value="ivan" />
-          <span class="err-msg">Введите телефон</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
 <script>
   // Тема: по умолчанию — как в системе, клик переключает и запоминает выбор,

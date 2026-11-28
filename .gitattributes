@@ -1,0 +1,5 @@
+# Вендорные инструменты сверяются по sha256 (.github/rules/*.sha256),
+# поэтому байты не должны меняться при checkout: на Windows core.autocrlf=true
+# иначе переписывает LF на CRLF и проверка хеша падает.
+.github/rules/* -text
+.github/workflows/* -text
