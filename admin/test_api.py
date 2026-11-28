@@ -165,6 +165,22 @@ def main():
             'prices': state['site']['prices'], 'faq': state['site']['faq']}, headers=auth)
         check('цены и вопросы сохраняются', code == 200 and payload['ok'], payload.get('errors'))
 
+        texts = state['site'].get('texts') or {}
+        check('тексты в state', len(texts) >= 40 and texts.get('seo.title'),
+              len(texts))
+        code, payload, _ = request('POST', '/api/site', {'texts': texts}, headers=auth)
+        check('тексты сохраняются без изменений', code == 200 and payload['ok'],
+              payload.get('errors'))
+        code, payload, _ = request('POST', '/api/site', {'texts': {'seo.title': ''}}, headers=auth)
+        check('тексты: пустой текст — 400', code == 400, payload.get('errors'))
+        changed = dict(texts)
+        changed['seo.title'] = 'Тестовый заголовок страницы'
+        code, payload, _ = request('POST', '/api/site', {'texts': changed}, headers=auth)
+        index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
+        check('тексты: правка доходит до index.html',
+              code == 200 and payload['ok'] and 'Тестовый заголовок страницы' in index_html,
+              payload.get('errors'))
+
         schedule = state['site'].get('schedule') or {}
         check('расписание в state', len(schedule.get('days') or []) == 6
               and len(schedule.get('columns') or []) == 3, schedule)

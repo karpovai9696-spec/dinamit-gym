@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#17130F" />
+<!-- Соцсети и поисковики -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Dynamite Gym" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:url" content="https://karpovai9696-spec.github.io/dinamit-gym/" />
+<meta property="og:title" content="{{seo.ogTitle}}" />
+<meta property="og:description" content="{{seo.ogDescription}}" />
+<meta property="og:image" content="https://karpovai9696-spec.github.io/dinamit-gym/assets/og-cover.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="{{seo.ogImageAlt}}" />
+<meta name="twitter:card" content="summary_large_image" />
+<title>{{seo.title}}</title>
+<meta name="description" content="{{seo.description}}" />
+<script>
+  /* Тема — по настройке браузера. Ручной выбор запоминается и перекрывает систему.
+     Скрипт стоит до CSS: страница сразу красится в нужный цвет, без вспышки. */
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('dinamit-theme'); } catch (e) {}
+    var manual = saved === 'light' || saved === 'dark';
+    var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    root.setAttribute('data-theme', manual ? saved : system);
+    root.setAttribute('data-theme-source', manual ? 'manual' : 'system');
+    root.classList.add('js');
+  })();
+</script>
+<link rel="canonical" href="https://karpovai9696-spec.github.io/dinamit-gym/" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HealthClub",
+  "name": "Dynamite Gym",
+  "alternateName": "Динамит",
+  "description": "Тренажёрный зал в Казани: силовые тренажёры, свободные веса, кардиозона, работа с тренером, группы бокса, кикбоксинга, ММА и детские группы.",
+  "url": "https://karpovai9696-spec.github.io/dinamit-gym/",
+  "image": "https://karpovai9696-spec.github.io/dinamit-gym/assets/og-cover.jpg",
+  "telephone": "+7-900-123-45-67",
+  "priceRange": "500–4500 ₽",
+  "currenciesAccepted": "RUB",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "просп. Ямашева, 71А, 3 этаж, комбинат «Здоровье», вход с торца здания",
+    "addressLocality": "Казань",
+    "addressRegion": "Республика Татарстан",
+    "addressCountry": "RU"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 55.82617,
+    "longitude": 49.135447
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "opens": "08:00",
+      "closes": "21:00"
+    }
+  ],
+  "areaServed": {
+    "@type": "City",
+    "name": "Казань"
+  },
+  "makesOffer": [
+    {
+      "@type": "Offer",
+      "name": "Разовое занятие",
+      "price": "500",
+      "priceCurrency": "RUB",
+      "itemOffered": {
+        "@type": "Service",
+        "name": "Разовое посещение тренажёрного зала"
+      }
+    },
+    {
+      "@type": "Offer",
+      "name": "Абонемент на 8 занятий",
+      "price": "3200",
+      "priceCurrency": "RUB",
+      "description": "400 ₽ за тренировку, действует 45 дней",
+      "itemOffered": {
+        "@type": "Service",
+        "name": "Абонемент на 8 тренировок"
+      }
+    },
+    {
+      "@type": "Offer",
+      "name": "Безлимит на месяц",
+      "price": "4500",
+      "priceCurrency": "RUB",
+      "description": "Заморозка 7 дней",
+      "itemOffered": {
+        "@type": "Service",
+        "name": "Безлимитный абонемент на месяц"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Вопрос один?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ответ один."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Вопрос два?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ответ два."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  /* ============ ДИЗАЙН-СИСТЕМА «КОСТЯНОЙ + УГОЛЬНЫЙ + КРАСНЫЙ» (цвета логотипа) ============ */
+  :root {
+    color-scheme: dark;      /* системные контролы и скроллбар в тёмной теме */
+    --bg: #17130F;          /* Ember — тёплый угольный, не «дырявит» экран */
+    --surface: #241E1A;     /* Coal — основная поверхность */
+    --raised: #3A322C;      /* Ash — приподнятые карточки на тёмном */
+    --hairline: #453C35;    /* линии и рамки */
+    --text: #F6F4F0;        /* Bone — тёплый костяной вместо чистого белого */
+    --muted: #B3ABA4;       /* второстепенный текст на тёмном, 8.2:1 */
+    --accent: #FF6A58;      /* на тёмном красный проваливается → светлый, 6.6:1 */
+    --accent-ink: #FF6A58;  /* тот же акцент для мелких подписей */
+    --accent-hover: #FF8676;
+    --accent-active: #FFA396;
+    --on-accent: #17130F;   /* текст на акцентной кнопке: белый даёт 2.8:1 — нельзя */
+    --error: #FF8A7A;
+    --font-display: 'Russo One', 'Arial Narrow', sans-serif;
+    --font-text: 'Golos Text', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+    --container: 1200px;
+    --radius-sm: 2px;       /* кнопки, поля, чипы, бейджи */
+    --radius: 12px;         /* карточки, фото, карта */
+    --radius-pill: 2px;     /* пилюль больше нет: прямоугольная геометрия */
+    --text-soft: #D8D1C9;   /* текст на карточках */
+    --placeholder: #8A8580;
+    --field-border: #7A736C;  /* 3.5:1 к фону поля — граница видна */
+    --focus-ring: rgba(255, 106, 88, 0.22);
+  }
+
+  /* ---------- Светлая тема: костяная база + красный акцент ---------- */
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #F6F4F0;          /* Bone — основной фон */
+    --surface: #E2DED7;     /* Concrete — секции, карточки, поля */
+    --raised: #D3CDC4;      /* Slate — приподнятые карточки, линии */
+    --hairline: #D3CDC4;
+    --text: #17130F;
+    --muted: #5A5652;       /* 6.6:1 на Bone — вместо Steel, он только с 18px */
+    --accent: #C0241C;
+    --accent-ink: #A81F18;  /* мелкий акцентный текст: 5.5:1 даже на Concrete */
+    --accent-hover: #8E1B14;
+    --accent-active: #74140F;
+    --on-accent: #FFFFFF;   /* на #C0241C белый даёт 6.0:1 */
+    --error: #A81F18;
+    --text-soft: #3A322C;
+    --placeholder: #5A5652;
+    --field-border: #7A736C;
+    --focus-ring: rgba(192, 36, 28, 0.16);
+  }
+  [data-theme="light"] .header { background: rgba(246, 244, 240, 0.92); }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-text);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  .container { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+  section { padding: 96px 0; }
+  @media (max-width: 640px) { section { padding: 64px 0; } }
+
+  /* ---------- Заголовки секций ---------- */
+  .sec-label {
+    display: flex; align-items: center; gap: 14px;
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
+    color: var(--accent-ink); text-transform: uppercase; margin-bottom: 20px;
+  }
+  .sec-label::after { content: ''; height: 1px; width: 64px; background: var(--hairline); }
+  .sec-title {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 52px); line-height: 1.06;
+    letter-spacing: 0.01em; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .sec-sub { color: var(--muted); max-width: 560px; font-size: 17px; }
+
+  /* ---------- Шапка ---------- */
+  .header {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    background: rgba(23, 19, 15, 0.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .header-in { display: flex; align-items: center; gap: 32px; height: 72px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+  .logo-mark { width: 12px; height: 12px; background: var(--accent); border-radius: 3px; }
+  .logo-text { font-family: var(--font-display); font-size: 17px; letter-spacing: 0.06em; }
+  .nav { display: flex; gap: 28px; margin-left: auto; }
+  .nav a {
+    color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase; transition: color 0.2s;
+  }
+  .nav a:hover { color: var(--text); }
+  .head-phone {
+    font-weight: 800; font-size: 15px; color: var(--text); text-decoration: none;
+    padding: 10px 18px; border: 1px solid var(--hairline); border-radius: var(--radius-pill);
+    transition: border-color 0.2s;
+  }
+  .head-phone:hover { border-color: var(--accent); }
+  .theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: var(--radius-pill); border: 1px solid var(--hairline);
+    background: none; color: var(--text); cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+  .theme-toggle svg { width: 19px; height: 19px; }
+  .theme-toggle .icon-sun { display: none; }
+  [data-theme="light"] .theme-toggle .icon-sun { display: block; }
+  [data-theme="light"] .theme-toggle .icon-moon { display: none; }
+  .burger { display: none; }
+  @media (max-width: 900px) {
+    .nav { display: none; }
+    .burger {
+      display: flex; flex-direction: column; gap: 5px; margin-left: auto;
+      background: none; border: 1px solid var(--hairline); border-radius: var(--radius-sm);
+      padding: 12px 11px; cursor: pointer;
+    }
+    .burger span { display: block; width: 20px; height: 2px; background: var(--text); }
+  }
+  @media (max-width: 640px) {
+    .header-in { height: 60px; gap: 12px; }
+    .mobile-menu { inset: 60px 0 auto 0; }
+    .logo-text { font-size: 22px; }
+    .head-phone { display: none; }
+  }
+  .mobile-menu {
+    display: none; position: fixed; inset: 72px 0 auto 0; z-index: 49;
+    background: var(--surface); border-bottom: 1px solid var(--hairline);
+    padding: 16px 24px 24px;
+  }
+  .mobile-menu.open { display: block; }
+  .mobile-menu a {
+    display: block; padding: 14px 0; color: var(--text); text-decoration: none;
+    font-family: var(--font-display); font-size: 26px; letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .mobile-menu a:last-child { border-bottom: 0; }
+  .mobile-menu .mm-phone { color: var(--accent-ink); }
+
+  /* ---------- Кнопки ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: var(--font-display); font-size: 16px; letter-spacing: 0.05em;
+    text-transform: uppercase; text-decoration: none;
+    padding: 14px 28px; border-radius: var(--radius-sm); border: 2px solid transparent;
+    cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s;
+    min-height: 52px;
+  }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-primary:active { background: var(--accent-active); border-color: var(--accent-active); }
+  .btn-outline { border-color: var(--hairline); color: var(--text); }
+  .btn-outline:hover { border-color: var(--muted); }
+  .btn:disabled, .btn.disabled {
+    background: var(--raised); color: var(--muted); cursor: not-allowed; border-color: var(--hairline);
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- Первый экран: плакат ---------- */
+  .hero { position: relative; padding: 72px 0 0; }
+  .hero-in {
+    display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    gap: 56px; align-items: center;
+    min-height: clamp(540px, 72vh, 780px); padding-block: 40px 56px;
+  }
+  .hero-copy { max-width: 580px; }
+  .hero-eyebrow {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 18px;
+  }
+  .hero-title {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(34px, 4.2vw, 58px); line-height: 1.0; letter-spacing: 0.005em;
+    text-transform: uppercase; margin: 0 0 20px;
+  }
+  .hero-sub { font-size: 18px; line-height: 1.5; color: var(--muted); max-width: 34ch; margin: 0; }
+  .hero-cta { margin-top: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .hero-note { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--muted); }
+  .hero-facts {
+    list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px;
+    margin: 30px 0 0; padding: 20px 0 0; border-top: 1px solid var(--hairline);
+    font-size: 14px; color: var(--text-soft);
+  }
+  .hero-facts li { display: flex; align-items: center; gap: 8px; }
+  .hero-facts li::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-ink); flex: none;
+  }
+  .hero-photo {
+    width: 100%; aspect-ratio: 3 / 2; align-self: center;
+    border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--hairline); background: var(--surface);
+  }
+  .kin { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em; }
+  .kin b {
+    display: inline-block; font-weight: inherit;
+    animation: kin-rise .6s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 120ms);
+  }
+  @keyframes kin-rise { from { transform: translateY(115%); } to { transform: translateY(0); } }
+    .coach-photo img { filter: grayscale(1); transition: filter .45s ease, transform .45s ease; }
+  /* на тач-устройствах hover нет: иначе портреты навсегда остаются ч/б */
+  @media (hover: none) { .coach-photo img { filter: none; } }
+  .coach-card:hover .coach-photo img { filter: grayscale(0); transform: scale(1.03); }
+    /* ---------- Бегущая строка ---------- */
+  .ticker {
+    background: var(--surface); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+    overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .ticker-in {
+    display: flex; width: max-content; gap: 0;
+    animation: ticker 34s linear infinite;
+  }
+  .ticker:hover .ticker-in { animation-play-state: paused; }
+  .ticker-in span {
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); padding: 14px 24px; white-space: nowrap;
+  }
+  .ticker-in span::after { content: '·'; margin-left: 24px; color: var(--accent-ink); }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  /* Бегущая строка — декор: при reduce просто не показываем, чтобы не было трёх рядов текста */
+    .hero-photo img {
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: 42% 45%;
+    color: transparent;
+  }
+  .hero-foot { border-top: 1px solid var(--hairline); padding: 18px 0; font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+  .hero-foot .container { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  @media (max-width: 900px) {
+    .hero { padding: 60px 0 0; }
+    .hero-in { grid-template-columns: 1fr; gap: 30px; min-height: 0; padding-block: 26px 40px; }
+    .hero-title { font-size: clamp(32px, 8.6vw, 52px); }
+    .hero-photo { order: 2; aspect-ratio: 16 / 10; }
+  }
+  @media (max-width: 380px) {
+    .hero-sub { display: none; }
+    .hero-cta .btn { width: 100%; }
+  }
+
+  /* ---------- О зале ---------- */
+  .about-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: start; margin-top: 48px; }
+  .about-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .about-photos .ph { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--hairline); }
+  .about-photos img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.85) contrast(1.02); }
+  .about-photos .ph-main { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .about-photos .ph-small { aspect-ratio: 4 / 3; }
+  .about-list { list-style: none; display: grid; gap: 0; margin-top: 8px; }
+  .about-list li {
+    display: flex; gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--hairline);
+  }
+  .about-list li:first-child { border-top: 1px solid var(--hairline); }
+  .about-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent-ink); padding-top: 5px; }
+  .about-list b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .about-list p { color: var(--muted); font-size: 15px; }
+  @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; gap: 36px; } }
+
+  /* ---------- Программы ---------- */
+  .programs { background: var(--surface); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+  .dir-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 44px; }
+  .dir-card {
+    background: var(--bg); border: 1px solid var(--hairline); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: border-color 0.2s;
+  }
+  .dir-card:hover { border-color: var(--accent); }
+  .dir-photo { aspect-ratio: 4 / 3; background: var(--raised); position: relative; overflow: hidden; }
+  .dir-photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.85); }
+  .dir-photo .ph-tag {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted);
+    text-transform: uppercase; text-align: center; padding: 12px;
+  }
+  .dir-body { padding: 22px 22px 26px; }
+  .dir-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent-ink); letter-spacing: 0.1em; }
+  .dir-title { font-family: var(--font-display); font-size: 25px; letter-spacing: 0.03em; margin: 8px 0 8px; }
+  .dir-desc { color: var(--muted); font-size: 14px; line-height: 1.55; }
+  @media (max-width: 1000px) { .dir-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .dir-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- Тренеры ---------- */
+  .coach-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px; margin-top: 44px;
+  }
+  .coach-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
+  .coach-photo { aspect-ratio: 3 / 4; background: var(--raised); overflow: hidden; }
+  .coach-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .coach-link { display: block; color: inherit; text-decoration: none; }
+  .coach-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .coach-body { padding: 16px 18px 20px; border-top: 1px solid var(--hairline); }
+  .coach-name { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.02em; line-height: 1.15; }
+  .coach-tag { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  /* ---------- Расписание ---------- */
+  .table-wrap { overflow-x: auto; margin-top: 44px; border: 1px solid var(--hairline); border-radius: var(--radius); }
+  .table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sched th:first-child, .sched td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  .sched thead th:first-child { background: var(--bg); }
+  table.sched { width: 100%; border-collapse: collapse; min-width: 640px; background: var(--surface); }
+  .sched th, .sched td { padding: 16px 18px; text-align: center; font-size: 15px; }
+  .sched caption { caption-side: top; text-align: left; padding: 14px 18px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .sched thead th {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--accent);
+    text-transform: uppercase; border-bottom: 1px solid var(--hairline); background: var(--bg);
+  }
+  .sched tbody tr { border-bottom: 1px solid var(--hairline); }
+  .sched tbody tr:last-child { border-bottom: 0; }
+  .sched td:first-child { font-weight: 800; color: var(--text); }
+  .sched td { color: var(--muted); }
+  .sched-foot { margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+  /* ---------- Цены ---------- */
+  .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 44px; align-items: stretch; }
+  .price-card {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 32px 30px; display: flex; flex-direction: column; position: relative;
+  }
+  .price-card.featured { border-color: var(--accent); background: var(--raised); }
+  .price-chip {
+    position: absolute; top: -13px; left: 30px;
+    background: var(--accent); color: var(--on-accent);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: var(--radius-pill);
+  }
+  .price-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+  .price-amount { font-family: var(--font-display); font-size: 54px; line-height: 1; margin: 14px 0 4px; }
+  .price-per { color: var(--muted); font-size: 14px; }
+  .price-list { list-style: none; margin: 24px 0 28px; display: grid; gap: 10px; }
+  .price-list li { display: flex; gap: 10px; color: var(--text-soft); font-size: 15px; }
+  .price-list li::before { content: '—'; color: var(--accent-ink); flex-shrink: 0; }
+  .price-card .btn { margin-top: auto; width: 100%; }
+  @media (max-width: 860px) { .price-grid { grid-template-columns: 1fr; max-width: 460px; } }
+
+  /* ---------- Почему мы ---------- */
+  .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 44px; }
+  .why-item { border-top: 1px solid var(--hairline); padding-top: 20px; }
+  .why-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent-ink); letter-spacing: 0.1em; }
+  .why-title { font-size: 17px; font-weight: 800; margin: 10px 0 6px; }
+  .why-desc { color: var(--muted); font-size: 14px; }
+  @media (max-width: 900px) { .why-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .why-grid { grid-template-columns: 1fr; } }
+
+
+
+  /* ---------- Мобильная версия: плотный ритм и своя сетка ---------- */
+  @media (max-width: 720px) {
+    section { padding: 48px 0; }
+
+    .sec-label { font-size: 11px; margin-bottom: 11px; }
+    .sec-title { font-size: 24px; line-height: 1.08; margin-bottom: 10px; }
+    .sec-sub { font-size: 15px; line-height: 1.5; max-width: none; }
+    .dir-title { font-size: 19px; }
+    .dir-desc { font-size: 14px; }
+    .coach-name { font-size: 15px; }
+    .price-amount { font-size: 38px; }
+    .price-label { font-size: 11px; }
+    .why-title { font-size: 16px; }
+    .faq-item summary { font-size: 16px; }
+    .c-card .c-text { font-size: 16px; }
+
+    /* сетки подтягиваем к заголовку, а не 44 px */
+    .dir-grid, .coach-grid, .price-grid, .why-grid, .faq-list, .contact-grid, .about-grid { margin-top: 20px; }
+
+    /* цены — столбиком: три тарифа видно сразу, это блок сравнения */
+    .price-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+      margin-inline: 0; padding: 0; overflow: visible;
+    }
+    .price-grid > * { flex: none; }
+    .price-card { padding: 22px 18px; }
+    .price-chip { top: -11px; left: 18px; }
+
+    /* первый экран: цены в нём дублируют блок абонементов */
+    .hero-facts { display: none; }
+    .hero-title { font-size: 30px; }
+    .hero-sub { font-size: 15px; }
+    .hero-in { gap: 22px; padding-block: 20px 28px; }
+
+    /* расписание: карточки по дням, все колонки видны без скролла */
+    .table-wrap { overflow: visible; border: 0; border-radius: 0; }
+    table.sched { display: block; min-width: 0; background: none; }
+    .sched caption { padding: 0 0 12px; }
+    .sched thead {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .sched tbody, .sched tr { display: block; }
+    .sched tr {
+      border: 1px solid var(--hairline); border-radius: var(--radius);
+      background: var(--surface); padding: 14px 16px; margin-bottom: 10px;
+    }
+    .sched th, .sched td { display: block; border: 0; padding: 0; text-align: left; }
+    .sched th:first-child, .sched td:first-child {
+      position: static; background: none; display: block; text-align: left;
+      font-size: 16px; font-weight: 700; margin-bottom: 8px;
+    }
+    .sched td { display: flex; justify-content: space-between; gap: 14px; padding: 3px 0; font-size: 14px; }
+    .sched td::before { content: attr(data-col); color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+    .sched-foot { margin-top: 14px; }
+
+    /* карта на телефоне бесполезна без маршрута: показываем только ссылку */
+    .map { min-height: 0; height: 180px; }
+  }
+
+  /* ---------- Мобильные карусели: свайп вместо длинной страницы ---------- */
+  @media (max-width: 720px) {
+    .about-photos, .dir-grid, .coach-grid, .price-grid {
+      display: flex; flex-wrap: nowrap; gap: 12px;
+      overflow-x: auto; overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      margin-inline: -24px; padding: 0 24px 10px;
+      scrollbar-width: none;
+    }
+    .about-photos::-webkit-scrollbar, .dir-grid::-webkit-scrollbar,
+    .coach-grid::-webkit-scrollbar, .price-grid::-webkit-scrollbar { display: none; }
+    .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * {
+      flex: 0 0 78%; scroll-snap-align: start;
+    }
+    .about-photos .ph-main { grid-column: auto; aspect-ratio: 16 / 10; }
+    .price-grid { max-width: none; }
+    .coach-name { font-size: 17px; }
+  }
+  @media (max-width: 420px) {
+    .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * { flex-basis: 84%; }
+  }
+
+  /* ---------- Счётчик ленты тренеров ---------- */
+  .rail-count { display: none; }
+  @media (max-width: 720px) {
+    .rail-count {
+      display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em;
+      color: var(--muted); margin: -6px 0 8px; text-align: right; font-variant-numeric: tabular-nums;
+    }
+  }
+
+  /* ---------- Нижняя панель записи (только телефон) ---------- */
+  .m-bar { display: none; }
+  @media (max-width: 720px) {
+    .m-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      display: flex; gap: 8px; align-items: center;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: var(--bg); border-top: 1px solid var(--hairline);
+      transform: translateY(110%); opacity: 0; pointer-events: none;
+      transition: transform .3s cubic-bezier(.22,.61,.36,1), opacity .3s;
+    }
+    .m-bar.is-on { transform: none; opacity: 1; pointer-events: auto; }
+    .m-bar__btn { flex: 1; min-height: 48px; font-size: 14px; padding: 12px 16px; }
+    .m-bar__call {
+      flex: none; width: 48px; height: 48px; display: grid; place-items: center;
+      border: 2px solid var(--hairline); border-radius: 2px; color: var(--text); text-decoration: none;
+    }
+    .m-bar__call:hover { border-color: var(--muted); }
+    body { padding-bottom: 76px; }
+    /* бегущая строка дублирует «Программы» и ест 40 px */
+    .ticker { display: none; }
+    /* справочные блоки не нуждаются в паузе между блоками */
+    #schedule, #why, #faq { padding: 32px 0; }
+  }
+
+  /* ---------- Движение ---------- */
+  /* Анимации включены всегда: настройка prefers-reduced-motion намеренно игнорируется. */
+  :root { --reveal-y: 22px; --reveal-t: .6s; }
+  .reveal {
+    transition: opacity var(--reveal-t) cubic-bezier(.22,.61,.36,1),
+                transform var(--reveal-t) cubic-bezier(.22,.61,.36,1);
+  }
+  html.js .reveal { opacity: 0; transform: translateY(var(--reveal-y)); }
+  html.js .reveal.is-in { opacity: 1; transform: none; }
+  html.js .reveal img { transform: scale(1.03); transition: transform .8s cubic-bezier(.22,.61,.36,1); }
+  html.js .reveal.is-in img { transform: none; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .dir-card, .coach-card, .price-card, .c-card { transition: border-color .2s, transform .25s cubic-bezier(.22,.61,.36,1); }
+  .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: translateY(-3px); }
+  /* При reduce убираем движение, но оставляем мягкое появление:
+     сайт не «мёртвый», а вестибулярную нагрузку не создаёт. */
+    /* ---------- Вопросы ---------- */
+  .faq-list { margin-top: 40px; border-top: 1px solid var(--hairline); }
+  .faq-item { border-bottom: 1px solid var(--hairline); }
+  .faq-item summary {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
+    padding: 22px 0; cursor: pointer; list-style: none;
+    font-family: var(--font-display); font-size: 20px; letter-spacing: 0.02em;
+    color: var(--text); transition: color 0.2s;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary:hover { color: var(--accent-ink); }
+  .faq-item summary::after { content: '+'; color: var(--accent-ink); font-size: 22px; line-height: 1; flex: none; }
+  .faq-item[open] summary::after { content: '–'; }
+  .faq-item p { color: var(--muted); max-width: 74ch; padding-bottom: 22px; font-size: 16px; }
+  @media (max-width: 640px) { .faq-item summary { font-size: 18px; padding: 18px 0; } }
+
+  /* ---------- Анкета ---------- */
+  .lead { background: var(--surface); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+  .lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .lead-form {
+    background: var(--bg); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 32px 28px; display: grid; gap: 18px;
+  }
+  .field { display: grid; gap: 8px; }
+  .field-row { display: grid; gap: 18px; }
+  @media (min-width: 760px) { .field-row { grid-template-columns: 1fr 1fr; } }
+  .field label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .field input, .field select {
+    width: 100%; height: 48px; background: var(--surface); border: 2px solid var(--field-border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: var(--font-text); font-size: 16px; padding: 0 16px;
+    transition: border-color 0.2s, box-shadow 0.2s; appearance: none;
+  }
+  .field select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 21px) 50%, calc(100% - 16px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  .field input::placeholder { color: var(--placeholder); }
+  .field input:focus, .field select:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+  .field.error input, .field.error select { border-color: var(--error); }
+  .field.error label { color: var(--error); }
+  .field .err-msg { display: none; color: var(--error); font-size: 13px; }
+  .field.error .err-msg { display: block; }
+  .lead-form .btn { width: 100%; }
+  .lead-note { font-size: 12.5px; color: var(--muted); text-align: center; }
+  .lead-note a { color: var(--muted); }
+  .lead-ok {
+    display: none; text-align: center; padding: 24px 0;
+  }
+  .lead-ok b { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.05em; display: block; margin-bottom: 8px; }
+  .lead-ok p { color: var(--muted); }
+  .lead-ok:focus { outline: none; }
+  .lead-ok-manual { margin: 10px 0 0; }
+  .lead-ok-manual a { color: var(--accent-ink); }
+  .lead-copy { margin-top: 14px; min-height: 44px; }
+  .lead-error { display: none; color: var(--error); font-size: 14px; line-height: 1.4; text-align: center; }
+  .lead-error a { color: var(--error); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  @media (max-width: 900px) { .lead-grid { grid-template-columns: 1fr; gap: 36px; } }
+
+  /* ---------- Контакты ---------- */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 44px; }
+  .contact-info { display: grid; gap: 14px; align-content: start; }
+  .c-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 24px 26px; }
+  .c-card .c-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--accent-ink); text-transform: uppercase; margin-bottom: 8px; }
+  .c-card .c-text { font-size: 18px; font-weight: 700; }
+  .c-card .c-sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .messengers { display: flex; gap: 10px; margin-top: 2px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 12px 18px; color: var(--text); text-decoration: none;
+    font-size: 14px; font-weight: 600; transition: border-color 0.2s;
+  }
+  .chip:hover { border-color: var(--muted); }
+  .map {
+    position: relative; border: 1px solid var(--hairline); border-radius: var(--radius);
+    overflow: hidden; min-height: 320px; background: var(--surface);
+  }
+  .map iframe {
+    display: block; width: 100%; height: 100%; min-height: 320px; border: 0;
+  }
+  @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- Футер ---------- */
+  .footer { border-top: 1px solid var(--hairline); padding: 28px 0; }
+  .footer .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .footer-logo { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 18px; letter-spacing: 0.08em; }
+  .footer-logo .logo-mark { width: 9px; height: 9px; }
+  .footer-note { color: var(--muted); font-size: 13px; }
+
+
+  /* Цены на телефоне — столбиком, поверх правила каруселей (оно ниже по файлу не помогает) */
+  @media (max-width: 720px) {
+    .price-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+      margin: 20px 0 0; padding: 0; overflow: visible;
+    }
+    .price-grid > * { flex: none; width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== ШАПКА ==================== -->
+<header class="header">
+  <div class="container header-in">
+    <a class="logo" href="#top">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span class="logo-text">DYNAMITE GYM</span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a href="#about">Зал</a>
+      <a href="#programs">Программы</a>
+      <a href="#coaches">Тренеры</a>
+      <a href="#schedule">Расписание</a>
+      <a href="#prices">Цены</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <!--c:telhead:start-->
+    <a class="head-phone" href="tel:+79001234567">+7 (900) 123-45-67</a>
+<!--c:telhead:end-->
+    <button class="theme-toggle" id="themeToggle" aria-label="Переключить светлую или тёмную тему" title="Светлая / тёмная тема">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about">Зал</a>
+  <a href="#programs">Программы</a>
+  <a href="#coaches">Тренеры</a>
+  <a href="#schedule">Расписание</a>
+  <a href="#prices">Цены</a>
+  <a href="#contacts">Контакты</a>
+  <!--c:telmenu:start-->
+  <a class="mm-phone" href="tel:+79001234567">+7 (900) 123-45-67</a>
+<!--c:telmenu:end-->
+</div>
+
+<!-- ==================== 1. ПЕРВЫЙ ЭКРАН ==================== -->
+<section class="hero" id="top">
+  <div class="container hero-in">
+    <div class="hero-copy" data-stagger>
+      <!--c:heroeyebrow:start-->
+      <p class="hero-eyebrow">Казань · Ямашева, 71А · с 2004 года</p>
+<!--c:heroeyebrow:end-->
+      <h1 class="hero-title"><span class="kin"><b style="--i:0">{{hero.k1}}</b></span><br /><span class="kin"><b style="--i:1">{{hero.k2}}</b></span> <span class="kin"><b style="--i:2">{{hero.k3}}</b></span> <span class="kin"><b style="--i:3">{{hero.k4}}</b></span></h1>
+      <p class="hero-sub">{{hero.sub}}</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#lead">{{hero.cta}}</a>
+        <span class="hero-note">{{hero.note}}</span>
+      </div>
+      <ul class="hero-facts">
+        <li>Разовое — 500 ₽</li>
+        <li>8 занятий — 3 200 ₽</li>
+        <li>Безлимит — 4 500 ₽</li>
+      </ul>
+    </div>
+    <div class="hero-photo">
+      <picture>
+        <source media="(max-width: 700px)" srcset="assets/hero-390x260.webp" type="image/webp" />
+        <img src="assets/hero-900x600.webp" alt="Тренажёрный зал «Динамит»: ряды силовых тренажёров с синей обивкой и стойки с гантелями"
+             width="900" height="600" loading="eager" fetchpriority="high" decoding="async"
+             onerror="this.onerror=null;this.src='assets/hero-900x600.jpg'" />
+      </picture>
+    </div>
+  </div>
+  <div class="hero-foot">
+    <div class="container">
+      <!--c:herofoot:start-->
+      <span>Казань, просп. Ямашева, 71А, 3 этаж</span>
+      <span>Ежедневно 8:00–21:00</span>
+<!--c:herofoot:end-->
+    </div>
+  </div>
+</section>
+
+<!-- ==================== БЕГУЩАЯ СТРОКА ==================== -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-in">
+    <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
+    <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
+  </div>
+</div>
+
+<!-- ==================== 2. О ЗАЛЕ ==================== -->
+<section id="about">
+  <div class="container">
+    <p class="sec-label">{{about.label}}</p>
+    <h2 class="sec-title">{{about.title|nlbr}}</h2>
+    <div class="about-grid">
+      <div class="about-photos" data-stagger>
+        <div class="ph ph-main"><img src="assets/gym-main.webp" alt="Силовая зона зала: тренажёры, стойки и свободные веса" loading="lazy" decoding="async" width="1200" height="750" onerror="this.onerror=null;this.src='assets/gym-main.jpg'"></div>
+        <div class="ph ph-small"><img src="assets/gym-weights.webp" alt="Стойки с гантелями и блины в зоне свободных весов" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-weights.jpg'"></div>
+        <div class="ph ph-small"><img src="assets/gym-cardio.webp" alt="Дорожки кардиозоны у панорамных окон" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-cardio.jpg'"></div>
+      </div>
+      <div>
+        <p class="sec-sub" style="margin-bottom: 28px;">{{about.sub}}</p>
+        <ul class="about-list" data-stagger>
+          <li>
+            <span class="about-num">01</span>
+            <div><b>Силовые тренажёры</b><p>Базовые станции для всех групп мышц — зал выдерживает и утренние, и вечерние пиковые часы.</p></div>
+          </li>
+          <li>
+            <span class="about-num">02</span>
+            <div><b>Свободные веса</b><p>Грифы, блины, стойки и скамьи — для приседаний, жима и тяги по-взрослому.</p></div>
+          </li>
+          <li>
+            <span class="about-num">03</span>
+            <div><b>Кардиозона</b><p>Бег, работа над выносливостью и разминка перед силовой.</p></div>
+          </li>
+          <li>
+            <span class="about-num">04</span>
+            <div><b>Работа с тренером</b><p>Постановка техники, программа под цель, контроль на каждой тренировке.</p></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. ГРУППОВЫЕ ПРОГРАММЫ ==================== -->
+<section class="programs" id="programs">
+  <div class="container">
+    <p class="sec-label">{{programs.label}}</p>
+    <h2 class="sec-title">{{programs.title|nlbr}}</h2>
+    <p class="sec-sub">{{programs.sub}}</p>
+    <div class="dir-grid" data-stagger>
+      <article class="dir-card">
+        <div class="dir-body">
+          <span class="dir-num">01</span>
+          <h3 class="dir-title">Бокс</h3>
+          <p class="dir-desc">Стойка, удары, защита. Классическая школа — с первой тренировки в парах.</p>
+        </div>
+      </article>
+      <article class="dir-card">
+        <div class="dir-body">
+          <span class="dir-num">02</span>
+          <h3 class="dir-title">Кикбоксинг</h3>
+          <p class="dir-desc">Руки и ноги. Самая энергичная тренировка — форма и сброс стресса.</p>
+        </div>
+      </article>
+      <article class="dir-card">
+        <div class="dir-body">
+          <span class="dir-num">03</span>
+          <h3 class="dir-title">ММА</h3>
+          <p class="dir-desc">Ударка, борьба и партер. Полная система подготовки бойца.</p>
+        </div>
+      </article>
+      <article class="dir-card">
+        <div class="dir-body">
+          <span class="dir-num">04</span>
+          <h3 class="dir-title">Детские группы</h3>
+          <p class="dir-desc">Дисциплина и уверенность с 6 лет. Группы 6–9 и 10–14 лет.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. ТРЕНЕРЫ ==================== -->
+<section id="coaches">
+  <div class="container">
+    <p class="sec-label">{{coaches.label}}</p>
+    <h2 class="sec-title">{{coaches.title}}</h2>
+    <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
+    <p class="sec-sub">{{coaches.sub}}</p>
+    <div class="coach-grid" data-stagger>
+      <!--c:coaches:start-->
+      <article class="coach-card">
+        <a class="coach-link" href="trainer-t-01.html">
+        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="Айрат Самерханов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Айрат Самерханов</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+        </a>
+      </article>
+<!--c:coaches:end-->
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 5. РАСПИСАНИЕ ==================== -->
+<section id="schedule" style="padding-top:0">
+  <div class="container">
+    <p class="sec-label">{{schedule.label}}</p>
+    <h2 class="sec-title">{{schedule.title}}</h2>
+    <p class="sec-sub">{{schedule.sub}}</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Расписание занятий, прокручивается по горизонтали">
+      <table class="sched">
+        <!--c:schedcaption:start-->
+        <caption>Расписание групповых занятий</caption>
+<!--c:schedcaption:end-->
+        <thead>
+          <!--c:schedhead:start-->
+          <tr><th scope="col">День</th><th scope="col">Утро 7:00–10:00</th><th scope="col">Вечер 18:00–21:00</th><th scope="col">Дети</th></tr>
+<!--c:schedhead:end-->
+        </thead>
+        <tbody>
+        <!--c:schedrows:start-->
+        <tr><td>ПН</td><td data-col="утро">ОФП 7:30</td><td data-col="вечер">Бокс 19:00</td><td data-col="дети">6–9 лет 17:30</td></tr>
+        <tr><td>ВТ</td><td data-col="утро">Свободный зал</td><td data-col="вечер">Кикбоксинг 19:00</td><td data-col="дети">10–14 лет 18:30</td></tr>
+        <tr><td>СР</td><td data-col="утро">ОФП 7:30</td><td data-col="вечер">ММА 20:00</td><td data-col="дети">6–9 лет 17:30</td></tr>
+        <tr><td>ЧТ</td><td data-col="утро">Свободный зал</td><td data-col="вечер">Бокс 19:00</td><td data-col="дети">10–14 лет 18:30</td></tr>
+        <tr><td>ПТ</td><td data-col="утро">ОФП 7:30</td><td data-col="вечер">Спарринги 19:00</td><td data-col="дети">—</td></tr>
+        <tr><td>СБ</td><td data-col="утро">Свободный зал</td><td data-col="вечер">Общая тренировка 12:00</td><td data-col="дети">Все группы 11:00</td></tr>
+<!--c:schedrows:end-->
+        </tbody>
+      </table>
+    </div>
+    <!--c:schednote:start-->
+    <p class="sched-foot">Воскресенье — свободный зал по абонементу. Актуальное расписание уточняй по телефону.</p>
+<!--c:schednote:end-->
+  </div>
+</section>
+
+<!-- ==================== 6. ЦЕНЫ ==================== -->
+<section id="prices" style="padding-top:0">
+  <div class="container">
+    <p class="sec-label">{{prices.label}}</p>
+    <h2 class="sec-title">{{prices.title}}</h2>
+    <p class="sec-sub">{{prices.sub}}</p>
+    <div class="price-grid" data-stagger>
+      <!--c:prices:start-->
+      <div class="price-card">
+        <span class="price-label">Разовое занятие</span>
+        <div class="price-amount">500 ₽</div>
+        <p class="price-per">за тренировку</p>
+        <ul class="price-list">
+          <li>Любое направление</li>
+        </ul>
+        <a class="btn btn-outline" href="#lead">Выбрать</a>
+      </div>
+      <div class="price-card featured">
+        <span class="price-label">8 занятий</span>
+        <div class="price-amount">3 200 ₽</div>
+        <p class="price-per"></p>
+        <ul class="price-list">
+          <li>Все направления</li>
+        </ul>
+        <a class="btn btn-primary" href="#lead">Записаться</a>
+      </div>
+<!--c:prices:end-->
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 7. ПОЧЕМУ МЫ ==================== -->
+<section id="why" style="padding-top:0">
+  <div class="container">
+    <p class="sec-label">{{why.label}}</p>
+    <h2 class="sec-title">{{why.title}}</h2>
+    <div class="why-grid" data-stagger>
+      <div class="why-item">
+        <span class="why-num">01</span>
+        <h3 class="why-title">Работаем с 2004 года</h3>
+        <p class="why-desc">Двадцать два года в одном зале на Ямашева. Видели, как люди возвращаются после пауз и приводят детей.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">02</span>
+        <h3 class="why-title">Тренеры — чемпионы</h3>
+        <p class="why-desc">Тренеры — действующие и бывшие спортсмены. Показывают движение сами, а не по картинке, и стоят рядом, пока техника не встанет.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">03</span>
+        <h3 class="why-title">Первая тренировка бесплатно</h3>
+        <p class="why-desc">Приходи, тренируйся с тренером и решай по факту. Абонемент сразу покупать не нужно, перчатки в аренду — 0 ₽.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">04</span>
+        <h3 class="why-title">10 минут от центра</h3>
+        <p class="why-desc">Десять минут от центра на машине, парковка у входа. Третий этаж комбината «Здоровье», вход с торца.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ==================== 8. ВОПРОСЫ ==================== -->
+<section id="faq" style="padding-top:0">
+  <div class="container">
+    <p class="sec-label">{{faq.label}}</p>
+    <h2 class="sec-title">{{faq.title}}</h2>
+    <div class="faq-list" data-stagger>
+      <!--c:faq:start-->
+      <details class="faq-item">
+        <summary>Вопрос один?</summary>
+        <p>Ответ один.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Вопрос два?</summary>
+        <p>Ответ два.</p>
+      </details>
+<!--c:faq:end-->
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 9. АНКЕТА ==================== -->
+<section class="lead" id="lead">
+  <div class="container">
+    <div class="lead-grid">
+      <div>
+        <p class="sec-label">{{lead.label}}</p>
+        <h2 class="sec-title">{{lead.title|nlbr}}</h2>
+        <p class="sec-sub">{{lead.sub}}</p>
+      </div>
+      <form class="lead-form" id="leadForm" novalidate data-endpoint="">
+        <div class="field-row">
+        <div class="field" id="fName">
+          <label for="inName">{{lead.nameLabel}}</label>
+          <input id="inName" type="text" placeholder="Как к тебе обращаться" autocomplete="name" required aria-required="true" aria-describedby="fNameErr" />
+          <span class="err-msg" id="fNameErr" role="alert">Введите имя</span>
+        </div>
+        <div class="field" id="fPhone">
+          <label for="inPhone">{{lead.phoneLabel}}</label>
+          <input id="inPhone" type="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" autocomplete="tel" required aria-required="true" aria-describedby="fPhoneErr" />
+          <span class="err-msg" id="fPhoneErr" role="alert">Введите телефон полностью</span>
+        </div>
+        </div>
+        <div class="field">
+          <label for="inDir">{{lead.dirLabel}}</label>
+          <select id="inDir">
+            <option>Тренажёрный зал</option>
+            <option>Групповая программа</option>
+            <option>Детская группа</option>
+          </select>
+        </div>
+        <input class="hp" id="inCompany" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn btn-primary" type="submit" id="leadSubmit">{{lead.button}}</button>
+        <p class="lead-note">{{lead.note}}</p>
+        <p class="lead-error" id="leadError" role="alert">{{lead.errorLead}}
+          <!--c:leadtel:start-->
+          <a href="tel:+79001234567">+7 (900) 123-45-67</a>
+<!--c:leadtel:end--> {{lead.errorTail}}</p>
+        <div class="lead-ok" id="leadOk" tabindex="-1">
+          <b id="leadOkTitle">{{lead.okTitle}}</b>
+          <!--c:leadok:start-->
+          <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала (8:00–21:00).</p>
+<!--c:leadok:end-->
+          <p class="lead-ok-manual" id="leadManualWrap" hidden>
+            <a id="leadManual" href="#" target="_blank" rel="noopener">{{lead.manual}}</a>
+          </p>
+          <button class="btn btn-outline lead-copy" type="button" id="leadCopy" hidden>{{lead.copy}}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 10. КОНТАКТЫ ==================== -->
+<section id="contacts" style="padding-top:96px">
+  <div class="container">
+    <p class="sec-label">{{contacts.label}}</p>
+    <h2 class="sec-title">{{contacts.title}}</h2>
+    <div class="contact-grid">
+      <div class="contact-info" data-stagger>
+        <!--c:contacts:start-->
+        <div class="c-card">
+          <p class="c-label">Адрес</p>
+          <p class="c-text">Казань, просп. Ямашева, 71А, 3 этаж</p>
+          <p class="c-sub">Комбинат «Здоровье», вход с торца здания</p>
+        </div>
+        <div class="c-card">
+          <p class="c-label">Телефон</p>
+          <p class="c-text">+7 (900) 123-45-67</p>
+          <p class="c-sub">Пробная тренировка — в любое время работы зала</p>
+        </div>
+        <div class="c-card">
+          <p class="c-label">Часы работы</p>
+          <p class="c-text">Ежедневно 8:00–21:00</p>
+          <p class="c-sub">Мессенджеры — дополнительный способ связи</p>
+        </div>
+        <div class="messengers">
+          <a class="chip" href="https://wa.me/79001234567" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+<!--c:contacts:end-->
+      </div>
+      <div class="map">
+        <iframe src="https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16"
+          title="Карта: тренажёрный зал Динамит, Казань, проспект Ямашева, 71А"
+          loading="lazy" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ФУТЕР ==================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo"><span class="logo-mark" aria-hidden="true"></span>DYNAMITE GYM</div>
+    <p class="footer-note">{{footer.note}}</p>
+  </div>
+</footer>
+
+<script>
+  // Тема: по умолчанию — как в системе, клик переключает и запоминает выбор,
+  // Shift+клик возвращает следование системе.
+  const themeToggle = document.getElementById('themeToggle')
+  const root = document.documentElement
+  const lightMQ = window.matchMedia('(prefers-color-scheme: light)')
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+
+  function applyTheme(theme, manual) {
+    root.dataset.theme = theme
+    root.dataset.themeSource = manual ? 'manual' : 'system'
+    const label = theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему'
+    const hint = manual
+      ? 'Тема выбрана вручную. Shift+клик — как в системе'
+      : 'Как в системе. Клик — переключить'
+    themeToggle.setAttribute('aria-label', label)
+    themeToggle.setAttribute('title', hint)
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme === 'light' ? '#F6F4F0' : '#17130F')
+    }
+  }
+
+  themeToggle.addEventListener('click', (e) => {
+    if (e.shiftKey) {
+      try { localStorage.removeItem('dinamit-theme') } catch (err) {}
+      applyTheme(lightMQ.matches ? 'light' : 'dark', false)
+      return
+    }
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light'
+    try { localStorage.setItem('dinamit-theme', next) } catch (err) {}
+    applyTheme(next, true)
+  })
+
+  // Система сменила тему — следуем, если пользователь не выбирал вручную
+  lightMQ.addEventListener('change', (e) => {
+    if (root.dataset.themeSource === 'manual') return
+    applyTheme(e.matches ? 'light' : 'dark', false)
+  })
+
+  applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark',
+    root.dataset.themeSource === 'manual')
+
+  // Мобильное меню
+  const burger = document.getElementById('burger')
+  const menu = document.getElementById('mobileMenu')
+  burger.addEventListener('click', () => {
+    const open = menu.classList.toggle('open')
+    burger.setAttribute('aria-expanded', open)
+  })
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')))
+
+  // Появление блоков: opacity + сдвиг, без библиотек.
+  // Класс .reveal вешается только из JS — если скрипт не выполнился, текст виден сразу.
+  if ('IntersectionObserver' in window) {
+    const autoReveal = document.querySelectorAll('.sec-label, .sec-title, .sec-sub, .lead-form, .map, .table-wrap')
+    const staggered = document.querySelectorAll('[data-stagger] > *')
+    const all = [...autoReveal, ...staggered]
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        const el = entry.target
+        const parent = el.parentElement
+        const idx = parent && parent.hasAttribute('data-stagger') ? [...parent.children].indexOf(el) : 0
+        el.style.transitionDelay = Math.min(idx, 6) * 70 + 'ms'
+        el.classList.add('is-in')
+        io.unobserve(el)
+      })
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 })
+    all.forEach((el) => { el.classList.add('reveal'); io.observe(el) })
+  }
+
+  // Счётчик ленты тренеров: «3 / 10» при горизонтальном свайпе
+  const rail = document.querySelector('.coach-grid')
+  const railCount = document.getElementById('coachCount')
+  if (rail && railCount) {
+    let ticking = false
+    const update = () => {
+      ticking = false
+      const step = rail.scrollWidth / rail.children.length
+      const idx = Math.min(rail.children.length, Math.round(rail.scrollLeft / step) + 1)
+      railCount.textContent = idx + ' / ' + rail.children.length
+    }
+    rail.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update) }
+    }, { passive: true })
+    update()
+  }
+
+  // Нижняя панель: видна, пока «Записаться» из первого экрана не в кадре
+  // и пока не дошли до анкеты или футера.
+  const mBar = document.getElementById('mBar')
+  if (mBar && 'IntersectionObserver' in window) {
+    const watched = [document.querySelector('.hero'), document.getElementById('lead'), document.querySelector('.footer')]
+    const seen = new Map()
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target, e.isIntersecting))
+      const anyVisible = [...seen.values()].some(Boolean)
+      mBar.classList.toggle('is-on', seen.size > 0 && !anyVisible)
+    }, { rootMargin: '0px' })
+    watched.filter(Boolean).forEach((el) => io.observe(el))
+  }
+
+  // Анкета: проверка, отправка на бэкенд или уход заявки в WhatsApp.
+  // Если data-endpoint пуст — собираем сообщение и открываем чат;
+  // текст дублируем в буфер, на случай если всплывающее окно заблокировано.
+  const form = document.getElementById('leadForm')
+  const submitBtn = document.getElementById('leadSubmit')
+  const submitLabel = submitBtn.textContent
+  const leadOk = document.getElementById('leadOk')
+  const leadOkTitle = document.getElementById('leadOkTitle')
+  const leadOkText = document.getElementById('leadOkText')
+  const leadManualWrap = document.getElementById('leadManualWrap')
+  const leadManual = document.getElementById('leadManual')
+  const leadCopy = document.getElementById('leadCopy')
+  const leadError = document.getElementById('leadError')
+  /*c:jscontact:start*/
+  const PHONE = '79001234567'
+  const HOURS = { open: '8:00', close: '21:00', range: '8:00–21:00' }
+/*c:jscontact:end*/
+  let lastText = ''
+
+  function setBusy(busy) {
+    submitBtn.disabled = busy
+    submitBtn.textContent = busy ? 'Отправляем…' : submitLabel
+  }
+
+  function showOk(title, text, waUrl) {
+    form.querySelectorAll('.field-row, .field, .btn:not(#leadCopy), .lead-note').forEach((el) => (el.style.display = 'none'))
+    leadOkTitle.textContent = title
+    leadOkText.textContent = text
+    if (waUrl) {
+      leadManual.href = waUrl
+      leadManualWrap.hidden = false
+    } else {
+      leadManualWrap.hidden = true
+    }
+    leadCopy.hidden = !lastText
+    leadOk.style.display = 'block'
+    leadOk.focus()
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const name = document.getElementById('inName')
+    const phone = document.getElementById('inPhone')
+    const dir = document.getElementById('inDir')
+    leadError.style.display = 'none'
+    const nameOk = name.value.trim().length >= 2
+    const phoneOk = phone.value.replace(/\D/g, '').length === 11
+    document.getElementById('fName').classList.toggle('error', !nameOk)
+    document.getElementById('fPhone').classList.toggle('error', !phoneOk)
+    name.setAttribute('aria-invalid', String(!nameOk))
+    phone.setAttribute('aria-invalid', String(!phoneOk))
+    if (!nameOk || !phoneOk) {
+      ;(!nameOk ? name : phone).focus()
+      return
+    }
+    if (document.getElementById('inCompany').value) return
+
+    // адрес берём на момент отправки: можно поменять без перезагрузки
+    const ENDPOINT = (form.dataset.endpoint || '').trim()
+
+    lastText = 'Заявка с сайта «Динамит»\nИмя: ' + name.value.trim() +
+      '\nТелефон: ' + phone.value.trim() + '\nНаправление: ' + dir.value
+
+    if (!ENDPOINT) {
+      const waUrl = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(lastText)
+      if (navigator.clipboard) navigator.clipboard.writeText(lastText).catch(() => {})
+      const win = window.open(waUrl, '_blank', 'noopener')
+      if (!win) {
+        showOk('Чат не открылся', 'Скопируй текст заявки и отправь его в WhatsApp по ссылке ниже.', waUrl)
+        return
+      }
+      showOk('Чат открыт в новой вкладке',
+        'Отправь сообщение — ответим в часы работы, с ' + HOURS.open + ' до ' + HOURS.close + '.', waUrl)
+      return
+    }
+
+    setBusy(true)
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.value.trim(),
+          phone: phone.value.trim(),
+          direction: dir.value,
+          page: location.href,
+          sentAt: new Date().toISOString(),
+        }),
+      })
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      showOk('Заявка принята', 'Перезвоним в течение 30 минут в часы работы зала (' + HOURS.range + ').')
+    } catch (err) {
+      leadError.style.display = 'block'
+    } finally {
+      setBusy(false)
+    }
+  })
+
+  leadCopy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(lastText)
+      leadCopy.textContent = 'Скопировано'
+    } catch (err) {
+      leadCopy.textContent = 'Не удалось скопировать'
+    }
+  })
+
+  ;['inName', 'inPhone'].forEach((id) =>
+    document.getElementById(id).addEventListener('input', (e) => {
+      e.target.closest('.field').classList.remove('error')
+      e.target.setAttribute('aria-invalid', 'false')
+    }),
+  )
+
+</script>
+<div class="m-bar" id="mBar">
+  <a class="btn btn-primary m-bar__btn" href="#lead">{{bar.cta}}</a>
+  <!--c:telbar:start-->
+  <a class="m-bar__call" href="tel:+79001234567" aria-label="Позвонить в зал">
+<!--c:telbar:end-->
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+  </a>
+</div>
+</body>
+</html>

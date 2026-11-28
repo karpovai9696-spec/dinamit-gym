@@ -157,6 +157,26 @@ try {
   const toast1 = await evalJs(`document.getElementById('toast').textContent`);
   check('контакты сохраняются', /сохранены|пересобран/i.test(toast1 || ''), toast1);
 
+  // тексты
+  await evalJs(`document.querySelector('#tabs [data-tab="texts"]').click()`);
+  await sleep(400);
+  const textFields = await evalJs(`document.querySelectorAll('[data-text]').length`);
+  check('тексты: полей много', textFields >= 40, textFields);
+  check('тексты: заголовок страницы заполнен',
+    (await evalJs(`document.querySelector('[data-text="seo.title"]').value`)).includes('Dynamite Gym'),
+    await evalJs(`document.querySelector('[data-text="seo.title"]').value`));
+  check('тексты: заголовок первого экрана на месте',
+    (await evalJs(`document.querySelector('[data-text="hero.k1"]').value`)) === 'Тренажёрный');
+  await evalJs(`(() => {
+    const el = document.querySelector('[data-text="hero.note"]');
+    el.value = 'Перезвоним в течение 30 минут в часы работы';
+    document.querySelector('[data-save="texts"]').click();
+  })()`);
+  await sleep(2500);
+  check('тексты сохраняются',
+    /сохранены/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''),
+    await evalJs(`document.getElementById('toast').textContent`));
+
   // расписание
   await evalJs(`document.querySelector('#tabs [data-tab="schedule"]').click()`);
   await sleep(400);

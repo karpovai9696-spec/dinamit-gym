@@ -20,6 +20,7 @@ const esc = (value) => String(value === undefined || value === null ? '' : value
 
 const TABS = [
   ['contacts', 'Контакты'],
+  ['texts', 'Тексты'],
   ['schedule', 'Расписание'],
   ['prices', 'Цены'],
   ['faq', 'Вопросы'],
@@ -138,6 +139,7 @@ function render() {
   if (!app.data) return;
   const renderers = {
     contacts: renderContacts,
+    texts: renderTexts,
     schedule: renderSchedule,
     prices: renderPrices,
     faq: renderFaq,
@@ -174,6 +176,150 @@ function renderContacts(data) {
     </div>
     <div class="row end"><button class="btn accent" data-save="contacts">Сохранить</button></div>
     <div id="out-contacts"></div>
+  </div>`;
+}
+
+/* ---------- тексты ---------- */
+
+const TEXT_GROUPS = [
+  {
+    title: 'Поиск и соцсети',
+    hint: 'Заголовок вкладки и описание, которые видит поисковик. Первое — до 60 символов, второе — до 160.',
+    fields: [
+      ['seo.title', 'Заголовок страницы'],
+      ['seo.description', 'Описание для поиска', 'area'],
+      ['seo.ogTitle', 'Заголовок для соцсетей'],
+      ['seo.ogDescription', 'Описание для соцсетей', 'area'],
+      ['seo.ogImageAlt', 'Подпись картинки для соцсетей'],
+    ],
+  },
+  {
+    title: 'Первый экран',
+    hint: 'Заголовок собран из четырёх слов — они подставляются в анимацию по одному.',
+    fields: [
+      ['hero.k1', 'Заголовок, слово 1'],
+      ['hero.k2', 'Слово 2'],
+      ['hero.k3', 'Слово 3'],
+      ['hero.k4', 'Слово 4'],
+      ['hero.sub', 'Подзаголовок', 'area'],
+      ['hero.cta', 'Текст кнопки'],
+      ['hero.note', 'Подпись под кнопкой'],
+    ],
+  },
+  {
+    title: 'Блок «Зал»',
+    hint: 'В заголовке перенос строки означает новую строку на сайте.',
+    fields: [
+      ['about.label', 'Метка над заголовком'],
+      ['about.title', 'Заголовок', 'area'],
+      ['about.sub', 'Абзац под заголовком', 'area'],
+    ],
+  },
+  {
+    title: 'Блок «Программы»',
+    fields: [
+      ['programs.label', 'Метка над заголовком'],
+      ['programs.title', 'Заголовок', 'area'],
+      ['programs.sub', 'Подзаголовок', 'area'],
+    ],
+  },
+  {
+    title: 'Блок «Тренеры»',
+    fields: [
+      ['coaches.label', 'Метка над заголовком'],
+      ['coaches.title', 'Заголовок'],
+      ['coaches.sub', 'Подзаголовок', 'area'],
+    ],
+  },
+  {
+    title: 'Блок «Расписание»',
+    fields: [
+      ['schedule.label', 'Метка над заголовком'],
+      ['schedule.title', 'Заголовок'],
+      ['schedule.sub', 'Подзаголовок', 'area'],
+    ],
+  },
+  {
+    title: 'Блок «Цены»',
+    fields: [
+      ['prices.label', 'Метка над заголовком'],
+      ['prices.title', 'Заголовок'],
+      ['prices.sub', 'Подзаголовок', 'area'],
+    ],
+  },
+  {
+    title: 'Блок «Почему мы»',
+    fields: [
+      ['why.label', 'Метка над заголовком'],
+      ['why.title', 'Заголовок'],
+    ],
+  },
+  {
+    title: 'Блок «Вопросы»',
+    fields: [
+      ['faq.label', 'Метка над заголовком'],
+      ['faq.title', 'Заголовок'],
+    ],
+  },
+  {
+    title: 'Форма записи',
+    fields: [
+      ['lead.label', 'Метка над заголовком'],
+      ['lead.title', 'Заголовок', 'area'],
+      ['lead.sub', 'Подзаголовок', 'area'],
+      ['lead.nameLabel', 'Подпись поля «Имя»'],
+      ['lead.phoneLabel', 'Подпись поля «Телефон»'],
+      ['lead.dirLabel', 'Подпись поля «Направление»'],
+      ['lead.button', 'Текст кнопки'],
+      ['lead.note', 'Мелкий текст под кнопкой', 'area'],
+      ['lead.okTitle', 'Заголовок после отправки'],
+      ['lead.errorLead', 'Начало сообщения об ошибке'],
+      ['lead.errorTail', 'Конец сообщения об ошибке'],
+      ['lead.manual', 'Ссылка «открыть WhatsApp»'],
+      ['lead.copy', 'Кнопка «скопировать заявку»'],
+    ],
+  },
+  {
+    title: 'Контакты',
+    fields: [
+      ['contacts.label', 'Метка над заголовком'],
+      ['contacts.title', 'Заголовок'],
+      ['contacts.cardAddress', 'Подпись «Адрес»'],
+      ['contacts.cardPhone', 'Подпись «Телефон»'],
+      ['contacts.cardHours', 'Подпись «Часы работы»'],
+      ['contacts.phoneSub', 'Пояснение под телефоном', 'area'],
+      ['contacts.hoursSub', 'Пояснение под часами', 'area'],
+      ['contacts.waLabel', 'Текст кнопки WhatsApp'],
+    ],
+  },
+  {
+    title: 'Футер и нижняя панель',
+    fields: [
+      ['footer.note', 'Строка в футере'],
+      ['bar.cta', 'Кнопка на нижней панели (телефон)'],
+    ],
+  },
+];
+
+function renderTexts(data) {
+  const texts = (data.site.texts) || {};
+  const groupsHtml = TEXT_GROUPS.map((group) => `<div class="item">
+    <div class="item-head"><h3>${esc(group.title)}</h3></div>
+    ${group.hint ? `<p class="hint small">${esc(group.hint)}</p>` : ''}
+    ${group.fields.map(([key, label, kind]) => (kind === 'area'
+      ? `<label class="field"><span>${esc(label)}</span>
+          <textarea data-text="${esc(key)}">${esc(texts[key] || '')}</textarea></label>`
+      : `<label class="field"><span>${esc(label)}</span>
+          <input type="text" data-text="${esc(key)}" value="${esc(texts[key] || '')}"></label>`)).join('')}
+  </div>`).join('');
+  return `<div class="card">
+    <h1>Тексты</h1>
+    <p class="hint">Всё, что написано на странице: заголовки, подписи, абзацы, кнопки.
+      В заголовках перенос строки — это новая строка на сайте. Цены, вопросы и
+      расписание правятся в своих вкладках.</p>
+    ${groupsHtml}
+    <div class="row"><button class="btn accent" data-save="texts">Сохранить тексты</button></div>
+    <div id="out-texts"></div>
   </div>`;
 }
 
@@ -374,6 +520,14 @@ function collectContacts() {
   return out;
 }
 
+function collectTexts() {
+  const out = {};
+  document.querySelectorAll('[data-text]').forEach((el) => {
+    out[el.dataset.text] = el.value;
+  });
+  return out;
+}
+
 function collectSchedule() {
   const card = document.querySelector('#view .card');
   const columns = [];
@@ -464,6 +618,18 @@ async function saveContacts() {
   } catch (e) {
     toast(e.message, true);
   } finally { setBusy(false); }
+}
+
+async function saveTexts() {
+  const texts = collectTexts();
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { texts } });
+    app.data = res.state;
+    toast('Тексты сохранены');
+    render();
+    showOutput('#out-texts', res.ok, res.output);
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
 async function saveSchedule() {
@@ -596,6 +762,7 @@ function bind() {
       const kind = saveBtn.dataset.save;
       if (kind === 'contacts') saveContacts();
       if (kind === 'schedule') saveSchedule();
+      if (kind === 'texts') saveTexts();
       if (kind === 'prices') savePrices();
       if (kind === 'faq') saveFaq();
       if (kind === 'trainers') saveTrainers();

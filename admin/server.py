@@ -158,11 +158,15 @@ def save_json(name, data):
     if os.path.isfile(path):
         with open(path, encoding='utf-8') as f:
             old = f.read()
-    # перевод строки в конце — как в файле: иначе каждое сохранение даёт
-    # ложный diff «No newline at end of file»
-    tail = '\n' if (old is not None and old.endswith('\n')) else ''
-    text = json.dumps(data, ensure_ascii=False, indent=2) + tail
-    with open(path, 'w', encoding='utf-8') as f:
+    # переводы строк — как в файле: иначе каждое сохранение меняет все байты
+    # (на Windows text-mode превращает \n в \r\n) и даёт ложный diff
+    crlf = b'\r\n' in old.encode('utf-8') if old else False
+    text = json.dumps(data, ensure_ascii=False, indent=2)
+    if old is not None and old.endswith('\n'):
+        text += '\r\n' if crlf else '\n'
+    if crlf:
+        text = text.replace('\n', '\r\n')
+    with open(path, 'w', encoding='utf-8', newline='') as f:
         f.write(text)
     code, out = run([sys.executable, 'build.py', '--apply'])
     if code != 0 and old is not None:
@@ -411,6 +415,18 @@ def read_trainers(form):
             'published': fbool(form, 't%d_published' % i),
         })
     return items
+
+
+def validate_texts(texts):
+    errors = []
+    if not isinstance(texts, dict) or not texts:
+        return ['Нет текстов для сохранения']
+    for key, value in texts.items():
+        if not isinstance(value, str):
+            errors.append('%s: должен быть текстом' % key)
+        elif not value.strip():
+            errors.append('%s: пустой текст' % key)
+    return errors
 
 
 def validate_schedule(schedule):
@@ -881,6 +897,7 @@ class Handler(BaseHTTPRequestHandler):
             'ok': True,
             'site': {
                 'contacts': site.get('contacts') or {},
+                'texts': site.get('texts') or {},
                 'schedule': site.get('schedule') or {},
                 'prices': site.get('prices') or [],
                 'faq': site.get('faq') or [],
@@ -977,6 +994,11 @@ class Handler(BaseHTTPRequestHandler):
             errors += validate_prices(prices)
             if not errors:
                 site['prices'] = prices
+        if 'texts' in body:
+            texts = body.get('texts') or {}
+            errors += validate_texts(texts)
+            if not errors:
+                site['texts'] = dict(site.get('texts') or {}, **texts)
         if 'schedule' in body:
             schedule = body.get('schedule') or {}
             errors += validate_schedule(schedule)

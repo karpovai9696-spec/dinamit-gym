@@ -34,6 +34,7 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(ROOT, 'content')
 INDEX = os.path.join(ROOT, 'index.html')
+INDEX_TPL = os.path.join(CONTENT, 'index.tpl')
 TRAINER_TPL = os.path.join(CONTENT, 'trainer-page.tpl')
 TRAINER_PAGE_RE = re.compile(r'^trainer-([a-z0-9]+(?:-[a-z0-9]+)*)\.html$')
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
@@ -63,27 +64,29 @@ FAQ_ITEM = '''      <details class="faq-item">
       </details>'''
 
 CONTACTS_INFO = '''        <div class="c-card">
-          <p class="c-label">Адрес</p>
+          <p class="c-label">{cardAddress}</p>
           <p class="c-text">{addressFull}</p>
           <p class="c-sub">{note}</p>
         </div>
         <div class="c-card">
-          <p class="c-label">Телефон</p>
+          <p class="c-label">{cardPhone}</p>
           <p class="c-text">{display}</p>
-          <p class="c-sub">Пробная тренировка — в любое время работы зала</p>
+          <p class="c-sub">{phoneSub}</p>
         </div>
         <div class="c-card">
-          <p class="c-label">Часы работы</p>
+          <p class="c-label">{cardHours}</p>
           <p class="c-text">{hoursShort}</p>
-          <p class="c-sub">Мессенджеры — дополнительный способ связи</p>
+          <p class="c-sub">{hoursSub}</p>
         </div>
         <div class="messengers">
-          <a class="chip" href="{wa}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="chip" href="{wa}" target="_blank" rel="noopener">{waLabel}</a>
         </div>'''
 
 # Часы работы приходят как '7:00' / '22:00', в schema.org нужен '07:00' / '22:00'
 CLOCK_RE = re.compile(r'^(\d{1,2}):(\d{2})$')
 LD_RE = re.compile(r'(<script type="application/ld\+json">\n)(.*?)(\n</script>)', re.S)
+RAW_TOKEN_RE = re.compile(r'\{\{\{\s*([\w.]+)\s*\}\}\}')
+TOKEN_RE = re.compile(r'\{\{\s*([\w.]+)(?:\|(\w+))?\s*\}\}')
 
 
 def load(name):
@@ -133,6 +136,39 @@ def render_faq(faq):
     if not faq:
         raise SystemExit('faq в site.json пустой — так сайт останется без вопросов')
     return '\n'.join(FAQ_ITEM.format(q=esc(i['q']), a=esc(i['a'])) for i in faq)
+
+
+def render_index_template(site):
+    """index.tpl + site.json -> HTML. Тексты: {{key}}, {{key|nlbr}}, {{{key}}}."""
+    texts = site.get('texts') or {}
+    if not texts:
+        raise SystemExit('texts в site.json пустой — шаблону нечего подставлять')
+    tpl = open(INDEX_TPL, encoding='utf-8').read()
+    missing = []
+
+    def raw(m):
+        key = m.group(1)
+        if key not in texts:
+            missing.append(key)
+            return ''
+        return str(texts[key])
+
+    def text_token(m):
+        key, mode = m.group(1), m.group(2)
+        if key not in texts:
+            missing.append(key)
+            return ''
+        value = html.escape(str(texts[key]), quote=False)
+        if mode == 'nlbr':
+            value = value.replace('\n', '<br />')
+        return value
+
+    out = RAW_TOKEN_RE.sub(raw, tpl)
+    out = TOKEN_RE.sub(text_token, out)
+    if missing:
+        raise SystemExit('в site.json нет текстов для шаблона: %s'
+                         % ', '.join(sorted(set(missing))))
+    return out
 
 
 def schedule_ctx(site):
@@ -314,7 +350,7 @@ def apply_contacts(src, site):
         ('telbar', '  <a class="m-bar__call" href="tel:{href}" aria-label="Позвонить в зал">'.format(**x), 'html'),
         ('heroeyebrow', '      <p class="hero-eyebrow">{city} · {addressShort} · с {since} года</p>'.format(**x), 'html'),
         ('herofoot', '      <span>{addressFull}</span>\n      <span>{hoursShort}</span>'.format(**x), 'html'),
-        ('contacts', CONTACTS_INFO.format(**x), 'html'),
+        ('contacts', CONTACTS_INFO.format(**dict(x, **_contact_texts(site))), 'html'),
         ('leadtel', '          <a href="tel:{href}">{display}</a>'.format(**x), 'html'),
         ('leadok', '          <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала ({hours}).</p>'.format(**x), 'html'),
         ('jscontact', "  const PHONE = '{digits}'\n"
@@ -324,6 +360,23 @@ def apply_contacts(src, site):
     for key, payload, style in blocks:
         out = replace_block(out, key, payload, style)
     return out
+
+
+def _contact_texts(site):
+    """Подписи в карточках контактов берутся из texts, с разумными умолчаниями."""
+    t = site.get('texts') or {}
+
+    def get(key, default):
+        return str(t.get(key) or default)
+
+    return {
+        'cardAddress': esc(get('contacts.cardAddress', 'Адрес')),
+        'cardPhone': esc(get('contacts.cardPhone', 'Телефон')),
+        'cardHours': esc(get('contacts.cardHours', 'Часы работы')),
+        'phoneSub': esc(get('contacts.phoneSub', 'Пробная тренировка — в любое время работы зала')),
+        'hoursSub': esc(get('contacts.hoursSub', 'Мессенджеры — дополнительный способ связи')),
+        'waLabel': esc(get('contacts.waLabel', 'WhatsApp')),
+    }
 
 
 def schema_street(x):
@@ -394,7 +447,8 @@ def main():
 
     trainers = load('trainers.json')
     site = load('site.json')
-    src = open(INDEX, encoding='utf-8').read()
+    src = render_index_template(site)
+    current = open(INDEX, encoding='utf-8').read()
 
     out = replace_block(src, 'coaches', render_cards(trainers))
     out = replace_block(out, 'prices', render_prices(site.get('prices', [])))
@@ -404,7 +458,7 @@ def main():
     out = apply_contacts(out, site)
     out = sync_faq_ld(out, site.get('faq', []))
     out = sync_club_ld(out, site)
-    index_changed = out != src
+    index_changed = out != current
 
     pages = render_trainer_pages(trainers, site)
     page_diff = sorted(n for n, text in pages.items() if read_page(n) != text)
