@@ -1,0 +1,213 @@
+# -*- coding: utf-8 -*-
+"""Самопроверка админки без сервера вручную: поднимает admin/server.py на
+свободном порту, проходит формы и проверяет, что JSON и index.html меняются
+правильно, а при ошибках валидации ничего не портится.
+
+Запуск (из корня репозитория):
+    python admin/test_forms.py
+    python admin/test_forms.py --keep     # не восстанавливать файлы после теста
+
+Что делает с репозиторием: меняет content/*.json и index.html, в конце
+возвращает их через git checkout. В git ничего не коммитит и не пушит
+(PUSH=0). Нужен только Python, git и собранный site (build.py).
+"""
+import argparse
+import base64
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+PY = sys.executable
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PASS = 'test-pass'
+PUSH = '0'
+
+passed = 0
+failed = 0
+
+
+def check(name, ok, extra=None):
+    global passed, failed
+    if ok:
+        passed += 1
+        print('PASS  ' + name)
+    else:
+        failed += 1
+        print('FAIL  ' + name + ('  -> ' + json.dumps(extra, ensure_ascii=False) if extra is not None else ''))
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+def read(path):
+    with open(os.path.join(REPO, path), encoding='utf-8') as f:
+        return f.read()
+
+
+def git(*args):
+    return subprocess.run(['git', *args], cwd=REPO, capture_output=True, text=True)
+
+
+def build(*args):
+    return subprocess.run([PY, 'build.py', *args], cwd=REPO, capture_output=True, text=True)
+
+
+def restore():
+    git('checkout', '--', 'content/site.json', 'content/trainers.json')
+    build('--apply')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--keep', action='store_true', help='не восстанавливать файлы')
+    args = ap.parse_args()
+
+    site_before = read('content/site.json')
+    trainers_before = read('content/trainers.json')
+    port = free_port()
+    base = 'http://127.0.0.1:%d' % port
+    auth = 'Basic ' + base64.b64encode(('admin:' + PASS).encode()).decode()
+    env = dict(os.environ, ADMIN_PASS=PASS, PUSH=PUSH, REPO_DIR=REPO)
+    srv = subprocess.Popen([PY, os.path.join('admin', 'server.py'), '--port', str(port)],
+                           cwd=REPO, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def get(path, use_auth=True):
+        req = urllib.request.Request(base + path, headers={'Authorization': auth} if use_auth else {})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.read().decode('utf-8')
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode('utf-8')
+
+    def post(path, fields):
+        data = urllib.parse.urlencode(fields).encode('utf-8')
+        req = urllib.request.Request(base + path, data=data,
+                                     headers={'Authorization': auth,
+                                              'Content-Type': 'application/x-www-form-urlencoded'})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.read().decode('utf-8')
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode('utf-8')
+
+    try:
+        for _ in range(40):
+            try:
+                get('/')
+                break
+            except urllib.error.URLError:
+                time.sleep(0.25)
+
+        code, _ = get('/', use_auth=False)
+        check('без пароля — 401', code == 401, code)
+
+        for path, needle in [
+            ('/', 'Контакты'),
+            ('/contacts', 'Как найти вход'),
+            ('/prices', 'Добавить тариф'),
+            ('/faq', 'Добавить вопрос'),
+            ('/trainers', 'Добавить тренера'),
+            ('/edit?file=site.json', 'name="text"'),
+        ]:
+            code, body = get(path)
+            check('GET %s — 200 и форма на месте' % path, code == 200 and needle in body, code)
+
+        # контакты
+        code, body = post('/contacts', {
+            'action': 'save', 'phone': '79001234567', 'phoneDisplay': '+7 (900) 123-45-67',
+            'city': 'Казань', 'address': 'просп. Ямашева, 71А, 3 этаж',
+            'addressShort': 'Ямашева, 71А', 'addressNote': 'Комбинат «Здоровье», вход с торца здания',
+            'hoursOpen': '8:00', 'hoursClose': '21:00', 'since': '2004'})
+        site = json.loads(read('content/site.json'))
+        idx = read('index.html')
+        check('контакты: сохранено', code == 200 and 'Сохранено' in body, code)
+        check('контакты: в JSON новый телефон', site['contacts']['phone'] == '79001234567', site['contacts'])
+        check('контакты: since числом', site['contacts']['since'] == 2004, site['contacts'].get('since'))
+        check('контакты: index пересобран', 'tel:+79001234567' in idx)
+        check('контакты: часы на странице', 'Ежедневно 8:00–21:00' in idx)
+
+        before = read('content/site.json')
+        code, body = post('/contacts', {
+            'action': 'save', 'phone': '123', 'phoneDisplay': '', 'city': 'Казань',
+            'address': '', 'addressShort': '', 'addressNote': '',
+            'hoursOpen': '25:00', 'hoursClose': 'абв', 'since': ''})
+        check('контакты: при ошибке файл не тронут',
+              code == 200 and 'Не сохранил' in body and read('content/site.json') == before, code)
+
+        # цены
+        prices_form = {'action': 'save', 'p_count': '3',
+                       'p0_label': 'Разовое занятие', 'p0_amount': '500 ₽', 'p0_per': 'за тренировку',
+                       'p0_features': 'Любое направление', 'p0_button': 'Выбрать', 'p0_style': 'outline',
+                       'p1_label': '8 занятий', 'p1_amount': '3 200 ₽', 'p1_per': '',
+                       'p1_features': 'Все направления', 'p1_featured': '1',
+                       'p1_button': 'Записаться', 'p1_style': 'primary',
+                       'p2_label': 'Безлимит', 'p2_amount': '4 500 ₽', 'p2_per': '',
+                       'p2_features': 'Всё', 'p2_button': 'Выбрать', 'p2_style': 'outline'}
+        code, body = post('/prices', prices_form)
+        check('цены: сохранено 3', json.loads(read('content/site.json'))['prices'][1]['featured'] is True)
+        add = dict(prices_form, action='add')
+        code, body = post('/prices', add)
+        check('цены: «добавить» показал 4-й', code == 200 and 'value="4"' in body, code)
+        delete = dict(prices_form, p2_del='1')
+        code, body = post('/prices', delete)
+        check('цены: удаление работает', len(json.loads(read('content/site.json'))['prices']) == 2)
+        code, body = post('/prices', {'action': 'save', 'p_count': '1', 'p0_label': '',
+                                      'p0_amount': 'дорого', 'p0_per': '', 'p0_features': '',
+                                      'p0_button': '', 'p0_style': 'outline'})
+        check('цены: пустое название и цена без цифр — ошибка',
+              'пустое название' in body and 'нет цифр' in body)
+
+        # вопросы
+        code, body = post('/faq', {'action': 'save', 'q_count': '2',
+                                   'q0_q': 'Вопрос один?', 'q0_a': 'Ответ один.',
+                                   'q1_q': 'Вопрос два?', 'q1_a': 'Ответ два.'})
+        site = json.loads(read('content/site.json'))
+        check('вопросы: сохранено 2', len(site['faq']) == 2 and site['faq'][1]['a'] == 'Ответ два.')
+        check('вопросы: FAQPage обновился', read('index.html').count('Вопрос два?') == 2)
+        code, body = post('/faq', {'action': 'save', 'q_count': '0'})
+        check('вопросы: пустой список — ошибка', 'Нужен хотя бы один вопрос' in body)
+
+        # тренеры
+        code, body = post('/trainers', {'action': 'save', 't_count': '2',
+                                        't0_slug': 't-01', 't0_name': 'Айрат Самерханов',
+                                        't0_role': 'Тренер', 't0_order': '1', 't0_published': '1',
+                                        't1_slug': 't-02', 't1_name': 'Александр Садовников',
+                                        't1_role': 'Тренер', 't1_order': '2'})
+        trainers = json.loads(read('content/trainers.json'))
+        check('тренеры: второй снят с публикации', len(trainers) == 2 and trainers[1]['published'] is False)
+        check('тренеры: карточка исчезла', 'trainer-t-02.html' not in read('index.html'))
+        check('тренеры: страница удалена', not os.path.exists(os.path.join(REPO, 'trainer-t-02.html')))
+        code, body = post('/trainers', {'action': 'save', 't_count': '1', 't0_slug': 'Т-01',
+                                        't0_name': 'Кто-то', 't0_role': 'Тренер',
+                                        't0_order': '1', 't0_published': '1'})
+        check('тренеры: нелатинский адрес — ошибка', 'только латиница' in body)
+        code, body = post('/trainers', {'action': 'save', 't_count': '0'})
+        check('тренеры: пустой список — ошибка', 'Нужен хотя бы один тренер' in body)
+    finally:
+        srv.terminate()
+        srv.wait(timeout=5)
+        if not args.keep:
+            restore()
+            check('site.json восстановлен', read('content/site.json') == site_before)
+            check('trainers.json восстановлен', read('content/trainers.json') == trainers_before)
+            check('страница t-02 вернулась', os.path.exists(os.path.join(REPO, 'trainer-t-02.html')))
+
+    print('\nИТОГО: %d/%d' % (passed, passed + failed))
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
