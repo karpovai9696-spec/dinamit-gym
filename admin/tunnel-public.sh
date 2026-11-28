@@ -1,18 +1,18 @@
 #!/bin/bash
 # Публичный HTTPS-доступ к админке Dynamite Gym.
 #
-# 1) Если Tailscale Funnel уже настроен (sudo tailscale funnel --bg 8097),
-#    используем постоянный адрес https://fitwave-227.tail55a726.ts.net — вопрос
-#    смены поддомена закрыт, quick tunnel не нужен.
-# 2) Иначе поднимаем Cloudflare quick tunnel: адрес случайный, меняется при
-#    перезапуске, текущий пишется в logs/public-url.txt.
+# 1) Постоянный адрес через Tailscale Funnel: если Funnel включён и его адрес
+#    реально отвечает публично — переключаем admin/api.json на него и гасим
+#    cloudflared.
+# 2) Иначе Cloudflare quick tunnel: адрес случайный, текущий в logs/public-url.txt.
 #
-# В обоих случаях admin/api.json (его читает фронтенд на GitHub Pages)
-# обновляется и пушится, если адрес изменился.
+# Проверка Funnel идёт через DoH и --resolve: локальный DNS на этой сети
+# (VPN/провайдер) может не знать *.ts.net, а публичный резолвер знает.
 set -u
 APP=$(cd "$(dirname "$0")/.." && pwd)
 PORT=${DINAMIT_PORT:-8097}
-STABLE=${DINAMIT_STABLE_URL:-https://fitwave-227.tail55a726.ts.net}
+STABLE_HOST=${DINAMIT_STABLE_HOST:-fitwave-227.tail55a726.ts.net}
+STABLE="https://$STABLE_HOST"
 BIN=${CLOUDFLARED_BIN:-/home/karpov/bin/cloudflared}
 LOGFILE="$APP/logs/cloudflared.log"
 URLFILE="$APP/logs/public-url.txt"
@@ -36,8 +36,22 @@ publish_api() {
   fi
 }
 
-# --- постоянный адрес через Tailscale Funnel ---
-if curl -fsS -m 8 "$STABLE/api/health" >/dev/null 2>&1; then
+# публичный IPv4 адреса Funnel по данным DoH Cloudflare
+funnel_ip() {
+  curl -fsS -m 8 -H 'accept: application/dns-json' \
+    "https://cloudflare-dns.com/dns-query?name=$STABLE_HOST&type=A" 2>/dev/null \
+    | sed -n 's/.*"data":"\([0-9][0-9.]*\)".*/\1/p' | head -1
+}
+
+funnel_ok() {
+  tailscale funnel status 2>/dev/null | grep -q 'Funnel on' || return 1
+  local ip
+  ip=$(funnel_ip)
+  [ -n "$ip" ] || return 1
+  curl -fsS -m 10 --resolve "$STABLE_HOST:443:$ip" "$STABLE/api/health" >/dev/null 2>&1
+}
+
+if funnel_ok; then
   printf '%s\n' "$STABLE" > "$URLFILE"
   publish_api "$STABLE"
   pkill -f "cloudflared tunnel --url http://127.0.0.1:$PORT" 2>/dev/null || true
@@ -67,4 +81,4 @@ if [ -n "$URL" ]; then
   printf '%s\n' "$URL" > "$URLFILE"
   publish_api "$URL"
 fi
-echo "$(date '+%F %T') tunnel start url=$URL" >> "$APP/logs/tunnel.log"
+echo "$(date +'%F %T') tunnel start url=$URL" >> "$APP/logs/tunnel.log"
