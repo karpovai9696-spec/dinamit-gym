@@ -9,11 +9,15 @@
     <!--c:coaches:start-->  …  <!--c:coaches:end-->   (тренеры)
     <!--c:prices:start-->   …  <!--c:prices:end-->    (цены)
     <!--c:faq:start-->      …  <!--c:faq:end-->      (вопросы)
+    <!--c:tel*:start-->     …  (телефон в шапке, меню, нижней панели, анкете)
+    <!--c:heroeyebrow:start--> / <!--c:herofoot:start-->   (адрес и часы)
+    <!--c:contacts:start-->    (карточки адреса/телефона/часов + WhatsApp)
+    /*c:jscontact:start*/      (PHONE и часы для скриптов, маркер внутри JS)
 
-Внутри маркеров build.py заменяет карточки на сгенерированные из JSON,
-обёртку (`.price-grid`, `.faq-list`, `.coach-grid`) не трогает. JSON-LD
-`FAQPage` берётся из того же site.json, чтобы тексты на странице и в разметке
-для поисковиков не расходились. Всё остальное в файле не трогается.
+Внутри маркеров build.py заменяет блок на сгенерированный из JSON, обёртку
+(`.price-grid`, `.faq-list`, `.coach-grid`) не трогает. JSON-LD `FAQPage`
+и телефон/адрес/часы в `HealthClub` берутся из тех же данных, чтобы разметка
+для поисковиков не расходилась со страницей. Остальное в файле не трогается.
 """
 import argparse
 import html
@@ -50,6 +54,27 @@ FAQ_ITEM = '''      <details class="faq-item">
         <p>{a}</p>
       </details>'''
 
+CONTACTS_INFO = '''        <div class="c-card">
+          <p class="c-label">Адрес</p>
+          <p class="c-text">{addressFull}</p>
+          <p class="c-sub">{note}</p>
+        </div>
+        <div class="c-card">
+          <p class="c-label">Телефон</p>
+          <p class="c-text">{display}</p>
+          <p class="c-sub">Пробная тренировка — в любое время работы зала</p>
+        </div>
+        <div class="c-card">
+          <p class="c-label">Часы работы</p>
+          <p class="c-text">{hoursShort}</p>
+          <p class="c-sub">Мессенджеры — дополнительный способ связи</p>
+        </div>
+        <div class="messengers">
+          <a class="chip" href="{wa}" target="_blank" rel="noopener">WhatsApp</a>
+        </div>'''
+
+# Часы работы приходят как '7:00' / '22:00', в schema.org нужен '07:00' / '22:00'
+CLOCK_RE = re.compile(r'^(\d{1,2}):(\d{2})$')
 LD_RE = re.compile(r'(<script type="application/ld\+json">\n)(.*?)(\n</script>)', re.S)
 
 
@@ -102,9 +127,66 @@ def render_faq(faq):
     return '\n'.join(FAQ_ITEM.format(q=esc(i['q']), a=esc(i['a'])) for i in faq)
 
 
-def replace_block(src, key, payload):
-    start = f'<!--c:{key}:start-->'
-    end = f'<!--c:{key}:end-->'
+def contact_ctx(site):
+    """Один блок contacts в site.json → все формы, которые нужны странице.
+
+    Телефон хранится цифрами: из него собираются href="tel:", wa.me и
+    schema.org-формат. Часы — '7:00'/'22:00': из них собираются тексты
+    «Ежедневно 7:00–22:00» и машинный '07:00' для JSON-LD.
+    """
+    c = site.get('contacts') or {}
+    digits = ''.join(ch for ch in str(c.get('phone', '')) if ch.isdigit())
+    if len(digits) != 11:
+        raise SystemExit('contacts.phone: нужно 11 цифр, получилось %r' % (c.get('phone'),))
+
+    def clock(value, field):
+        m = CLOCK_RE.match(str(value or '').strip())
+        if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+            raise SystemExit('contacts.%s: нужен формат 7:00, получилось %r' % (field, value))
+        hour, minute = int(m.group(1)), m.group(2)
+        return '%d:%s' % (hour, minute), '%02d:%s' % (hour, minute)
+
+    open_short, open_24 = clock(c.get('hoursOpen'), 'hoursOpen')
+    close_short, close_24 = clock(c.get('hoursClose'), 'hoursClose')
+    if open_24 >= close_24:
+        raise SystemExit('contacts.hoursOpen должен быть раньше hoursClose')
+
+    city = str(c.get('city', '')).strip()
+    address = str(c.get('address', '')).strip()
+    note = str(c.get('addressNote', '')).strip()
+    if not city or not address:
+        raise SystemExit('contacts.city и contacts.address обязательны')
+    display = str(c.get('phoneDisplay', '')).strip() or '+%s (%s) %s-%s-%s' % (
+        digits[0], digits[1:4], digits[4:7], digits[7:9], digits[9:11])
+
+    hours = '%s–%s' % (open_short, close_short)
+    return {
+        'href': '+' + digits,
+        'digits': digits,
+        'display': display,
+        'wa': 'https://wa.me/' + digits,
+        'schemaPhone': '+%s-%s-%s-%s-%s' % (digits[0], digits[1:4], digits[4:7], digits[7:9], digits[9:11]),
+        'city': city,
+        'address': address,
+        'addressFull': '%s, %s' % (city, address),
+        'addressShort': str(c.get('addressShort') or address).strip(),
+        'note': note,
+        'noteLower': (note[:1].lower() + note[1:]) if note else '',
+        'hours': hours,
+        'hoursShort': 'Ежедневно ' + hours,
+        'open': open_short,
+        'close': close_short,
+        'open24': open_24,
+        'close24': close_24,
+        'since': str(c.get('since', '')),
+    }
+
+
+def replace_block(src, key, payload, style='html'):
+    if style == 'js':
+        start, end = f'/*c:{key}:start*/', f'/*c:{key}:end*/'
+    else:
+        start, end = f'<!--c:{key}:start-->', f'<!--c:{key}:end-->'
     if start not in src or end not in src:
         raise SystemExit(f'НЕТ МАРКЕРОВ {key}: {start} / {end}')
     head, rest = src.split(start, 1)
@@ -136,6 +218,64 @@ def sync_faq_ld(src, faq):
     return LD_RE.sub(sub, src)
 
 
+def sync_club_ld(src, site):
+    """Телефон, адрес и часы в JSON-LD HealthClub — из contacts."""
+    x = contact_ctx(site)
+
+    def sub(m):
+        try:
+            data = json.loads(m.group(2))
+        except json.JSONDecodeError:
+            return m.group(0)
+        if data.get('@type') != 'HealthClub':
+            return m.group(0)
+        data['telephone'] = x['schemaPhone']
+        address = data.get('address') or {'@type': 'PostalAddress'}
+        street = x['address'] if not x['noteLower'] else '%s, %s' % (x['address'], x['noteLower'])
+        address['streetAddress'] = street
+        address.setdefault('addressLocality', 'Казань')
+        data['address'] = address
+        specs = data.get('openingHoursSpecification') or []
+        if specs:
+            specs[0]['opens'] = x['open24']
+            specs[0]['closes'] = x['close24']
+        else:
+            specs = [{
+                '@type': 'OpeningHoursSpecification',
+                'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday',
+                              'Friday', 'Saturday', 'Sunday'],
+                'opens': x['open24'],
+                'closes': x['close24'],
+            }]
+        data['openingHoursSpecification'] = specs
+        return m.group(1) + json.dumps(data, ensure_ascii=False, indent=2) + m.group(3)
+
+    if '"HealthClub"' not in src:
+        return src
+    return LD_RE.sub(sub, src)
+
+
+def apply_contacts(src, site):
+    """Разложить данные контактов по маркерам index.html."""
+    x = contact_ctx(site)
+    blocks = [
+        ('telhead', '    <a class="head-phone" href="tel:{href}">{display}</a>'.format(**x), 'html'),
+        ('telmenu', '  <a class="mm-phone" href="tel:{href}">{display}</a>'.format(**x), 'html'),
+        ('telbar', '  <a class="m-bar__call" href="tel:{href}" aria-label="Позвонить в зал">'.format(**x), 'html'),
+        ('heroeyebrow', '      <p class="hero-eyebrow">{city} · {addressShort} · с {since} года</p>'.format(**x), 'html'),
+        ('herofoot', '      <span>{addressFull}</span>\n      <span>{hoursShort}</span>'.format(**x), 'html'),
+        ('contacts', CONTACTS_INFO.format(**x), 'html'),
+        ('leadtel', '          <a href="tel:{href}">{display}</a>'.format(**x), 'html'),
+        ('leadok', '          <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала ({hours}).</p>'.format(**x), 'html'),
+        ('jscontact', "  const PHONE = '{digits}'\n"
+                      "  const HOURS = {{ open: '{open}', close: '{close}', range: '{hours}' }}".format(**x), 'js'),
+    ]
+    out = src
+    for key, payload, style in blocks:
+        out = replace_block(out, key, payload, style)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true')
@@ -149,7 +289,9 @@ def main():
     out = replace_block(src, 'coaches', render_cards(trainers))
     out = replace_block(out, 'prices', render_prices(site.get('prices', [])))
     out = replace_block(out, 'faq', render_faq(site.get('faq', [])))
+    out = apply_contacts(out, site)
     out = sync_faq_ld(out, site.get('faq', []))
+    out = sync_club_ld(out, site)
 
     changed = out != src
     print(f'тренеров: {len(trainers)}, тарифов: {len(site.get("prices", []))}, '

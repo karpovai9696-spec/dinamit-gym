@@ -757,7 +757,9 @@
       <a href="#prices">Цены</a>
       <a href="#contacts">Контакты</a>
     </nav>
+    <!--c:telhead:start-->
     <a class="head-phone" href="tel:+78435285958">+7 (843) 528-59-58</a>
+<!--c:telhead:end-->
     <button class="theme-toggle" id="themeToggle" aria-label="Переключить светлую или тёмную тему" title="Светлая / тёмная тема">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -774,14 +776,18 @@
   <a href="#schedule">Расписание</a>
   <a href="#prices">Цены</a>
   <a href="#contacts">Контакты</a>
+  <!--c:telmenu:start-->
   <a class="mm-phone" href="tel:+78435285958">+7 (843) 528-59-58</a>
+<!--c:telmenu:end-->
 </div>
 
 <!-- ==================== 1. ПЕРВЫЙ ЭКРАН ==================== -->
 <section class="hero" id="top">
   <div class="container hero-in">
     <div class="hero-copy" data-stagger>
+      <!--c:heroeyebrow:start-->
       <p class="hero-eyebrow">Казань · Ямашева, 71А · с 2004 года</p>
+<!--c:heroeyebrow:end-->
       <h1 class="hero-title"><span class="kin"><b style="--i:0">Тренажёрный</b></span><br /><span class="kin"><b style="--i:1">зал</b></span> <span class="kin"><b style="--i:2">на</b></span> <span class="kin"><b style="--i:3">Ямашева</b></span></h1>
       <p class="hero-sub">Рамы, свободные веса и кардио. Первая тренировка — бесплатно, перчатки в аренду — 0 ₽.</p>
       <div class="hero-cta">
@@ -805,8 +811,10 @@
   </div>
   <div class="hero-foot">
     <div class="container">
+      <!--c:herofoot:start-->
       <span>Казань, просп. Ямашева, 71А, 3 этаж</span>
       <span>Ежедневно 7:00–22:00</span>
+<!--c:herofoot:end-->
     </div>
   </div>
 </section>
@@ -1157,10 +1165,14 @@
         <button class="btn btn-primary" type="submit" id="leadSubmit">Записаться бесплатно</button>
         <p class="lead-note">Нажимая кнопку, ты соглашаешься с обработкой персональных данных</p>
         <p class="lead-error" id="leadError" role="alert">Не получилось отправить заявку. Позвони:
-          <a href="tel:+78435285958">+7 (843) 528-59-58</a> — запишем по телефону.</p>
+          <!--c:leadtel:start-->
+          <a href="tel:+78435285958">+7 (843) 528-59-58</a>
+<!--c:leadtel:end--> — запишем по телефону.</p>
         <div class="lead-ok" id="leadOk" tabindex="-1">
           <b id="leadOkTitle">Заявка принята</b>
+          <!--c:leadok:start-->
           <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала (7:00–22:00).</p>
+<!--c:leadok:end-->
           <p class="lead-ok-manual" id="leadManualWrap" hidden>
             <a id="leadManual" href="#" target="_blank" rel="noopener">Открыть WhatsApp вручную</a>
           </p>
@@ -1178,6 +1190,7 @@
     <h2 class="sec-title">Контакты</h2>
     <div class="contact-grid">
       <div class="contact-info" data-stagger>
+        <!--c:contacts:start-->
         <div class="c-card">
           <p class="c-label">Адрес</p>
           <p class="c-text">Казань, просп. Ямашева, 71А, 3 этаж</p>
@@ -1196,6 +1209,7 @@
         <div class="messengers">
           <a class="chip" href="https://wa.me/78435285958" target="_blank" rel="noopener">WhatsApp</a>
         </div>
+<!--c:contacts:end-->
       </div>
       <div class="map">
         <iframe src="https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16"
@@ -1329,7 +1343,10 @@
   const leadManual = document.getElementById('leadManual')
   const leadCopy = document.getElementById('leadCopy')
   const leadError = document.getElementById('leadError')
+  /*c:jscontact:start*/
   const PHONE = '78435285958'
+  const HOURS = { open: '7:00', close: '22:00', range: '7:00–22:00' }
+/*c:jscontact:end*/
   let lastText = ''
 
   function setBusy(busy) {
@@ -1385,7 +1402,7 @@
         return
       }
       showOk('Чат открыт в новой вкладке',
-        'Отправь сообщение — ответим в часы работы, с 7:00 до 22:00.', waUrl)
+        'Отправь сообщение — ответим в часы работы, с ' + HOURS.open + ' до ' + HOURS.close + '.', waUrl)
       return
     }
 
@@ -1403,7 +1420,7 @@
         }),
       })
       if (!res.ok) throw new Error('HTTP ' + res.status)
-      showOk('Заявка принята', 'Перезвоним в течение 30 минут в часы работы зала (7:00–22:00).')
+      showOk('Заявка принята', 'Перезвоним в течение 30 минут в часы работы зала (' + HOURS.range + ').')
     } catch (err) {
       leadError.style.display = 'block'
     } finally {
@@ -1430,7 +1447,9 @@
 </script>
 <div class="m-bar" id="mBar">
   <a class="btn btn-primary m-bar__btn" href="#lead">Записаться на тренировку</a>
+  <!--c:telbar:start-->
   <a class="m-bar__call" href="tel:+78435285958" aria-label="Позвонить в зал">
+<!--c:telbar:end-->
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
   </a>
 </div>
