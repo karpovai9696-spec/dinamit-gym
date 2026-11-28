@@ -167,6 +167,7 @@
     --accent: #FF6A58;      /* на тёмном красный проваливается → светлый, 6.6:1 */
     --accent-ink: #FF6A58;  /* тот же акцент для мелких подписей */
     --accent-hover: #FF8676;
+    --accent-active: #FFA396;
     --on-accent: #17130F;   /* текст на акцентной кнопке: белый даёт 2.8:1 — нельзя */
     --error: #FF8A7A;
     --font-display: 'Russo One', 'Arial Narrow', sans-serif;
@@ -194,6 +195,7 @@
     --accent: #C0241C;
     --accent-ink: #A81F18;  /* мелкий акцентный текст: 5.5:1 даже на Concrete */
     --accent-hover: #8E1B14;
+    --accent-active: #74140F;
     --on-accent: #FFFFFF;   /* на #C0241C белый даёт 6.0:1 */
     --error: #A81F18;
     --text-soft: #3A322C;
@@ -307,6 +309,7 @@
   }
   .btn-primary { background: var(--accent); color: var(--on-accent); }
   .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-primary:active { background: var(--accent-active); border-color: var(--accent-active); }
   .btn-outline { border-color: var(--hairline); color: var(--text); }
   .btn-outline:hover { border-color: var(--muted); }
   .btn:disabled, .btn.disabled {
@@ -424,6 +427,9 @@
 
   /* ---------- Расписание ---------- */
   .table-wrap { overflow-x: auto; margin-top: 44px; border: 1px solid var(--hairline); border-radius: var(--radius); }
+  .table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sched th:first-child, .sched td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  .sched thead th:first-child { background: var(--bg); }
   table.sched { width: 100%; border-collapse: collapse; min-width: 640px; background: var(--surface); }
   .sched th, .sched td { padding: 16px 18px; text-align: center; font-size: 15px; }
   .sched thead th {
@@ -517,6 +523,10 @@
   }
   .lead-ok b { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.05em; display: block; margin-bottom: 8px; }
   .lead-ok p { color: var(--muted); }
+  .lead-ok:focus { outline: none; }
+  .lead-ok-manual { margin: 10px 0 0; }
+  .lead-ok-manual a { color: var(--accent-ink); }
+  .lead-copy { margin-top: 14px; min-height: 44px; }
   .lead-error { display: none; color: var(--error); font-size: 14px; line-height: 1.4; text-align: center; }
   .lead-error a { color: var(--error); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -752,7 +762,7 @@
     <p class="sec-label">04 — Расписание</p>
     <h2 class="sec-title">Расписание</h2>
     <p class="sec-sub">Утро — свободный зал и ОФП. Вечер — группы по направлениям.</p>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Расписание занятий, прокручивается по горизонтали">
       <table class="sched">
         <thead>
           <tr><th>День</th><th>Утро 7:00–10:00</th><th>Вечер 18:00–21:00</th><th>Дети</th></tr>
@@ -886,13 +896,13 @@
         <div class="field-row">
         <div class="field" id="fName">
           <label for="inName">Имя</label>
-          <input id="inName" type="text" placeholder="Как к тебе обращаться" autocomplete="name" />
-          <span class="err-msg">Введите имя</span>
+          <input id="inName" type="text" placeholder="Как к тебе обращаться" autocomplete="name" required aria-required="true" />
+          <span class="err-msg" id="fNameErr" role="alert">Введите имя</span>
         </div>
         <div class="field" id="fPhone">
           <label for="inPhone">Телефон</label>
-          <input id="inPhone" type="tel" placeholder="+7 ___ ___-__-__" autocomplete="tel" />
-          <span class="err-msg">Введите телефон полностью</span>
+          <input id="inPhone" type="tel" inputmode="tel" placeholder="+7 ___ ___-__-__" autocomplete="tel" required aria-required="true" aria-describedby="fPhoneErr" />
+          <span class="err-msg" id="fPhoneErr" role="alert">Введите телефон полностью</span>
         </div>
         </div>
         <div class="field">
@@ -908,9 +918,13 @@
         <p class="lead-note">Нажимая кнопку, ты соглашаешься с обработкой персональных данных</p>
         <p class="lead-error" id="leadError" role="alert">Не получилось отправить заявку. Позвони:
           <a href="tel:+78435285958">+7 (843) 528-59-58</a> — запишем по телефону.</p>
-        <div class="lead-ok" id="leadOk">
+        <div class="lead-ok" id="leadOk" tabindex="-1">
           <b id="leadOkTitle">Заявка принята</b>
           <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала (7:00–22:00).</p>
+          <p class="lead-ok-manual" id="leadManualWrap" hidden>
+            <a id="leadManual" href="#" target="_blank" rel="noopener">Открыть WhatsApp вручную</a>
+          </p>
+          <button class="btn btn-outline lead-copy" type="button" id="leadCopy" hidden>Скопировать текст заявки</button>
         </div>
       </form>
     </div>
@@ -1013,26 +1027,39 @@
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')))
 
   // Анкета: проверка, отправка на бэкенд или уход заявки в WhatsApp.
-  // Когда появится CRM/бот — вписать адрес в data-endpoint формы, и заявка пойдёт туда.
+  // Если data-endpoint пуст — собираем сообщение и открываем чат;
+  // текст дублируем в буфер, на случай если всплывающее окно заблокировано.
   const form = document.getElementById('leadForm')
   const submitBtn = document.getElementById('leadSubmit')
   const submitLabel = submitBtn.textContent
   const leadOk = document.getElementById('leadOk')
   const leadOkTitle = document.getElementById('leadOkTitle')
   const leadOkText = document.getElementById('leadOkText')
+  const leadManualWrap = document.getElementById('leadManualWrap')
+  const leadManual = document.getElementById('leadManual')
+  const leadCopy = document.getElementById('leadCopy')
   const leadError = document.getElementById('leadError')
   const PHONE = '78435285958'
+  let lastText = ''
 
   function setBusy(busy) {
     submitBtn.disabled = busy
     submitBtn.textContent = busy ? 'Отправляем…' : submitLabel
   }
 
-  function showOk(title, text) {
-    form.querySelectorAll('.field, .btn, .lead-note').forEach((el) => (el.style.display = 'none'))
+  function showOk(title, text, waUrl) {
+    form.querySelectorAll('.field-row, .field, .btn, .lead-note').forEach((el) => (el.style.display = 'none'))
     leadOkTitle.textContent = title
     leadOkText.textContent = text
+    if (waUrl) {
+      leadManual.href = waUrl
+      leadManualWrap.hidden = false
+    } else {
+      leadManualWrap.hidden = true
+    }
+    leadCopy.hidden = !lastText
     leadOk.style.display = 'block'
+    leadOk.focus()
   }
 
   form.addEventListener('submit', async (e) => {
@@ -1045,19 +1072,30 @@
     const phoneOk = phone.value.replace(/\D/g, '').length >= 10
     document.getElementById('fName').classList.toggle('error', !nameOk)
     document.getElementById('fPhone').classList.toggle('error', !phoneOk)
-    if (!nameOk || !phoneOk) return
+    name.setAttribute('aria-invalid', String(!nameOk))
+    phone.setAttribute('aria-invalid', String(!phoneOk))
+    if (!nameOk || !phoneOk) {
+      ;(!nameOk ? name : phone).focus()
+      return
+    }
     if (document.getElementById('inCompany').value) return
 
     // адрес берём на момент отправки: можно поменять без перезагрузки
     const ENDPOINT = (form.dataset.endpoint || '').trim()
 
-    const text = 'Заявка с сайта «Динамит»\nИмя: ' + name.value.trim() +
+    lastText = 'Заявка с сайта «Динамит»\nИмя: ' + name.value.trim() +
       '\nТелефон: ' + phone.value.trim() + '\nНаправление: ' + dir.value
 
     if (!ENDPOINT) {
-      const win = window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text), '_blank', 'noopener')
-      if (!win) { leadError.style.display = 'block'; return }
-      showOk('Осталось отправить', 'Мы открыли WhatsApp с готовым сообщением — отправь его, и перезвоним в течение 30 минут.')
+      const waUrl = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(lastText)
+      if (navigator.clipboard) navigator.clipboard.writeText(lastText).catch(() => {})
+      const win = window.open(waUrl, '_blank', 'noopener')
+      if (!win) {
+        showOk('Чат не открылся', 'Скопируй текст заявки и отправь его в WhatsApp по ссылке ниже.', waUrl)
+        return
+      }
+      showOk('Чат открыт в новой вкладке',
+        'Отправь сообщение — ответим в часы работы, с 7:00 до 22:00.', waUrl)
       return
     }
 
@@ -1083,9 +1121,22 @@
     }
   })
 
+  leadCopy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(lastText)
+      leadCopy.textContent = 'Скопировано'
+    } catch (err) {
+      leadCopy.textContent = 'Не удалось скопировать'
+    }
+  })
+
   ;['inName', 'inPhone'].forEach((id) =>
-    document.getElementById(id).addEventListener('input', (e) => e.target.closest('.field').classList.remove('error')),
+    document.getElementById(id).addEventListener('input', (e) => {
+      e.target.closest('.field').classList.remove('error')
+      e.target.setAttribute('aria-invalid', 'false')
+    }),
   )
+
 </script>
 </body>
 </html>
