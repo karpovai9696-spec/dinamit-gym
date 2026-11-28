@@ -258,6 +258,34 @@ def main():
         code, body = post('/faq', {'action': 'save', 'q_count': '0'})
         check('вопросы: пустой список — ошибка', 'Нужен хотя бы один вопрос' in body)
 
+        # расписание: страница и сохранение без изменений
+        code, body = get('/schedule')
+        check('GET /schedule — 200 и дни на месте',
+              code == 200 and 'Примечание под таблицей' in body and 'ПН' in body, code)
+        site_now = json.loads(read('content/site.json'))
+        sch = site_now['schedule']
+        fields = {'action': 'save', 's_cols': str(len(sch['columns'])),
+                  's_rows': str(len(sch['days'])),
+                  's_caption': sch['caption'], 's_note': sch['note']}
+        for i, col in enumerate(sch['columns']):
+            fields['c%d_key' % i] = col['key']
+            fields['c%d_title' % i] = col['title']
+        for i, row in enumerate(sch['days']):
+            fields['d%d_day' % i] = row['day']
+            for c, value in enumerate(row['cells']):
+                fields['d%d_c%d' % (i, c)] = value
+        path = os.path.join(REPO, 'content', 'site.json')
+        before_bytes = open(path, 'rb').read()
+        code, body = post('/schedule', fields)
+        after_bytes = open(path, 'rb').read()
+        check('расписание: сохранение без изменений не трогает файл',
+              code == 200 and before_bytes == after_bytes, code)
+        bad = dict(fields, s_rows='1', d0_day='', d0_c0='ОФП', d0_c1='—', d0_c2='—')
+        code, body = post('/schedule', bad)
+        check('расписание: пустой день — ошибка и файл цел',
+              'пустое название дня' in body
+              and open(path, 'rb').read() == before_bytes, body[:200])
+
         # фото тренеров
         code, body = get('/photos')
         check('GET /photos — список тренеров', code == 200 and 'Фото тренеров' in body, code)

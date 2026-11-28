@@ -165,6 +165,17 @@ def main():
             'prices': state['site']['prices'], 'faq': state['site']['faq']}, headers=auth)
         check('цены и вопросы сохраняются', code == 200 and payload['ok'], payload.get('errors'))
 
+        schedule = state['site'].get('schedule') or {}
+        check('расписание в state', len(schedule.get('days') or []) == 6
+              and len(schedule.get('columns') or []) == 3, schedule)
+        code, payload, _ = request('POST', '/api/site', {'schedule': schedule}, headers=auth)
+        check('расписание сохраняется без изменений', code == 200 and payload['ok'],
+              payload.get('errors'))
+        broken = json.loads(json.dumps(schedule))
+        broken['days'][0]['cells'] = ['только одно']
+        code, payload, _ = request('POST', '/api/site', {'schedule': broken}, headers=auth)
+        check('расписание: значений меньше колонок — 400', code == 400, payload.get('errors'))
+
         off = json.loads(json.dumps(state['trainers']))
         off[1]['published'] = False
         code, payload, _ = request('POST', '/api/trainers', {'trainers': off}, headers=auth)

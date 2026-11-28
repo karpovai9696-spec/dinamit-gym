@@ -135,7 +135,8 @@ try {
 
   // вкладки
   const tabs = await evalJs(`Array.from(document.querySelectorAll('#tabs [data-tab]')).map(b => b.dataset.tab)`);
-  check('пять вкладок', Array.isArray(tabs) && tabs.length === 5, tabs);
+  check('шесть вкладок', Array.isArray(tabs) && tabs.length === 6, tabs);
+  check('есть вкладка расписания', Array.isArray(tabs) && tabs.includes('schedule'), tabs);
 
   const contactsHtml = await evalJs(`document.querySelector('#view .card').innerHTML`);
   check('контакты: телефон заполнен', contactsHtml.includes('78435285958'), contactsHtml.slice(0, 120));
@@ -147,6 +148,30 @@ try {
   await sleep(2500);
   const toast1 = await evalJs(`document.getElementById('toast').textContent`);
   check('контакты сохраняются', /сохранены|пересобран/i.test(toast1 || ''), toast1);
+
+  // расписание
+  await evalJs(`document.querySelector('#tabs [data-tab="schedule"]').click()`);
+  await sleep(400);
+  check('расписание: шесть дней', (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 6);
+  check('расписание: первый день ПН',
+    (await evalJs(`document.querySelector('[data-day] [name="day"]').value`)) === 'ПН');
+  check('расписание: три колонки',
+    (await evalJs(`document.querySelectorAll('[name$="title"]').length`)) === 3);
+  check('расписание: ячейка «ПН / утро»',
+    (await evalJs(`document.querySelector('[data-day] [name="cell0"]').value`)) === 'ОФП 7:30');
+  await evalJs(`document.querySelector('[data-add="day"]').click()`);
+  await sleep(300);
+  check('расписание: «добавить день» даёт седьмой',
+    (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 7);
+  await evalJs(`document.querySelectorAll('[data-day]')[6].querySelector('[data-remove]').click()`);
+  await sleep(300);
+  check('расписание: «удалить» возвращает шесть',
+    (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 6);
+  await evalJs(`document.querySelector('[data-save="schedule"]').click()`);
+  await sleep(2500);
+  check('расписание сохраняется',
+    /сохранено/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''),
+    await evalJs(`document.getElementById('toast').textContent`));
 
   // цены
   await evalJs(`document.querySelector('#tabs [data-tab="prices"]').click()`);

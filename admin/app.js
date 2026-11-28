@@ -20,6 +20,7 @@ const esc = (value) => String(value === undefined || value === null ? '' : value
 
 const TABS = [
   ['contacts', 'Контакты'],
+  ['schedule', 'Расписание'],
   ['prices', 'Цены'],
   ['faq', 'Вопросы'],
   ['trainers', 'Тренеры'],
@@ -137,6 +138,7 @@ function render() {
   if (!app.data) return;
   const renderers = {
     contacts: renderContacts,
+    schedule: renderSchedule,
     prices: renderPrices,
     faq: renderFaq,
     trainers: renderTrainers,
@@ -172,6 +174,43 @@ function renderContacts(data) {
     </div>
     <div class="row end"><button class="btn accent" data-save="contacts">Сохранить</button></div>
     <div id="out-contacts"></div>
+  </div>`;
+}
+
+/* ---------- расписание ---------- */
+
+function renderSchedule(data) {
+  const sch = data.site.schedule || {};
+  const columns = sch.columns || [];
+  const days = sch.days || [];
+  const columnsHtml = columns.map((col, i) => `<div class="item">
+    <div class="item-head"><h3>Колонка ${i + 1}</h3></div>
+    <div class="grid2">
+      ${field('Заголовок в таблице', 'c' + i + 'title', col.title, 'text', '', true)}
+      ${field('Ключ для карточек на телефоне', 'c' + i + 'key', col.key, 'text', 'коротко: утро, вечер, дети', true)}
+    </div>
+  </div>`).join('');
+
+  const daysHtml = days.map((row, i) => `<div class="item" data-day>
+    <div class="item-head"><h3>День ${i + 1}</h3>
+      <button class="btn small danger del" data-remove="day" data-index="${i}">Удалить</button></div>
+    ${field('День', 'day', row.day, 'text', 'например ПН', true)}
+    ${columns.map((col, c) => field(col.title || col.key || ('колонка ' + (c + 1)),
+      'cell' + c, (row.cells || [])[c], 'text', '«—» если занятия нет', true)).join('')}
+  </div>`).join('');
+
+  return `<div class="card">
+    <h1>Расписание</h1>
+    <p class="hint">Таблица на сайте и карточки по дням на телефоне собираются из этих данных.
+      Ключ колонки — короткая подпись в карточке на телефоне.</p>
+    ${field('Подпись таблицы', 'caption', sch.caption, 'text')}
+    <details class="output"${''}><summary>Колонки (${columns.length})</summary>
+      <div style="margin-top:10px">${columnsHtml}</div></details>
+    ${daysHtml}
+    ${area('Примечание под таблицей', 'note', sch.note)}
+    <div class="row"><button class="btn ghost" data-add="day">+ Добавить день</button>
+      <button class="btn accent" data-save="schedule">Сохранить</button></div>
+    <div id="out-schedule"></div>
   </div>`;
 }
 
@@ -335,6 +374,36 @@ function collectContacts() {
   return out;
 }
 
+function collectSchedule() {
+  const card = document.querySelector('#view .card');
+  const columns = [];
+  let i = 0;
+  while (card.querySelector(`[name="c${i}title"]`)) {
+    columns.push({
+      title: card.querySelector(`[name="c${i}title"]`).value.trim(),
+      key: card.querySelector(`[name="c${i}key"]`).value.trim(),
+    });
+    i += 1;
+  }
+  const days = Array.from(document.querySelectorAll('[data-day]')).map((item) => {
+    const day = item.querySelector('[name="day"]').value.trim();
+    const cells = columns.map((col, c) => {
+      const el = item.querySelector(`[name="cell${c}"]`);
+      return el ? el.value.trim() : '';
+    });
+    return { day, cells };
+  });
+  return {
+    caption: card.querySelector('[name="caption"]').value.trim(),
+    columns,
+    days,
+    note: (() => {
+      const el = card.querySelector('[name="note"]');
+      return el ? el.value.trim() : '';
+    })(),
+  };
+}
+
 function collectPrices() {
   return Array.from(document.querySelectorAll('[data-price]')).map((item) => {
     const v = readItem(item);
@@ -395,6 +464,18 @@ async function saveContacts() {
   } catch (e) {
     toast(e.message, true);
   } finally { setBusy(false); }
+}
+
+async function saveSchedule() {
+  const schedule = collectSchedule();
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { schedule } });
+    app.data = res.state;
+    toast('Расписание сохранено');
+    render();
+    showOutput('#out-schedule', res.ok, res.output);
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
 async function savePrices() {
@@ -514,6 +595,7 @@ function bind() {
     if (saveBtn) {
       const kind = saveBtn.dataset.save;
       if (kind === 'contacts') saveContacts();
+      if (kind === 'schedule') saveSchedule();
       if (kind === 'prices') savePrices();
       if (kind === 'faq') saveFaq();
       if (kind === 'trainers') saveTrainers();
@@ -522,6 +604,12 @@ function bind() {
     const addBtn = event.target.closest('[data-add]');
     if (addBtn) {
       const kind = addBtn.dataset.add;
+      if (kind === 'day') {
+        const schedule = collectSchedule();
+        schedule.days.push({ day: '', cells: schedule.columns.map(() => '') });
+        app.data.site.schedule = schedule;
+        render();
+      }
       if (kind === 'price') {
         const prices = collectPrices();
         prices.push({ label: '', amount: '', per: '', features: [], featured: false,
@@ -554,6 +642,12 @@ function bind() {
     if (delBtn) {
       const index = parseInt(delBtn.dataset.index, 10);
       const kind = delBtn.dataset.remove;
+      if (kind === 'day') {
+        const schedule = collectSchedule();
+        schedule.days.splice(index, 1);
+        app.data.site.schedule = schedule;
+        render();
+      }
       if (kind === 'price') {
         const prices = collectPrices();
         prices.splice(index, 1);
