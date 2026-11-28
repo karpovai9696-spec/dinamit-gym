@@ -114,6 +114,46 @@
   ]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Что взять на первую тренировку?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Спортивную форму, сменную обувь и воду. Перчатки для бокса и кикбоксинга дадим в аренду бесплатно — свои покупать не нужно. Приходи за 10–15 минут до начала, чтобы спокойно переодеться."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Нужна ли своя форма?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да, обычная спортивная одежда и сменная обувь с чистой подошвой. Специальную экипировку заранее покупать не нужно — на первую тренировку хватит того, что есть."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Можно ли прийти без опыта?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Можно. Тренер ставит технику с первых занятий и подбирает нагрузку по силам. Первая тренировка бесплатная — по ней и поймёшь, подходит ли зал."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Как проходит первая тренировка?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Оставляешь заявку на сайте или звонишь — перезвоним в течение 30 минут и подберём время. На месте тренер покажет технику и составит программу под цель. Абонемент сразу покупать не нужно."
+      }
+    }
+  ]
+}
+</script>
 <style>
   /* ============ ДИЗАЙН-СИСТЕМА «КОСТЯНОЙ + УГОЛЬНЫЙ + КРАСНЫЙ» (цвета логотипа) ============ */
   :root {
@@ -414,6 +454,22 @@
   @media (max-width: 900px) { .why-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) { .why-grid { grid-template-columns: 1fr; } }
 
+  /* ---------- Вопросы ---------- */
+  .faq-list { margin-top: 40px; border-top: 1px solid var(--hairline); }
+  .faq-item { border-bottom: 1px solid var(--hairline); }
+  .faq-item summary {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 20px;
+    padding: 22px 0; cursor: pointer; list-style: none;
+    font-family: var(--font-display); font-size: 20px; letter-spacing: 0.02em;
+    color: var(--text); transition: color 0.2s;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary:hover { color: var(--accent-ink); }
+  .faq-item summary::after { content: '+'; color: var(--accent-ink); font-size: 22px; line-height: 1; flex: none; }
+  .faq-item[open] summary::after { content: '–'; }
+  .faq-item p { color: var(--muted); max-width: 74ch; padding-bottom: 22px; font-size: 16px; }
+  @media (max-width: 640px) { .faq-item summary { font-size: 18px; padding: 18px 0; } }
+
   /* ---------- Анкета ---------- */
   .lead { background: var(--surface); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
   .lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
@@ -442,6 +498,9 @@
   }
   .lead-ok b { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.05em; display: block; margin-bottom: 8px; }
   .lead-ok p { color: var(--muted); }
+  .lead-error { display: none; color: var(--error); font-size: 14px; line-height: 1.4; text-align: center; }
+  .lead-error a { color: var(--error); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   @media (max-width: 900px) { .lead-grid { grid-template-columns: 1fr; gap: 36px; } }
 
   /* ---------- Контакты ---------- */
@@ -756,16 +815,43 @@
   </div>
 </section>
 
-<!-- ==================== 8. АНКЕТА ==================== -->
+
+<!-- ==================== 8. ВОПРОСЫ ==================== -->
+<section id="faq" style="padding-top:0">
+  <div class="container">
+    <p class="sec-label">07 — Вопросы</p>
+    <h2 class="sec-title">Частые вопросы</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Что взять на первую тренировку?</summary>
+        <p>Спортивную форму, сменную обувь и воду. Перчатки для бокса и кикбоксинга дадим в аренду бесплатно — свои покупать не нужно. Приходи за 10–15 минут до начала, чтобы спокойно переодеться.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Нужна ли своя форма?</summary>
+        <p>Да, обычная спортивная одежда и сменная обувь с чистой подошвой. Специальную экипировку заранее покупать не нужно — на первую тренировку хватит того, что есть.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Можно ли прийти без опыта?</summary>
+        <p>Можно. Тренер ставит технику с первых занятий и подбирает нагрузку по силам. Первая тренировка бесплатная — по ней и поймёшь, подходит ли зал.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Как проходит первая тренировка?</summary>
+        <p>Оставляешь заявку на сайте или звонишь — перезвоним в течение 30 минут и подберём время. На месте тренер покажет технику и составит программу под цель. Абонемент сразу покупать не нужно.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 9. АНКЕТА ==================== -->
 <section class="lead" id="lead">
   <div class="container">
     <div class="lead-grid">
       <div>
-        <p class="sec-label">07 — Запись</p>
+        <p class="sec-label">08 — Запись</p>
         <h2 class="sec-title">Запишись на<br />бесплатную<br />тренировку</h2>
         <p class="sec-sub">Оставь имя и телефон — перезвоним в течение 30 минут, ответим на вопросы и подберём время.</p>
       </div>
-      <form class="lead-form" id="leadForm" novalidate>
+      <form class="lead-form" id="leadForm" novalidate data-endpoint="">
         <div class="field" id="fName">
           <label for="inName">Имя</label>
           <input id="inName" type="text" placeholder="Как к тебе обращаться" autocomplete="name" />
@@ -784,21 +870,24 @@
             <option>Детская группа</option>
           </select>
         </div>
-        <button class="btn btn-primary" type="submit">Записаться бесплатно</button>
+        <input class="hp" id="inCompany" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn btn-primary" type="submit" id="leadSubmit">Записаться бесплатно</button>
         <p class="lead-note">Нажимая кнопку, ты соглашаешься с обработкой персональных данных</p>
+        <p class="lead-error" id="leadError" role="alert">Не получилось отправить заявку. Позвони:
+          <a href="tel:+78435285958">+7 (843) 528-59-58</a> — запишем по телефону.</p>
         <div class="lead-ok" id="leadOk">
-          <b>Заявка принята</b>
-          <p>Перезвоним в течение 30 минут в часы работы зала (7:00–22:00).</p>
+          <b id="leadOkTitle">Заявка принята</b>
+          <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала (7:00–22:00).</p>
         </div>
       </form>
     </div>
   </div>
 </section>
 
-<!-- ==================== 9. КОНТАКТЫ ==================== -->
+<!-- ==================== 10. КОНТАКТЫ ==================== -->
 <section id="contacts" style="padding-top:96px">
   <div class="container">
-    <p class="sec-label">08 — Контакты</p>
+    <p class="sec-label">09 — Контакты</p>
     <h2 class="sec-title">Контакты</h2>
     <div class="contact-grid">
       <div class="contact-info">
@@ -890,21 +979,77 @@
   })
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('open')))
 
-  // Анкета: валидация + состояние успеха
+  // Анкета: проверка, отправка на бэкенд или уход заявки в WhatsApp.
+  // Когда появится CRM/бот — вписать адрес в data-endpoint формы, и заявка пойдёт туда.
   const form = document.getElementById('leadForm')
-  form.addEventListener('submit', (e) => {
+  const submitBtn = document.getElementById('leadSubmit')
+  const submitLabel = submitBtn.textContent
+  const leadOk = document.getElementById('leadOk')
+  const leadOkTitle = document.getElementById('leadOkTitle')
+  const leadOkText = document.getElementById('leadOkText')
+  const leadError = document.getElementById('leadError')
+  const PHONE = '78435285958'
+
+  function setBusy(busy) {
+    submitBtn.disabled = busy
+    submitBtn.textContent = busy ? 'Отправляем…' : submitLabel
+  }
+
+  function showOk(title, text) {
+    form.querySelectorAll('.field, .btn, .lead-note').forEach((el) => (el.style.display = 'none'))
+    leadOkTitle.textContent = title
+    leadOkText.textContent = text
+    leadOk.style.display = 'block'
+  }
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault()
     const name = document.getElementById('inName')
     const phone = document.getElementById('inPhone')
-    let ok = true
-    document.getElementById('fName').classList.toggle('error', !(name.value.trim().length >= 2))
-    document.getElementById('fPhone').classList.toggle('error', !(phone.value.replace(/\D/g, '').length >= 10))
-    ok = !document.querySelector('.field.error')
-    if (ok) {
-      form.querySelectorAll('.field, .btn, .lead-note').forEach((el) => (el.style.display = 'none'))
-      document.getElementById('leadOk').style.display = 'block'
+    const dir = document.getElementById('inDir')
+    leadError.style.display = 'none'
+    const nameOk = name.value.trim().length >= 2
+    const phoneOk = phone.value.replace(/\D/g, '').length >= 10
+    document.getElementById('fName').classList.toggle('error', !nameOk)
+    document.getElementById('fPhone').classList.toggle('error', !phoneOk)
+    if (!nameOk || !phoneOk) return
+    if (document.getElementById('inCompany').value) return
+
+    // адрес берём на момент отправки: можно поменять без перезагрузки
+    const ENDPOINT = (form.dataset.endpoint || '').trim()
+
+    const text = 'Заявка с сайта «Динамит»\nИмя: ' + name.value.trim() +
+      '\nТелефон: ' + phone.value.trim() + '\nНаправление: ' + dir.value
+
+    if (!ENDPOINT) {
+      const win = window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text), '_blank', 'noopener')
+      if (!win) { leadError.style.display = 'block'; return }
+      showOk('Осталось отправить', 'Мы открыли WhatsApp с готовым сообщением — отправь его, и перезвоним в течение 30 минут.')
+      return
+    }
+
+    setBusy(true)
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.value.trim(),
+          phone: phone.value.trim(),
+          direction: dir.value,
+          page: location.href,
+          sentAt: new Date().toISOString(),
+        }),
+      })
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      showOk('Заявка принята', 'Перезвоним в течение 30 минут в часы работы зала (7:00–22:00).')
+    } catch (err) {
+      leadError.style.display = 'block'
+    } finally {
+      setBusy(false)
     }
   })
+
   ;['inName', 'inPhone'].forEach((id) =>
     document.getElementById(id).addEventListener('input', (e) => e.target.closest('.field').classList.remove('error')),
   )
