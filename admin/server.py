@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Админка Dynamite Gym. Запуск на .227.
 
-Что делает: показывает JSON-файлы контента, даёт править их в браузере,
-по кнопке «Опубликовать» запускает build.py и коммитит результат в git.
+Что делает: даёт менеджеру править цены, вопросы, контакты и тренеров в
+обычных формах (без JSON), по кнопке «Опубликовать» запускает build.py и
+коммитит результат в git.
 
 Почему так, а не через GitHub API: сервер держит рабочий клон, у него уже есть
 доступ к origin. Токен в браузере не нужен, пароль — обычный Basic Auth.
@@ -16,12 +17,19 @@
     ADMIN_USER, ADMIN_PASS     логин и пароль (обязательны)
     REPO_DIR                   путь к клону, по умолчанию родительская папка
     PUSH=0                     не пушить в git (для отладки)
+
+Правила:
+    - формы читают content/*.json и пишут их же каноническим JSON (2 пробела);
+    - после сохранения сразу запускается build.py --apply; если он упал,
+      файл откатывается к предыдущей версии и менеджер видит причину;
+    - публикация в GitHub — отдельной кнопкой, чтобы можно было посмотреть.
 """
 import argparse
 import base64
 import html
 import json
 import os
+import re
 import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,37 +41,465 @@ REPO_DIR = os.environ.get('REPO_DIR') or os.path.dirname(os.path.dirname(os.path
 PUSH = os.environ.get('PUSH', '1') != '0'
 CONTENT_DIR = os.path.join(REPO_DIR, 'content')
 FILES = ('trainers.json', 'site.json')
+SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+CLOCK_RE = re.compile(r'^(\d{1,2}):(\d{2})$')
 
 PAGE = '''<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dynamite Gym — админка</title>
 <style>
- body{{margin:0;background:#17130F;color:#F6F4F0;font:15px/1.5 "Segoe UI",sans-serif}}
- header{{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid #453C35}}
- header b{{font-size:15px;letter-spacing:.06em}}
- header form{{margin-left:auto}}
- main{{max-width:900px;margin:0 auto;padding:20px}}
- h1{{font-size:18px;margin:0 0 6px}}
- p.hint{{color:#B3ABA4;font-size:13px;margin:0 0 18px}}
- textarea{{width:100%;min-height:420px;background:#241E1A;color:#F6F4F0;border:2px solid #7A736C;
-   border-radius:2px;padding:14px;font:13px/1.55 Consolas,monospace;box-sizing:border-box}}
- button{{min-height:48px;padding:12px 24px;border:2px solid transparent;border-radius:2px;
-   background:#FF6A58;color:#17130F;font:600 15px "Segoe UI",sans-serif;cursor:pointer}}
- button.ghost{{background:none;border-color:#453C35;color:#F6F4F0}}
- .row{{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}}
- .msg{{margin-top:14px;padding:12px 14px;border-radius:2px;font-size:14px;white-space:pre-wrap}}
- .ok{{background:#1F2A1D;border:1px solid #3F6B3A;color:#B9D8B4}}
- .err{{background:#2A1A18;border:1px solid #8E1B14;color:#FFB3A6}}
- a{{color:#FF6A58}}
+ html{-webkit-text-size-adjust:100%}
+ body{margin:0;background:#17130F;color:#F6F4F0;font:15px/1.5 "Segoe UI",sans-serif}
+ header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid #453C35}
+ header b{font-size:15px;letter-spacing:.06em}
+ header .who{color:#B3ABA4;font-size:13px}
+ header form{margin-left:auto}
+ main{max-width:820px;margin:0 auto;padding:20px 20px 80px}
+ h1{font-size:20px;margin:0 0 6px}
+ h2{font-size:16px;margin:28px 0 10px}
+ p.hint{color:#B3ABA4;font-size:13px;margin:0 0 18px}
+ .msg{margin:0 0 18px;padding:12px 14px;border-radius:2px;font-size:14px;white-space:pre-wrap}
+ .ok{background:#1F2A1D;border:1px solid #3F6B3A;color:#B9D8B4}
+ .err{background:#2A1A18;border:1px solid #8E1B14;color:#FFB3A6}
+ .err ul{margin:6px 0 0;padding-left:20px}
+ .cards{display:grid;grid-template-columns:1fr;gap:12px}
+ .card{display:block;padding:16px 18px;border:1px solid #453C35;border-radius:2px;
+   background:#241E1A;color:#F6F4F0;text-decoration:none}
+ .card b{display:block;font-size:16px;margin-bottom:4px}
+ .card span{color:#B3ABA4;font-size:13px}
+ .card:hover{border-color:#FF6A58}
+ .item{border:1px solid #453C35;border-radius:2px;padding:14px;margin:0 0 14px;background:#1C1714}
+ .item h3{margin:0 0 12px;font-size:14px;color:#B3ABA4;font-weight:600}
+ .field{margin:0 0 12px}
+ .field label{display:block;font-size:13px;color:#B3ABA4;margin-bottom:4px}
+ .field .inline{display:flex;gap:10px;align-items:center}
+ input[type=text],input[type=number],textarea,select{
+   width:100%;box-sizing:border-box;background:#241E1A;color:#F6F4F0;border:2px solid #7A736C;
+   border-radius:2px;padding:10px 12px;font:15px/1.45 "Segoe UI",sans-serif;min-height:44px}
+ textarea{min-height:88px;resize:vertical}
+ input[type=checkbox]{width:20px;height:20px;accent-color:#FF6A58}
+ .check{display:flex;gap:10px;align-items:center;font-size:14px;margin:0 0 12px}
+ .check label{color:#F6F4F0}
+ .row{display:flex;gap:10px;align-items:center;margin:16px 0 0;flex-wrap:wrap}
+ button{min-height:48px;padding:12px 22px;border:2px solid transparent;border-radius:2px;
+   background:#FF6A58;color:#17130F;font:600 15px "Segoe UI",sans-serif;cursor:pointer}
+ button.ghost{background:none;border-color:#453C35;color:#F6F4F0}
+ button.danger{background:none;border-color:#8E1B14;color:#FFB3A6}
+ a{color:#FF6A58}
+ .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+ @media (max-width:560px){.grid2{grid-template-columns:1fr}}
+ code{background:#241E1A;padding:2px 6px;border-radius:2px;font-size:13px}
 </style></head><body>
-<header><b>DYNAMITE GYM</b><span style="color:#B3ABA4;font-size:13px">админка контента</span>
+<header><b>DYNAMITE GYM</b><span class="who">админка контента</span>
 <form method="post" action="/logout"><button class="ghost" style="min-height:36px;padding:6px 14px">Выйти</button></form></header>
-<main>{body}</main></body></html>'''
+<main>__BODY__</main></body></html>'''
+
+
+# ---------- файлы и сборка ----------
+
+def content_path(name):
+    return os.path.join(CONTENT_DIR, name)
+
+
+def load_json(name, empty):
+    try:
+        with open(content_path(name), encoding='utf-8') as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return empty
+    except json.JSONDecodeError as e:
+        raise SystemExit('%s: JSON сломан (%s) — правьте через «Расширенно»' % (name, e))
+
+
+def save_json(name, data):
+    """Записать JSON и сразу собрать сайт. При падении сборки — откат."""
+    path = content_path(name)
+    old = None
+    if os.path.isfile(path):
+        with open(path, encoding='utf-8') as f:
+            old = f.read()
+    text = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+    code, out = run([sys.executable, 'build.py', '--apply'])
+    if code != 0 and old is not None:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(old)
+        run([sys.executable, 'build.py', '--apply'])
+        return False, out
+    return code == 0, out
 
 
 def run(cmd):
     r = subprocess.run(cmd, cwd=REPO_DIR, capture_output=True, text=True, shell=False)
     return r.returncode, (r.stdout or '') + (r.stderr or '')
 
+
+# ---------- разбор форм ----------
+
+def fget(form, key, default=''):
+    return (form.get(key) or [default])[0].strip()
+
+
+def fbool(form, key):
+    return bool(fget(form, key))
+
+
+def lines(value):
+    return [ln.strip() for ln in value.splitlines() if ln.strip()]
+
+
+def read_contacts(form):
+    return {
+        'phone': re.sub(r'\D', '', fget(form, 'phone')),
+        'phoneDisplay': fget(form, 'phoneDisplay'),
+        'city': fget(form, 'city'),
+        'address': fget(form, 'address'),
+        'addressShort': fget(form, 'addressShort'),
+        'addressNote': fget(form, 'addressNote'),
+        'hoursOpen': fget(form, 'hoursOpen'),
+        'hoursClose': fget(form, 'hoursClose'),
+        'since': fget(form, 'since'),
+    }
+
+
+def validate_contacts(c):
+    errors = []
+    if len(c['phone']) != 11:
+        errors.append('Телефон: нужно 11 цифр, сейчас %d' % len(c['phone']))
+    if not c['city']:
+        errors.append('Город не может быть пустым')
+    if not c['address']:
+        errors.append('Адрес не может быть пустым')
+    for key, title in (('hoursOpen', 'Открытие'), ('hoursClose', 'Закрытие')):
+        m = CLOCK_RE.match(c[key])
+        if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+            errors.append('%s: нужен формат 7:00, сейчас «%s»' % (title, c[key]))
+    return errors
+
+
+def apply_contacts(site, c):
+    contacts = dict(site.get('contacts') or {})
+    contacts.update({k: v for k, v in c.items() if v != ''})
+    contacts['phone'] = c['phone']
+    if c['since'].isdigit():
+        contacts['since'] = int(c['since'])
+    else:
+        contacts.pop('since', None)
+    site['contacts'] = contacts
+
+
+def read_prices(form):
+    total = int(fget(form, 'p_count', '0') or 0)
+    items = []
+    for i in range(total):
+        if fbool(form, 'p%d_del' % i):
+            continue
+        items.append({
+            'label': fget(form, 'p%d_label' % i),
+            'amount': fget(form, 'p%d_amount' % i),
+            'per': fget(form, 'p%d_per' % i),
+            'features': lines(fget(form, 'p%d_features' % i)),
+            'featured': fbool(form, 'p%d_featured' % i),
+            'chip': fget(form, 'p%d_chip' % i),
+            'button': fget(form, 'p%d_button' % i) or 'Выбрать',
+            'buttonStyle': fget(form, 'p%d_style' % i) or 'outline',
+        })
+    return items
+
+
+def validate_prices(prices):
+    errors = []
+    if not prices:
+        errors.append('Нужен хотя бы один тариф')
+    for i, p in enumerate(prices, 1):
+        if not p['label']:
+            errors.append('Тариф %d: пустое название' % i)
+        if not p['amount']:
+            errors.append('Тариф %d: пустая цена' % i)
+        elif not any(ch.isdigit() for ch in p['amount']):
+            errors.append('Тариф %d: в цене нет цифр («%s»)' % (i, p['amount']))
+        if p['buttonStyle'] not in ('outline', 'primary'):
+            errors.append('Тариф %d: непонятный стиль кнопки' % i)
+    return errors
+
+
+def read_faq(form):
+    total = int(fget(form, 'q_count', '0') or 0)
+    items = []
+    for i in range(total):
+        if fbool(form, 'q%d_del' % i):
+            continue
+        items.append({'q': fget(form, 'q%d_q' % i), 'a': fget(form, 'q%d_a' % i)})
+    return items
+
+
+def validate_faq(faq):
+    errors = []
+    if not faq:
+        errors.append('Нужен хотя бы один вопрос')
+    for i, item in enumerate(faq, 1):
+        if not item['q']:
+            errors.append('Вопрос %d: пустой текст' % i)
+        if not item['a']:
+            errors.append('Вопрос %d: пустой ответ' % i)
+    return errors
+
+
+def read_trainers(form):
+    total = int(fget(form, 't_count', '0') or 0)
+    items = []
+    for i in range(total):
+        if fbool(form, 't%d_del' % i):
+            continue
+        order = fget(form, 't%d_order' % i)
+        items.append({
+            'slug': fget(form, 't%d_slug' % i),
+            'name': fget(form, 't%d_name' % i),
+            'role': fget(form, 't%d_role' % i) or 'Тренер',
+            'order': int(order) if order.isdigit() else 999,
+            'published': fbool(form, 't%d_published' % i),
+        })
+    return items
+
+
+def validate_trainers(items):
+    errors = []
+    if not items:
+        errors.append('Нужен хотя бы один тренер')
+    seen = set()
+    for i, t in enumerate(items, 1):
+        if not t['name']:
+            errors.append('Тренер %d: пустое имя' % i)
+        if not SLUG_RE.match(t['slug']):
+            errors.append('Тренер %d: адрес страницы «%s» — только латиница, цифры и дефис'
+                          % (i, t['slug']))
+        elif t['slug'] in seen:
+            errors.append('Адрес страницы «%s» повторяется' % t['slug'])
+        seen.add(t['slug'])
+    return errors
+
+
+def next_slug(items):
+    numbers = [int(m.group(1)) for m in
+               (re.match(r't-(\d+)$', t.get('slug', '')) for t in items) if m]
+    return 't-%02d' % ((max(numbers) if numbers else 0) + 1)
+
+
+# ---------- HTML-помощники ----------
+
+def esc(value):
+    return html.escape('' if value is None else str(value), quote=True)
+
+
+def field(label, name, value, kind='text', hint=''):
+    hint_html = '<span class="who">%s</span>' % esc(hint) if hint else ''
+    return ('<div class="field"><label for="%s">%s</label>'
+            '<input id="%s" name="%s" type="%s" value="%s" />%s</div>'
+            % (esc(name), esc(label), esc(name), esc(name), esc(kind), esc(value), hint_html))
+
+
+def area(label, name, value, rows=3):
+    return ('<div class="field"><label for="%s">%s</label>'
+            '<textarea id="%s" name="%s" rows="%d">%s</textarea></div>'
+            % (esc(name), esc(label), esc(name), esc(name), rows, esc(value)))
+
+
+def check(label, name, checked):
+    return ('<div class="check"><input id="%s" name="%s" type="checkbox" value="1"%s />'
+            '<label for="%s">%s</label></div>'
+            % (esc(name), esc(name), ' checked' if checked else '', esc(name), esc(label)))
+
+
+def select_field(label, name, value, options):
+    opts = ''.join('<option value="%s"%s>%s</option>'
+                   % (esc(v), ' selected' if v == value else '', esc(text))
+                   for v, text in options)
+    return ('<div class="field"><label for="%s">%s</label>'
+            '<select id="%s" name="%s">%s</select></div>'
+            % (esc(name), esc(label), esc(name), esc(name), opts))
+
+
+def errors_block(errors):
+    if not errors:
+        return ''
+    return ('<div class="msg err"><b>Не сохранил, поправь:</b><ul>%s</ul></div>'
+            % ''.join('<li>%s</li>' % esc(e) for e in errors))
+
+
+def saved_block(ok, out):
+    tail = (out or '').strip()
+    if len(tail) > 600:
+        tail = '…' + tail[-600:]
+    cls = 'ok' if ok else 'err'
+    title = 'Сохранено, сайт пересобран.' if ok else 'Сохранено, но сборка упала — файл откатил.'
+    return '<div class="msg %s">%s\n%s</div>' % (cls, esc(title), esc(tail))
+
+
+def item_header(index, title, prefix, deletable=True):
+    delete = ('<label class="check" style="margin:0 0 0 auto"><input type="checkbox" '
+              'name="%s%d_del" value="1" /> удалить</label>' % (prefix, index)) if deletable else ''
+    return '<div class="row" style="margin:0 0 10px"><h3 style="margin:0">%s</h3>%s</div>' % (esc(title), delete)
+
+
+# ---------- страницы ----------
+
+def page_dashboard():
+    trainers = load_json('trainers.json', [])
+    site = load_json('site.json', {})
+    published = len([t for t in trainers if t.get('published', True)])
+    c = site.get('contacts') or {}
+    return '''<h1>Контент сайта</h1>
+<p class="hint">Правь данные, потом нажми «Опубликовать» — сайт обновится через минуту.</p>
+<div class="cards">
+  <a class="card" href="/contacts"><b>Контакты</b>
+    <span>%s · %s · ежедневно %s–%s</span></a>
+  <a class="card" href="/prices"><b>Цены</b>
+    <span>тарифов: %d</span></a>
+  <a class="card" href="/faq"><b>Частые вопросы</b>
+    <span>вопросов: %d</span></a>
+  <a class="card" href="/trainers"><b>Тренеры</b>
+    <span>на сайте: %d</span></a>
+</div>
+<h2>Публикация</h2>
+<p class="hint">Сборка уже прошла при сохранении. Кнопка ниже отправляет изменения в GitHub.</p>
+<form method="post" action="/publish"><button>Опубликовать изменения</button></form>
+<h2>Расширенно</h2>
+<p class="hint">Исходные файлы данных. Нужны, только если формы чего-то не умеют.</p>
+<p><a href="/edit?file=trainers.json">trainers.json</a> · <a href="/edit?file=site.json">site.json</a></p>
+''' % (esc(c.get('phoneDisplay') or c.get('phone') or '—'),
+       esc(c.get('address') or '—'),
+       esc(c.get('hoursOpen') or '—'), esc(c.get('hoursClose') or '—'),
+       len(site.get('prices') or []), len(site.get('faq') or []), published)
+
+
+def page_contacts(errors=(), values=None, saved=''):
+    site = load_json('site.json', {})
+    c = dict(site.get('contacts') or {})
+    if values:
+        c.update(values)
+    body = ['<h1>Контакты</h1>',
+            '<p class="hint">Эти данные подставляются в шапку, первый экран, карточки контактов,'
+            ' анкету, страницы тренеров и разметку для поисковиков.</p>',
+            saved, errors_block(errors),
+            '<form method="post" action="/contacts">',
+            '<div class="grid2">',
+            field('Телефон, только цифры', 'phone', c.get('phone', '')),
+            field('Как показывать телефон', 'phoneDisplay', c.get('phoneDisplay', '')),
+            field('Город', 'city', c.get('city', '')),
+            field('Год открытия', 'since', c.get('since', ''), kind='number'),
+            '</div>',
+            field('Адрес', 'address', c.get('address', ''), hint='например: просп. Ямашева, 71А, 3 этаж'),
+            field('Короткий адрес для первого экрана', 'addressShort', c.get('addressShort', ''), hint='например: Ямашева, 71А'),
+            field('Как найти вход', 'addressNote', c.get('addressNote', '')),
+            '<div class="grid2">',
+            field('Открываемся', 'hoursOpen', c.get('hoursOpen', ''), hint='например: 7:00'),
+            field('Закрываемся', 'hoursClose', c.get('hoursClose', ''), hint='например: 22:00'),
+            '</div>',
+            '<div class="row"><button name="action" value="save">Сохранить</button>'
+            '<a href="/">← назад</a></div></form>']
+    return ''.join(body)
+
+
+def page_prices(prices, errors=(), saved=''):
+    body = ['<h1>Цены</h1>',
+            '<p class="hint">Первый экран сайта и блок «Абонементы» берут тарифы отсюда.'
+            ' «Популярный» показывает плашку на карточке.</p>',
+            saved, errors_block(errors),
+            '<form method="post" action="/prices">',
+            '<input type="hidden" name="p_count" value="%d" />' % len(prices)]
+    for i, p in enumerate(prices):
+        body.append('<div class="item">')
+        body.append(item_header(i, 'Тариф %d' % (i + 1), 'p'))
+        body.append('<div class="grid2">')
+        body.append(field('Название', 'p%d_label' % i, p.get('label', '')))
+        body.append(field('Цена', 'p%d_amount' % i, p.get('amount', '')))
+        body.append('</div>')
+        body.append(field('Подпись под ценой', 'p%d_per' % i, p.get('per', '')))
+        body.append('<div class="grid2">')
+        body.append(field('Плашка (можно пусто)', 'p%d_chip' % i, p.get('chip', '')))
+        body.append(field('Текст кнопки', 'p%d_button' % i, p.get('button', 'Выбрать')))
+        body.append('</div>')
+        body.append(area('Что входит — по строке на пункт', 'p%d_features' % i,
+                         '\n'.join(p.get('features') or []), rows=4))
+        body.append('<div class="grid2">')
+        body.append(select_field('Кнопка', 'p%d_style' % i, p.get('buttonStyle', 'outline'),
+                                 [('outline', 'обычная'), ('primary', 'яркая')]))
+        body.append(check('Выделить как популярный', 'p%d_featured' % i, p.get('featured')))
+        body.append('</div>')
+        body.append('</div>')
+    body.append('<div class="row"><button name="action" value="save">Сохранить</button>'
+                '<button class="ghost" name="action" value="add">+ Добавить тариф</button>'
+                '<a href="/">← назад</a></div></form>')
+    return ''.join(body)
+
+
+def page_faq(faq, errors=(), saved=''):
+    body = ['<h1>Частые вопросы</h1>',
+            '<p class="hint">Вопросы из этого списка показываются на сайте и попадают'
+            ' в разметку для поисковиков.</p>',
+            saved, errors_block(errors),
+            '<form method="post" action="/faq">',
+            '<input type="hidden" name="q_count" value="%d" />' % len(faq)]
+    for i, item in enumerate(faq):
+        body.append('<div class="item">')
+        body.append(item_header(i, 'Вопрос %d' % (i + 1), 'q'))
+        body.append(field('Вопрос', 'q%d_q' % i, item.get('q', '')))
+        body.append(area('Ответ', 'q%d_a' % i, item.get('a', ''), rows=4))
+        body.append('</div>')
+    body.append('<div class="row"><button name="action" value="save">Сохранить</button>'
+                '<button class="ghost" name="action" value="add">+ Добавить вопрос</button>'
+                '<a href="/">← назад</a></div></form>')
+    return ''.join(body)
+
+
+def page_trainers(items, errors=(), saved=''):
+    published = len([t for t in items if t.get('published', True)])
+    body = ['<h1>Тренеры</h1>',
+            '<p class="hint">На сайте %d %s. Снятая галочка «На сайте» убирает карточку'
+            ' и страницу тренера. Фото пока кладутся вручную — файл <code>assets/trainers/&lt;адрес&gt;.webp</code>'
+            ' и такой же <code>.jpg</code>.</p>' % (published, plural(published, 'тренер', 'тренера', 'тренеров')),
+            saved, errors_block(errors),
+            '<form method="post" action="/trainers">',
+            '<input type="hidden" name="t_count" value="%d" />' % len(items)]
+    for i, t in enumerate(items):
+        body.append('<div class="item">')
+        body.append(item_header(i, t.get('name') or 'Новый тренер', 't'))
+        body.append('<div class="grid2">')
+        body.append(field('Имя', 't%d_name' % i, t.get('name', '')))
+        body.append(field('Роль', 't%d_role' % i, t.get('role', 'Тренер')))
+        body.append('</div>')
+        body.append('<div class="grid2">')
+        body.append(field('Порядок', 't%d_order' % i, t.get('order', 999), kind='number'))
+        body.append(field('Адрес страницы', 't%d_slug' % i, t.get('slug', ''), hint='латиница, например t-11'))
+        body.append('</div>')
+        body.append(check('На сайте', 't%d_published' % i, t.get('published', True)))
+        body.append('</div>')
+    body.append('<div class="row"><button name="action" value="save">Сохранить</button>'
+                '<button class="ghost" name="action" value="add">+ Добавить тренера</button>'
+                '<a href="/">← назад</a></div></form>')
+    return ''.join(body)
+
+
+def plural(n, one, few, many):
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
+def page_raw(name, text, errors=()):
+    return ('<h1>%s</h1><p class="hint">Исходный JSON. Сохрани файл, потом нажми'
+            ' «Опубликовать» на главной.</p>%s'
+            '<form method="post" action="/save">'
+            '<input type="hidden" name="file" value="%s" />'
+            '<textarea name="text" spellcheck="false" rows="24">%s</textarea>'
+            '<div class="row"><button>Сохранить файл</button><a href="/">← назад</a></div></form>'
+            % (esc(name), errors_block(errors), esc(name), esc(text)))
+
+
+# ---------- HTTP ----------
 
 class Handler(BaseHTTPRequestHandler):
     server_version = 'dynamite-admin'
@@ -81,10 +517,20 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return user == ADMIN_USER and pwd == ADMIN_PASS
 
-    def send(self, code, body='', ctype='text/html; charset=utf-8', extra=None):
-        data = body.encode('utf-8')
+    def send_html(self, code, body, extra=None):
+        data = (PAGE.replace('__BODY__', body)).encode('utf-8')
         self.send_response(code)
-        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def send_text(self, code, text, extra=None):
+        data = text.encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'text/plain; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
         for k, v in (extra or {}).items():
             self.send_header(k, v)
@@ -92,86 +538,157 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def need_auth(self):
-        self.send(401, 'Нужен пароль', extra={'WWW-Authenticate': 'Basic realm="Dynamite"'})
+        self.send_text(401, 'Нужен пароль', extra={'WWW-Authenticate': 'Basic realm="Dynamite"'})
 
-    def page(self, body):
-        self.send(200, PAGE.format(body=body))
+    def page(self, body, code=200):
+        self.send_html(code, body)
+
+    # --- GET ---
 
     def do_GET(self):
         if not self.authed():
             return self.need_auth()
         url = urlparse(self.path)
-        if url.path == '/logout':
+        path = url.path.rstrip('/') or '/'
+        if path == '/logout':
             return self.need_auth()
-        if url.path.rstrip('/') in ('', '/index.html'):
-            names = sorted(f for f in FILES if os.path.exists(os.path.join(CONTENT_DIR, f)))
-            items = ''.join(
-                f'<li><a href="/edit?file={quote(n)}">{html.escape(n)}</a></li>' for n in names
-            ) or '<li>файлов нет</li>'
-            return self.page(f'<h1>Контент</h1>'
-                             f'<p class="hint">Правки сохраняются в репозиторий и уходят на сайт после сборки.</p>'
-                             f'<ul>{items}</ul>'
-                             f'<div class="row"><form method="post" action="/publish">'
-                             f'<button>Опубликовать изменения</button></form></div>')
-        if url.path == '/edit':
+        if path == '/':
+            return self.page(page_dashboard())
+        if path == '/contacts':
+            return self.page(page_contacts())
+        if path == '/prices':
+            return self.page(page_prices(load_json('site.json', {}).get('prices') or []))
+        if path == '/faq':
+            return self.page(page_faq(load_json('site.json', {}).get('faq') or []))
+        if path == '/trainers':
+            return self.page(page_trainers(load_json('trainers.json', [])))
+        if path == '/edit':
             name = parse_qs(url.query).get('file', [''])[0]
             if name not in FILES:
-                return self.send(404, 'нет такого файла')
-            path = os.path.join(CONTENT_DIR, name)
-            try:
-                text = open(path, encoding='utf-8').read()
-            except FileNotFoundError:
-                text = '[]'
-            body = (f'<h1>{html.escape(name)}</h1>'
-                    f'<p class="hint">JSON. Сохраните, потом нажмите «Опубликовать» на главной.</p>'
-                    f'<form method="post" action="/save">'
-                    f'<input type="hidden" name="file" value="{html.escape(name)}">'
-                    f'<textarea name="text" spellcheck="false">{html.escape(text)}</textarea>'
-                    f'<div class="row"><button>Сохранить файл</button>'
-                    f'<a href="/">← назад</a></div></form>')
-            return self.page(body)
-        return self.send(404, 'нет страницы')
+                return self.send_text(404, 'нет такого файла')
+            return self.page(page_raw(name, load_json_text(name)))
+        return self.send_text(404, 'нет страницы')
+
+    # --- POST ---
 
     def do_POST(self):
         if not self.authed():
             return self.need_auth()
         length = int(self.headers.get('Content-Length') or 0)
-        form = parse_qs(self.rfile.read(length).decode('utf-8'))
+        form = parse_qs(self.rfile.read(length).decode('utf-8'), keep_blank_values=True)
+        path = urlparse(self.path).path.rstrip('/') or '/'
+        action = fget(form, 'action') or 'save'
 
-        if self.path == '/save':
-            name = form.get('file', [''])[0]
-            text = form.get('text', [''])[0]
-            if name not in FILES:
-                return self.send(400, 'нет такого файла')
-            try:
-                json.loads(text)
-            except json.JSONDecodeError as e:
-                return self.page(f'<div class="msg err">JSON невалиден: {e}</div>'
-                                 f'<div class="row"><a href="/edit?file={quote(name)}">← вернуться</a></div>')
-            with open(os.path.join(CONTENT_DIR, name), 'w', encoding='utf-8') as f:
-                f.write(text)
-            code, out = run([sys.executable, 'build.py', '--apply'])
-            msg = 'файл сохранён, сборка прошла' if code == 0 else 'файл сохранён, но сборка упала'
-            cls = 'ok' if code == 0 else 'err'
-            return self.page(f'<div class="msg {cls}">{msg}\n\n{html.escape(out[-1500:])}</div>'
-                             f'<div class="row"><a href="/">← к списку</a></div>')
+        if path == '/logout':
+            return self.need_auth()
+        if path == '/publish':
+            return self.publish()
+        if path == '/save':
+            return self.save_raw(form)
+        if path == '/contacts':
+            return self.post_contacts(form)
+        if path == '/prices':
+            return self.post_prices(form, action)
+        if path == '/faq':
+            return self.post_faq(form, action)
+        if path == '/trainers':
+            return self.post_trainers(form, action)
+        return self.send_text(404, 'нет действия')
 
-        if self.path == '/publish':
-            cmds = [['git', 'add', '-A'],
-                    ['git', 'commit', '-m', 'Контент из админки'],
-                    ['git', 'push', 'origin', 'HEAD']]
-            log = []
-            for cmd in cmds:
-                code, out = run(cmd)
-                log.append('$ ' + ' '.join(cmd) + '\n' + out.strip())
-                if code != 0 and cmd[1] != 'commit':
-                    return self.page(f'<div class="msg err">Ошибка:\n\n{html.escape(chr(10).join(log))}</div>'
-                                     f'<div class="row"><a href="/">← назад</a></div>')
-            if not PUSH:
-                log.append('PUSH=0 — в origin не отправляли')
-            return self.page(f'<div class="msg ok">Опубликовано\n\n{html.escape(chr(10).join(log))}</div>'
-                             f'<div class="row"><a href="/">← назад</a></div>')
-        return self.send(404, 'нет действия')
+    def post_contacts(self, form):
+        site = load_json('site.json', {})
+        c = read_contacts(form)
+        if action_is_save(form):
+            errors = validate_contacts(c)
+            if errors:
+                return self.page(page_contacts(errors=errors, values=c))
+            apply_contacts(site, c)
+            ok, out = save_json('site.json', site)
+            return self.page(page_contacts(saved=saved_block(ok, out)))
+        return self.page(page_contacts(values=c))
+
+    def post_prices(self, form, action):
+        site = load_json('site.json', {})
+        prices = read_prices(form)
+        if action == 'add':
+            prices.append({'label': '', 'amount': '', 'per': '', 'features': [],
+                           'featured': False, 'chip': '', 'button': 'Выбрать',
+                           'buttonStyle': 'outline'})
+            return self.page(page_prices(prices))
+        errors = validate_prices(prices)
+        if errors:
+            return self.page(page_prices(prices, errors=errors))
+        site['prices'] = prices
+        ok, out = save_json('site.json', site)
+        return self.page(page_prices(prices, saved=saved_block(ok, out)))
+
+    def post_faq(self, form, action):
+        site = load_json('site.json', {})
+        faq = read_faq(form)
+        if action == 'add':
+            faq.append({'q': '', 'a': ''})
+            return self.page(page_faq(faq))
+        errors = validate_faq(faq)
+        if errors:
+            return self.page(page_faq(faq, errors=errors))
+        site['faq'] = faq
+        ok, out = save_json('site.json', site)
+        return self.page(page_faq(faq, saved=saved_block(ok, out)))
+
+    def post_trainers(self, form, action):
+        items = read_trainers(form)
+        if action == 'add':
+            items.append({'slug': next_slug(items), 'name': 'Новый тренер', 'role': 'Тренер',
+                          'order': (max([t['order'] for t in items]) + 1) if items else 1,
+                          'published': False})
+            return self.page(page_trainers(items))
+        errors = validate_trainers(items)
+        if errors:
+            return self.page(page_trainers(items, errors=errors))
+        ok, out = save_json('trainers.json', items)
+        return self.page(page_trainers(items, saved=saved_block(ok, out)))
+
+    def save_raw(self, form):
+        name = fget(form, 'file')
+        text = (form.get('text') or [''])[0]
+        if name not in FILES:
+            return self.send_text(400, 'нет такого файла')
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as e:
+            return self.page(page_raw(name, text, errors=['JSON невалиден: %s' % e]))
+        ok, out = save_json(name, data)
+        return self.page(page_raw(name, load_json_text(name), errors=[] if ok else [out[-800:]]))
+
+    def publish(self):
+        cmds = [['git', 'add', '-A'],
+                ['git', 'commit', '-m', 'Контент из админки'],
+                ['git', 'push', 'origin', 'HEAD']]
+        log = []
+        for cmd in cmds:
+            code, out = run(cmd)
+            log.append('$ ' + ' '.join(cmd) + '\n' + out.strip())
+            if code != 0 and cmd[1] != 'commit':
+                return self.page('<h1>Опубликовать</h1><div class="msg err">Ошибка:\n\n%s</div>'
+                                 '<div class="row"><a href="/">← назад</a></div>'
+                                 % esc(chr(10).join(log)))
+        if not PUSH:
+            log.append('PUSH=0 — в origin не отправляли')
+        return self.page('<h1>Опубликовано</h1><div class="msg ok">Изменения ушли в GitHub,'
+                         ' сайт обновится через минуту.\n\n%s</div>'
+                         '<div class="row"><a href="/">← назад</a></div>' % esc(chr(10).join(log)))
+
+
+def action_is_save(form):
+    return (fget(form, 'action') or 'save') == 'save'
+
+
+def load_json_text(name):
+    try:
+        with open(content_path(name), encoding='utf-8') as f:
+            return f.read()
+    except FileNotFoundError:
+        return '[]' if name == 'trainers.json' else '{}'
 
 
 def main():
@@ -182,7 +699,7 @@ def main():
     if not ADMIN_PASS:
         raise SystemExit('ADMIN_PASS не задан — сервер не запускаю')
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
-    print(f'админка: http://{args.host}:{args.port}  (repo: {REPO_DIR})')
+    print('админка: http://%s:%d  (repo: %s)' % (args.host, args.port, REPO_DIR))
     srv.serve_forever()
 
 
