@@ -505,6 +505,67 @@
   @media (max-width: 520px) { .why-grid { grid-template-columns: 1fr; } }
 
 
+
+  /* ---------- Мобильная версия: плотный ритм и своя сетка ---------- */
+  @media (max-width: 720px) {
+    section { padding: 48px 0; }
+
+    .sec-label { font-size: 11px; margin-bottom: 11px; }
+    .sec-title { font-size: 24px; line-height: 1.08; margin-bottom: 10px; }
+    .sec-sub { font-size: 15px; line-height: 1.5; max-width: none; }
+    .dir-title { font-size: 19px; }
+    .dir-desc { font-size: 14px; }
+    .coach-name { font-size: 15px; }
+    .price-amount { font-size: 38px; }
+    .price-label { font-size: 11px; }
+    .why-title { font-size: 16px; }
+    .faq-item summary { font-size: 16px; }
+    .c-card .c-text { font-size: 16px; }
+
+    /* сетки подтягиваем к заголовку, а не 44 px */
+    .dir-grid, .coach-grid, .price-grid, .why-grid, .faq-list, .contact-grid, .about-grid { margin-top: 20px; }
+
+    /* цены — столбиком: три тарифа видно сразу, это блок сравнения */
+    .price-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+      margin-inline: 0; padding: 0; overflow: visible;
+    }
+    .price-grid > * { flex: none; }
+    .price-card { padding: 22px 18px; }
+    .price-chip { top: -11px; left: 18px; }
+
+    /* первый экран: цены в нём дублируют блок абонементов */
+    .hero-facts { display: none; }
+    .hero-title { font-size: 30px; }
+    .hero-sub { font-size: 15px; }
+    .hero-in { gap: 22px; padding-block: 20px 28px; }
+
+    /* расписание: карточки по дням, все колонки видны без скролла */
+    .table-wrap { overflow: visible; border: 0; border-radius: 0; }
+    table.sched { display: block; min-width: 0; background: none; }
+    .sched caption { padding: 0 0 12px; }
+    .sched thead {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .sched tbody, .sched tr { display: block; }
+    .sched tr {
+      border: 1px solid var(--hairline); border-radius: var(--radius);
+      background: var(--surface); padding: 14px 16px; margin-bottom: 10px;
+    }
+    .sched th, .sched td { display: block; border: 0; padding: 0; text-align: left; }
+    .sched th:first-child, .sched td:first-child {
+      position: static; background: none; display: block; text-align: left;
+      font-size: 16px; font-weight: 700; margin-bottom: 8px;
+    }
+    .sched td { display: flex; justify-content: space-between; gap: 14px; padding: 3px 0; font-size: 14px; }
+    .sched td::before { content: attr(data-col); color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+    .sched-foot { margin-top: 14px; }
+
+    /* карта на телефоне бесполезна без маршрута: показываем только ссылку */
+    .map { min-height: 0; height: 180px; }
+  }
+
   /* ---------- Мобильные карусели: свайп вместо длинной страницы ---------- */
   @media (max-width: 720px) {
     .about-photos, .dir-grid, .coach-grid, .price-grid {
@@ -634,6 +695,15 @@
   .footer-logo .logo-mark { width: 9px; height: 9px; }
   .footer-note { color: var(--muted); font-size: 13px; }
 
+
+  /* Цены на телефоне — столбиком, поверх правила каруселей (оно ниже по файлу не помогает) */
+  @media (max-width: 720px) {
+    .price-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+      margin: 20px 0 0; padding: 0; overflow: visible;
+    }
+    .price-grid > * { flex: none; width: auto; }
+  }
 </style>
 </head>
 <body>
@@ -903,14 +973,7 @@
         <thead>
           <tr><th scope="col">День</th><th scope="col">Утро 7:00–10:00</th><th scope="col">Вечер 18:00–21:00</th><th scope="col">Дети</th></tr>
         </thead>
-        <tbody>
-          <tr><td>ПН</td><td>ОФП 7:30</td><td>Бокс 19:00</td><td>6–9 лет 17:30</td></tr>
-          <tr><td>ВТ</td><td>Свободный зал</td><td>Кикбоксинг 19:00</td><td>10–14 лет 18:30</td></tr>
-          <tr><td>СР</td><td>ОФП 7:30</td><td>ММА 20:00</td><td>6–9 лет 17:30</td></tr>
-          <tr><td>ЧТ</td><td>Свободный зал</td><td>Бокс 19:00</td><td>10–14 лет 18:30</td></tr>
-          <tr><td>ПТ</td><td>ОФП 7:30</td><td>Спарринги 19:00</td><td>—</td></tr>
-          <tr><td>СБ</td><td>Свободный зал</td><td>Общая тренировка 12:00</td><td>Все группы 11:00</td></tr>
-        </tbody>
+        <tbody><tr><td>ПН</td><td data-col="утро">ОФП 7:30</td><td data-col="вечер">Бокс 19:00</td><td data-col="дети">6–9 лет 17:30</td></tr><tr><td>ВТ</td><td data-col="утро">Свободный зал</td><td data-col="вечер">Кикбоксинг 19:00</td><td data-col="дети">10–14 лет 18:30</td></tr><tr><td>СР</td><td data-col="утро">ОФП 7:30</td><td data-col="вечер">ММА 20:00</td><td data-col="дети">6–9 лет 17:30</td></tr><tr><td>ЧТ</td><td data-col="утро">Свободный зал</td><td data-col="вечер">Бокс 19:00</td><td data-col="дети">10–14 лет 18:30</td></tr><tr><td>ПТ</td><td data-col="утро">ОФП 7:30</td><td data-col="вечер">Спарринги 19:00</td><td data-col="дети">—</td></tr><tr><td>СБ</td><td data-col="утро">Свободный зал</td><td data-col="вечер">Общая тренировка 12:00</td><td data-col="дети">Все группы 11:00</td></tr></tbody>
       </table>
     </div>
     <p class="sched-foot">Воскресенье — свободный зал по абонементу. Актуальное расписание уточняй по телефону.</p>
