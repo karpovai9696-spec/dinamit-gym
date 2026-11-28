@@ -472,6 +472,26 @@ def validate_texts(texts):
     return errors
 
 
+def normalize_schedule(schedule):
+    """Канонический порядок ключей: иначе no-op сохранение даёт ложный дифф."""
+    if not isinstance(schedule, dict):
+        return schedule
+    out = dict(schedule)
+    if isinstance(schedule.get('columns'), list):
+        out['columns'] = [
+            {'key': col.get('key', ''), 'title': col.get('title', '')}
+            if isinstance(col, dict) else col
+            for col in schedule['columns']
+        ]
+    if isinstance(schedule.get('days'), list):
+        out['days'] = [
+            {'day': day.get('day', ''), 'cells': list(day.get('cells') or [])}
+            if isinstance(day, dict) else day
+            for day in schedule['days']
+        ]
+    return out
+
+
 def validate_schedule(schedule):
     errors = []
     columns = (schedule or {}).get('columns') or []
@@ -1049,7 +1069,7 @@ class Handler(BaseHTTPRequestHandler):
             if not errors:
                 site['texts'] = dict(site.get('texts') or {}, **texts)
         if 'schedule' in body:
-            schedule = body.get('schedule') or {}
+            schedule = normalize_schedule(body.get('schedule') or {})
             errors += validate_schedule(schedule)
             if not errors:
                 site['schedule'] = schedule
@@ -1265,7 +1285,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def post_schedule(self, form):
         site = load_json('site.json', {})
-        schedule = read_schedule(form)
+        schedule = normalize_schedule(read_schedule(form))
         errors = validate_schedule(schedule)
         if errors:
             return self.page(page_schedule(schedule, errors=errors))

@@ -653,8 +653,8 @@ function collectSchedule() {
   let i = 0;
   while (card.querySelector(`[name="c${i}title"]`)) {
     columns.push({
-      title: card.querySelector(`[name="c${i}title"]`).value.trim(),
       key: card.querySelector(`[name="c${i}key"]`).value.trim(),
+      title: card.querySelector(`[name="c${i}title"]`).value.trim(),
     });
     i += 1;
   }
