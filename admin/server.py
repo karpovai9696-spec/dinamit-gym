@@ -129,7 +129,10 @@ def save_json(name, data):
     if os.path.isfile(path):
         with open(path, encoding='utf-8') as f:
             old = f.read()
-    text = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
+    # перевод строки в конце — как в файле: иначе каждое сохранение даёт
+    # ложный diff «No newline at end of file»
+    tail = '\n' if (old is not None and old.endswith('\n')) else ''
+    text = json.dumps(data, ensure_ascii=False, indent=2) + tail
     with open(path, 'w', encoding='utf-8') as f:
         f.write(text)
     code, out = run([sys.executable, 'build.py', '--apply'])

@@ -160,6 +160,21 @@ def main():
             code, body = get(path)
             check('GET %s — 200 и форма на месте' % path, code == 200 and needle in body, code)
 
+        # сохранение тех же значений не должно менять ни один байт
+        site_now = json.loads(read('content/site.json'))
+        same = site_now['contacts']
+        path = os.path.join(REPO, 'content', 'site.json')
+        before_bytes = open(path, 'rb').read()
+        code, body = post('/contacts', {
+            'action': 'save', 'phone': same['phone'], 'phoneDisplay': same['phoneDisplay'],
+            'city': same['city'], 'address': same['address'],
+            'addressShort': same['addressShort'], 'addressNote': same['addressNote'],
+            'hoursOpen': same['hoursOpen'], 'hoursClose': same['hoursClose'],
+            'since': str(same.get('since', ''))})
+        after_bytes = open(path, 'rb').read()
+        check('сохранение без изменений не трогает файл', before_bytes == after_bytes,
+              None if before_bytes == after_bytes else 'файл переписан')
+
         # контакты
         code, body = post('/contacts', {
             'action': 'save', 'phone': '79001234567', 'phoneDisplay': '+7 (900) 123-45-67',
