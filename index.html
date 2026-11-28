@@ -353,7 +353,34 @@
     border-radius: var(--radius); overflow: hidden;
     border: 1px solid var(--hairline); background: var(--surface);
   }
-  .hero-photo img {
+  .kin { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em; }
+  .kin b {
+    display: inline-block; font-weight: inherit;
+    animation: kin-rise .6s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 120ms);
+  }
+  @keyframes kin-rise { from { transform: translateY(115%); } to { transform: translateY(0); } }
+    .coach-photo img { filter: grayscale(1); transition: filter .45s ease, transform .45s ease; }
+  .coach-card:hover .coach-photo img { filter: grayscale(0); transform: scale(1.03); }
+    /* ---------- Бегущая строка ---------- */
+  .ticker {
+    background: var(--surface); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+    overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .ticker-in {
+    display: flex; width: max-content; gap: 0;
+    animation: ticker 34s linear infinite;
+  }
+  .ticker:hover .ticker-in { animation-play-state: paused; }
+  .ticker-in span {
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); padding: 14px 24px; white-space: nowrap;
+  }
+  .ticker-in span::after { content: '·'; margin-left: 24px; color: var(--accent-ink); }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  /* Бегущая строка — декор: при reduce просто не показываем, чтобы не было трёх рядов текста */
+    .hero-photo img {
     display: block; width: 100%; height: 100%; object-fit: cover; object-position: 42% 45%;
     color: transparent;
   }
@@ -471,6 +498,7 @@
   @media (max-width: 520px) { .why-grid { grid-template-columns: 1fr; } }
 
   /* ---------- Движение ---------- */
+  /* Анимации включены всегда: настройка prefers-reduced-motion намеренно игнорируется. */
   :root { --reveal-y: 22px; --reveal-t: .6s; }
   .reveal {
     transition: opacity var(--reveal-t) cubic-bezier(.22,.61,.36,1),
@@ -486,13 +514,7 @@
   .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: translateY(-3px); }
   /* При reduce убираем движение, но оставляем мягкое появление:
      сайт не «мёртвый», а вестибулярную нагрузку не создаёт. */
-  @media (prefers-reduced-motion: reduce) {
-    :root { --reveal-y: 0px; --reveal-t: .3s; }
-    html.js .reveal img { transform: none; }
-    .btn:hover, .btn:active, .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: none; }
-  }
-
-  /* ---------- Вопросы ---------- */
+    /* ---------- Вопросы ---------- */
   .faq-list { margin-top: 40px; border-top: 1px solid var(--hairline); }
   .faq-item { border-bottom: 1px solid var(--hairline); }
   .faq-item summary {
@@ -626,7 +648,7 @@
   <div class="container hero-in">
     <div class="hero-copy" data-stagger>
       <p class="hero-eyebrow">Казань · Ямашева, 71А · с 2004 года</p>
-      <h1 class="hero-title">Тренажёрный<br />зал на Ямашева</h1>
+      <h1 class="hero-title"><span class="kin"><b style="--i:0">Тренажёрный</b></span><br /><span class="kin"><b style="--i:1">зал</b></span> <span class="kin"><b style="--i:2">на</b></span> <span class="kin"><b style="--i:3">Ямашева</b></span></h1>
       <p class="hero-sub">Рамы, свободные веса и кардио. Первая тренировка — бесплатно, перчатки в аренду — 0 ₽.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#lead">Записаться на тренировку</a>
@@ -654,6 +676,14 @@
     </div>
   </div>
 </section>
+
+<!-- ==================== БЕГУЩАЯ СТРОКА ==================== -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-in">
+    <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
+    <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
+  </div>
+</div>
 
 <!-- ==================== 2. О ЗАЛЕ ==================== -->
 <section id="about">
