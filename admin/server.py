@@ -32,6 +32,7 @@ import io
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -64,6 +65,16 @@ AUTH_LOCK_AFTER = 8         # провалов подряд до блокиро�
 AUTH_LOCK_SECONDS = 900     # блокировка IP на 15 минут
 AUTH_TABLE = {}             # ip -> [провалов, блокировка до]
 AUTH_LOCK = threading.Lock()
+
+# внешний фронтенд может жить на GitHub Pages — API открываем только ему
+API_ORIGINS = [o.strip().rstrip('/') for o in
+               os.environ.get('API_ORIGINS',
+                              'https://karpovai9696-spec.github.io,'
+                              'http://127.0.0.1:8099,http://localhost:8099').split(',')
+               if o.strip()]
+API_TOKEN_TTL = 12 * 3600
+API_TOKENS = {}          # token -> срок
+API_LOCK = threading.Lock()
 
 SECURITY_HEADERS = {
     'Cache-Control': 'no-store',
@@ -710,6 +721,214 @@ class Handler(BaseHTTPRequestHandler):
         """Совместимость: True только при успешной проверке."""
         return self.auth_state() == 'ok'
 
+    def bearer_token(self):
+        head = self.headers.get('Authorization', '')
+        if head.startswith('Bearer '):
+            return head[7:].strip()
+        return ''
+
+    def token_ok(self, token):
+        now = time.time()
+        with API_LOCK:
+            expires = API_TOKENS.get(token)
+            if not expires:
+                return False
+            if expires < now:
+                API_TOKENS.pop(token, None)
+                return False
+            return True
+
+    def issue_token(self):
+        token = secrets.token_urlsafe(32)
+        with API_LOCK:
+            API_TOKENS[token] = time.time() + API_TOKEN_TTL
+        return token
+
+    def api_origin(self):
+        origin = self.headers.get('Origin') or ''
+        return origin if origin in API_ORIGINS else ''
+
+    def api_cors(self):
+        origin = self.api_origin()
+        if not origin:
+            return {}
+        return {
+            'Access-Control-Allow-Origin': origin,
+            'Vary': 'Origin',
+            'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+            'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+            'Access-Control-Max-Age': '600',
+        }
+
+    def api_send(self, code, payload):
+        data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+        self._start(code, 'application/json; charset=utf-8', len(data), self.api_cors())
+        self.wfile.write(data)
+
+    def login_attempt(self, password):
+        ip = self.client_ip()
+        now = time.time()
+        with AUTH_LOCK:
+            fails, until = AUTH_TABLE.get(ip, [0, 0])
+            if until > now:
+                return 'locked', int(until - now)
+            if hmac.compare_digest(password, ADMIN_PASS):
+                AUTH_TABLE.pop(ip, None)
+                return 'ok', 0
+            fails += 1
+            if fails >= AUTH_LOCK_AFTER:
+                AUTH_TABLE[ip] = [0, now + AUTH_LOCK_SECONDS]
+            else:
+                AUTH_TABLE[ip] = [fails, 0]
+        time.sleep(AUTH_FAIL_DELAY)
+        return 'denied', 0
+
+    def api_state(self):
+        site = load_json('site.json', {})
+        trainers = load_json('trainers.json', [])
+        photos = {t['slug']: photo_state(t['slug']) for t in trainers}
+        code, head = run(['git', 'rev-parse', '--short', 'HEAD'])
+        _, dirty = run(['git', 'status', '--porcelain'])
+        return {
+            'ok': True,
+            'site': {
+                'contacts': site.get('contacts') or {},
+                'prices': site.get('prices') or [],
+                'faq': site.get('faq') or [],
+            },
+            'trainers': trainers,
+            'photos': photos,
+            'repo': {
+                'head': head.strip(),
+                'dirty': bool(dirty.strip()),
+            },
+        }
+
+    def read_json_body(self, length):
+        raw = self.rfile.read(length) if length else b'{}'
+        try:
+            return json.loads(raw.decode('utf-8') or '{}'), None
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
+            return None, 'тело запроса не JSON: %s' % e
+
+    def api_get(self, path):
+        if path == '/api/health':
+            return self.api_send(200, {'ok': True, 'time': int(time.time()),
+                                       'port': self.server.server_address[1]})
+        if not self.token_ok(self.bearer_token()):
+            return self.api_send(401, {'ok': False, 'errors': ['нужен вход']})
+        if path == '/api/state':
+            return self.api_send(200, self.api_state())
+        return self.api_send(404, {'ok': False, 'errors': ['нет такого метода']})
+
+    def api_post(self, path, length, ctype):
+        if path == '/api/login':
+            body, err = self.read_json_body(length)
+            if err:
+                return self.api_send(400, {'ok': False, 'errors': [err]})
+            state, left = self.login_attempt(str(body.get('password') or ''))
+            if state == 'locked':
+                return self.api_send(429, {'ok': False, 'retry_after': left,
+                                           'errors': ['слишком много попыток, подожди %d мин'
+                                                      % max(1, left // 60)]})
+            if state != 'ok':
+                return self.api_send(401, {'ok': False, 'errors': ['неверный пароль']})
+            return self.api_send(200, {'ok': True, 'token': self.issue_token(),
+                                       'expires': int(time.time() + API_TOKEN_TTL)})
+
+        if not self.token_ok(self.bearer_token()):
+            return self.api_send(401, {'ok': False, 'errors': ['нужен вход']})
+
+        if path == '/api/site':
+            body, err = self.read_json_body(length)
+            if err:
+                return self.api_send(400, {'ok': False, 'errors': [err]})
+            return self.api_save_site(body)
+        if path == '/api/trainers':
+            body, err = self.read_json_body(length)
+            if err:
+                return self.api_send(400, {'ok': False, 'errors': [err]})
+            items = body.get('trainers') if isinstance(body, dict) else body
+            return self.api_save_trainers(items or [])
+        if path == '/api/photo':
+            return self.api_photo(length, ctype)
+        if path == '/api/publish':
+            return self.api_publish()
+        return self.api_send(404, {'ok': False, 'errors': ['нет такого метода']})
+
+    def api_save_site(self, body):
+        site = load_json('site.json', {})
+        errors = []
+        if 'contacts' in body:
+            c = dict(site.get('contacts') or {})
+            for key, value in (body.get('contacts') or {}).items():
+                c[key] = value if isinstance(value, str) else str(value)
+            errors += validate_contacts(c)
+            if not errors:
+                apply_contacts(site, c)
+        if 'prices' in body:
+            prices = body.get('prices') or []
+            errors += validate_prices(prices)
+            if not errors:
+                site['prices'] = prices
+        if 'faq' in body:
+            faq = body.get('faq') or []
+            errors += validate_faq(faq)
+            if not errors:
+                site['faq'] = faq
+        if errors:
+            return self.api_send(400, {'ok': False, 'errors': errors})
+        ok, out = save_json('site.json', site)
+        return self.api_send(200, {'ok': ok, 'output': out.strip()[-1200:], 'state': self.api_state()})
+
+    def api_save_trainers(self, items):
+        errors = validate_trainers(items)
+        if errors:
+            return self.api_send(400, {'ok': False, 'errors': errors})
+        ok, out = save_json('trainers.json', items)
+        return self.api_send(200, {'ok': ok, 'output': out.strip()[-1200:], 'state': self.api_state()})
+
+    def api_photo(self, length, ctype):
+        body = self.rfile.read(length)
+        m = re.search(r'boundary=([^;]+)', ctype)
+        if 'multipart/form-data' not in ctype or not m:
+            return self.api_send(400, {'ok': False, 'errors': ['нужен multipart/form-data']})
+        boundary = m.group(1).strip().strip('"').encode()
+        fields, files = parse_multipart(body, boundary)
+        trainers = load_json('trainers.json', [])
+        slug = (fields.get('slug') or '').strip()
+        if slug not in [t['slug'] for t in trainers]:
+            return self.api_send(400, {'ok': False, 'errors': ['нет такого тренера: %s' % slug]})
+        if 'photo' not in files or not files['photo'][1]:
+            return self.api_send(400, {'ok': False, 'errors': ['файл не выбран']})
+        info, err = save_photo(slug, files['photo'][1])
+        if err:
+            return self.api_send(400, {'ok': False, 'errors': [err]})
+        code, out = run([sys.executable, 'build.py', '--apply'])
+        payload = {
+            'ok': code == 0,
+            'photo': {'slug': slug, 'webp': info['webp'], 'jpg': info['jpg'], 'from': info['from']},
+            'output': out.strip()[-800:],
+            'state': self.api_state(),
+        }
+        return self.api_send(200, payload)
+
+    def api_publish(self):
+        cmds = [['git', 'add', '-A'],
+                ['git', 'commit', '-m', 'Контент из админки'],
+                ['git', 'push', 'origin', 'HEAD']]
+        log = []
+        for cmd in cmds:
+            code, out = run(cmd)
+            log.append('$ ' + ' '.join(cmd) + '\n' + out.strip())
+            if code != 0 and cmd[1] != 'commit':
+                return self.api_send(500, {'ok': False, 'errors': ['git push не прошёл'],
+                                           'output': '\n'.join(log)})
+        if not PUSH:
+            log.append('PUSH=0 — в origin не отправляли')
+        return self.api_send(200, {'ok': True, 'output': '\n'.join(log),
+                                   'state': self.api_state()})
+
     def check_auth(self):
         """Проверить доступ и, если нельзя, ответить 401/429. True — можно."""
         state = self.auth_state()
@@ -752,11 +971,21 @@ class Handler(BaseHTTPRequestHandler):
 
     # --- GET ---
 
+    def do_OPTIONS(self):
+        if not self.api_origin():
+            return self.send_text(403, 'origin не разрешён')
+        self.send_response(204)
+        for key, value in self.api_cors().items():
+            self.send_header(key, value)
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
     def do_GET(self):
+        url = urlparse(self.path)
+        if url.path.startswith('/api/'):
+            return self.api_get(url.path.rstrip('/'))
         if not self.check_auth():
             return
-        url = urlparse(self.path)
-        path = url.path.rstrip('/') or '/'
         if path == '/logout':
             return self.need_auth()
         if path == '/':
@@ -781,11 +1010,13 @@ class Handler(BaseHTTPRequestHandler):
     # --- POST ---
 
     def do_POST(self):
-        if not self.check_auth():
-            return
         length = int(self.headers.get('Content-Length') or 0)
         path = urlparse(self.path).path.rstrip('/') or '/'
         ctype = self.headers.get('Content-Type') or ''
+        if path.startswith('/api/'):
+            return self.api_post(path, length, ctype)
+        if not self.check_auth():
+            return
         if path == '/upload':
             return self.post_upload(length, ctype)
         form = parse_qs(self.rfile.read(length).decode('utf-8'), keep_blank_values=True)
