@@ -138,6 +138,281 @@ def render_faq(faq):
     return '\n'.join(FAQ_ITEM.format(q=esc(i['q']), a=esc(i['a'])) for i in faq)
 
 
+# ---------- брендинг: палитры, шрифты, логотип ----------
+
+PALETTES = {
+    'bone': {
+        'title': 'Тёплый уголь',
+        'note': 'Текущая база: тёплый графит и костяной, красный логотипа',
+        'dark': {
+            'bg': '#17130F', 'surface': '#241E1A', 'raised': '#3A322C', 'hairline': '#453C35',
+            'text': '#F6F4F0', 'muted': '#B3ABA4', 'accent': '#FF6A58', 'accent-ink': '#FF6A58',
+            'accent-hover': '#FF8676', 'accent-active': '#FFA396', 'on-accent': '#17130F',
+            'error': '#FF8A7A', 'text-soft': '#D8D1C9', 'placeholder': '#8A8580',
+            'field-border': '#7A736C', 'focus-ring': 'rgba(255, 106, 88, 0.22)',
+        },
+        'light': {
+            'bg': '#F6F4F0', 'surface': '#E2DED7', 'raised': '#D3CDC4', 'hairline': '#D3CDC4',
+            'text': '#17130F', 'muted': '#5A5652', 'accent': '#C0241C', 'accent-ink': '#A81F18',
+            'accent-hover': '#8E1B14', 'accent-active': '#74140F', 'on-accent': '#FFFFFF',
+            'error': '#A81F18', 'text-soft': '#3A322C', 'placeholder': '#5A5652',
+            'field-border': '#7A736C', 'focus-ring': 'rgba(192, 36, 28, 0.16)',
+        },
+    },
+    'graphite': {
+        'title': 'Графит',
+        'note': 'Нейтральный графит: база из договорённости с заказчиком',
+        'dark': {
+            'bg': '#171718', 'surface': '#212124', 'raised': '#2E2E32', 'hairline': '#3B3B40',
+            'text': '#F3F1EF', 'muted': '#A9A6A3', 'accent': '#FF5C4B', 'accent-ink': '#FF5C4B',
+            'accent-hover': '#FF7A6C', 'accent-active': '#FF9A8E', 'on-accent': '#171718',
+            'error': '#FF8A7A', 'text-soft': '#D5D1CD', 'placeholder': '#8A8784',
+            'field-border': '#6E6B68', 'focus-ring': 'rgba(255, 92, 75, 0.22)',
+        },
+        'light': {
+            'bg': '#F4F2EF', 'surface': '#FFFFFF', 'raised': '#E8E4DE', 'hairline': '#DAD5CE',
+            'text': '#1A1A1B', 'muted': '#57544F', 'accent': '#B8241C', 'accent-ink': '#9E1F18',
+            'accent-hover': '#8E1B14', 'accent-active': '#74140F', 'on-accent': '#FFFFFF',
+            'error': '#9E1F18', 'text-soft': '#3A3733', 'placeholder': '#57544F',
+            'field-border': '#7A736C', 'focus-ring': 'rgba(184, 36, 28, 0.16)',
+        },
+    },
+    'steel': {
+        'title': 'Сталь',
+        'note': 'Холодный графит с синевой, красный акцент логотипа',
+        'dark': {
+            'bg': '#12161A', 'surface': '#1A2026', 'raised': '#252D34', 'hairline': '#303A42',
+            'text': '#EEF2F4', 'muted': '#9BA7AE', 'accent': '#FF5340', 'accent-ink': '#FF5340',
+            'accent-hover': '#FF7566', 'accent-active': '#FF978A', 'on-accent': '#12161A',
+            'error': '#FF8A7A', 'text-soft': '#CED6DB', 'placeholder': '#7F8A91',
+            'field-border': '#63707A', 'focus-ring': 'rgba(255, 83, 64, 0.22)',
+        },
+        'light': {
+            'bg': '#EEF1F3', 'surface': '#FFFFFF', 'raised': '#DFE4E8', 'hairline': '#D2D9DE',
+            'text': '#12171B', 'muted': '#4E5960', 'accent': '#B3251C', 'accent-ink': '#99201A',
+            'accent-hover': '#8E1B14', 'accent-active': '#74140F', 'on-accent': '#FFFFFF',
+            'error': '#99201A', 'text-soft': '#333B41', 'placeholder': '#4E5960',
+            'field-border': '#7A8288', 'focus-ring': 'rgba(179, 37, 28, 0.16)',
+        },
+    },
+    'copper': {
+        'title': 'Медь',
+        'note': 'Тёплая тёмная база, терракотовый акцент вместо чистого красного',
+        'dark': {
+            'bg': '#1A1512', 'surface': '#241D18', 'raised': '#32271F', 'hairline': '#3E322A',
+            'text': '#F6EFE8', 'muted': '#B3A498', 'accent': '#F0653F', 'accent-ink': '#F0653F',
+            'accent-hover': '#F5805F', 'accent-active': '#F89B80', 'on-accent': '#1A1512',
+            'error': '#FF8A6F', 'text-soft': '#DCD1C6', 'placeholder': '#8A7A6C',
+            'field-border': '#6E5D4F', 'focus-ring': 'rgba(240, 101, 63, 0.22)',
+        },
+        'light': {
+            'bg': '#F5F0E9', 'surface': '#FFFFFF', 'raised': '#E9DFD3', 'hairline': '#D9CCBC',
+            'text': '#1F1914', 'muted': '#5C5046', 'accent': '#B94A26', 'accent-ink': '#9E3E1F',
+            'accent-hover': '#9E3E1F', 'accent-active': '#83331A', 'on-accent': '#FFFFFF',
+            'error': '#9E3E1F', 'text-soft': '#3B322B', 'placeholder': '#5C5046',
+            'field-border': '#8A7867', 'focus-ring': 'rgba(185, 74, 38, 0.16)',
+        },
+    },
+    'contrast': {
+        'title': 'Контраст',
+        'note': 'Почти чёрный и белый, максимально чистый красный логотипа',
+        'dark': {
+            'bg': '#0E0E0F', 'surface': '#171718', 'raised': '#232325', 'hairline': '#2E2E30',
+            'text': '#FFFFFF', 'muted': '#B4B4B6', 'accent': '#FF3B2E', 'accent-ink': '#FF3B2E',
+            'accent-hover': '#FF5A4E', 'accent-active': '#FF7A6F', 'on-accent': '#0E0E0F',
+            'error': '#FF5A4E', 'text-soft': '#DCDCDE', 'placeholder': '#8A8A8D',
+            'field-border': '#5C5C60', 'focus-ring': 'rgba(255, 59, 46, 0.24)',
+        },
+        'light': {
+            'bg': '#FFFFFF', 'surface': '#F4F4F4', 'raised': '#EBEBEB', 'hairline': '#DCDCDC',
+            'text': '#0E0E0F', 'muted': '#55555A', 'accent': '#CC1F15', 'accent-ink': '#B01A12',
+            'accent-hover': '#A81610', 'accent-active': '#8C120D', 'on-accent': '#FFFFFF',
+            'error': '#B01A12', 'text-soft': '#333338', 'placeholder': '#55555A',
+            'field-border': '#8A8A8D', 'focus-ring': 'rgba(204, 31, 21, 0.16)',
+        },
+    },
+}
+
+FONT_PRESETS = {
+    'sport': {'title': 'Спорт', 'display': 'Russo One', 'text': 'Golos Text',
+              'note': 'Заголовки — тяжёлый спортивный гротеск, текст — нейтральный'},
+    'strict': {'title': 'Строгий', 'display': 'Oswald', 'text': 'Inter',
+               'note': 'Узкий плакатный заголовок, современный текстовый'},
+    'geo': {'title': 'Геометрия', 'display': 'Unbounded', 'text': 'Manrope',
+            'note': 'Широкие геометричные заголовки, мягкий текст'},
+    'techno': {'title': 'Техно', 'display': 'Exo 2', 'text': 'Rubik',
+               'note': 'Футуристичные заголовки, плотный гротеск в тексте'},
+}
+
+MONO_FONT = 'JetBrains Mono'
+FONTS_MANIFEST = os.path.join(ROOT, 'assets', 'fonts', 'manifest.json')
+UNICODE_RANGES = {
+    'cyrillic': ('U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116'),
+    'latin': ('U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, '
+              'U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, '
+              'U+2193, U+2212, U+2215, U+FEFF, U+FFFD'),
+}
+
+
+def load_fonts_manifest():
+    with open(FONTS_MANIFEST, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def brand_ctx(site):
+    b = site.get('brand') or {}
+    palette_key = b.get('palette') or 'bone'
+    if palette_key not in PALETTES:
+        raise SystemExit('brand.palette: неизвестная палитра %r (есть: %s)'
+                         % (palette_key, ', '.join(PALETTES)))
+    font_key = b.get('fonts') or 'sport'
+    if font_key not in FONT_PRESETS:
+        raise SystemExit('brand.fonts: неизвестный набор шрифтов %r (есть: %s)'
+                         % (font_key, ', '.join(FONT_PRESETS)))
+    try:
+        height = int(b.get('logoHeight') or 40)
+    except (TypeError, ValueError):
+        raise SystemExit('brand.logoHeight: нужно число')
+    height = max(24, min(96, height))
+    return {
+        'palette': palette_key,
+        'palette_data': PALETTES[palette_key],
+        'fonts': font_key,
+        'fonts_data': FONT_PRESETS[font_key],
+        'logo_light': str(b.get('logoLight') or ''),
+        'logo_dark': str(b.get('logoDark') or ''),
+        'logo_w': int(b.get('logoW') or 0),
+        'logo_h': int(b.get('logoH') or 0),
+        'logo_height': height,
+        'show_name': bool(b.get('showName', True)),
+    }
+
+
+def rgba(hex_color, alpha):
+    h = hex_color.lstrip('#')
+    if len(h) == 3:
+        h = ''.join(c * 2 for c in h)
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return 'rgba(%d, %d, %d, %s)' % (r, g, b, alpha)
+
+
+TOKEN_ORDER = ['bg', 'surface', 'raised', 'hairline', 'text', 'muted', 'accent',
+               'accent-ink', 'accent-hover', 'accent-active', 'on-accent', 'error',
+               'text-soft', 'placeholder', 'field-border', 'focus-ring']
+
+
+def render_themecss(site):
+    x = brand_ctx(site)
+    dark = x['palette_data']['dark']
+    light = x['palette_data']['light']
+    fonts = x['fonts_data']
+
+    def block(tokens, scheme):
+        lines = ['  %s {' % (':root' if scheme == 'dark' else '[data-theme="light"]'),
+                 '    color-scheme: %s;' % scheme]
+        for key in TOKEN_ORDER:
+            lines.append('    --%s: %s;' % (key, tokens[key]))
+        lines.append('  }')
+        return '\n'.join(lines)
+
+    extra = [
+        '  :root {',
+        "    --font-display: '%s', 'Arial Narrow', sans-serif;" % fonts['display'],
+        "    --font-text: '%s', 'Segoe UI', sans-serif;" % fonts['text'],
+        "    --font-mono: '%s', 'Consolas', monospace;" % MONO_FONT,
+        '    --container: 1200px;',
+        '    --radius-sm: 2px; --radius: 12px; --radius-pill: 2px;',
+        '    --logo-height: %dpx;' % x['logo_height'],
+        '  }',
+        '  [data-theme="light"] .header { background: %s; }' % rgba(light['bg'], '0.92'),
+    ]
+    return '\n'.join([block(dark, 'dark'), '', block(light, 'light'), ''] + extra)
+
+
+def render_font_faces(site):
+    x = brand_ctx(site)
+    manifest = load_fonts_manifest()
+    families = []
+    for family in (x['fonts_data']['display'], x['fonts_data']['text'], MONO_FONT):
+        if family not in families:
+            families.append(family)
+    out = []
+    for family in families:
+        data = manifest.get(family)
+        if not data:
+            raise SystemExit('нет файлов шрифта %r в assets/fonts/manifest.json' % family)
+        weight = data['weights'].replace('..', ' ')
+        for item in data['files']:
+            rng = UNICODE_RANGES.get(item['subset'], '')
+            out.append(
+                "  @font-face {\n"
+                "    font-family: '%s';\n"
+                "    src: url('assets/fonts/%s') format('woff2');\n"
+                "    font-weight: %s;\n"
+                "    font-style: normal;\n"
+                "    font-display: swap;\n"
+                "    unicode-range: %s;\n"
+                "  }" % (family, item['file'], weight, rng))
+    return '\n'.join(out)
+
+
+def render_admin_fonts():
+    """Все шрифты для предпросмотра в админке (admin/fonts-admin.css)."""
+    manifest = load_fonts_manifest()
+    out = ['/* Админка: все шрифты для выбора. Сгенерировано build.py. */']
+    for family, data in manifest.items():
+        weight = data['weights'].replace('..', ' ')
+        for item in data['files']:
+            rng = UNICODE_RANGES.get(item['subset'], '')
+            out.append(
+                "@font-face {\n"
+                "  font-family: '%s';\n"
+                "  src: url('../assets/fonts/%s') format('woff2');\n"
+                "  font-weight: %s;\n"
+                "  font-style: normal;\n"
+                "  font-display: swap;\n"
+                "  unicode-range: %s;\n"
+                "}" % (family, item['file'], weight, rng))
+    return '\n'.join(out)
+
+
+def render_font_preload(site):
+    x = brand_ctx(site)
+    manifest = load_fonts_manifest()
+    links = []
+    for family in (x['fonts_data']['display'], x['fonts_data']['text']):
+        data = manifest.get(family)
+        if not data:
+            continue
+        cyr = next((f for f in data['files'] if f['subset'] == 'cyrillic'), data['files'][0])
+        links.append('  <link rel="preload" href="assets/fonts/%s" as="font" '
+                     'type="font/woff2" crossorigin />' % cyr['file'])
+    return '\n'.join(links)
+
+
+def render_logo(site, where='header'):
+    x = brand_ctx(site)
+    name = 'DYNAMITE GYM'
+    if not (x['logo_light'] or x['logo_dark']):
+        return '      <span class="logo-mark" aria-hidden="true"></span>\n' \
+               '      <span class="logo-text">%s</span>' % name
+    attrs = ''
+    if x['logo_w'] and x['logo_h']:
+        attrs = ' width="%d" height="%d"' % (x['logo_w'], x['logo_h'])
+    parts = []
+    if x['logo_dark']:
+        parts.append('<img class="logo-img logo-img--on-dark" src="%s" alt="%s"%s>'
+                     % (x['logo_dark'], name, attrs))
+    if x['logo_light']:
+        hidden = ' aria-hidden="true"' if x['logo_dark'] else ''
+        parts.append('<img class="logo-img logo-img--on-light" src="%s" alt="%s"%s%s>'
+                     % (x['logo_light'], name, attrs, hidden))
+    if x['show_name'] and where == 'header':
+        parts.append('<span class="logo-text">%s</span>' % name)
+    indent = '      '
+    return '\n'.join(indent + p for p in parts)
+
+
 def render_blocks(site):
     """Блоки-списки из site.json -> разметка для маркеров."""
     b = site.get('blocks') or {}
@@ -508,6 +783,11 @@ def main():
     out = replace_block(src, 'coaches', render_cards(trainers))
     out = replace_block(out, 'prices', render_prices(site.get('prices', [])))
     out = replace_block(out, 'faq', render_faq(site.get('faq', [])))
+    out = replace_block(out, 'fontpreload', render_font_preload(site))
+    out = replace_block(out, 'fontfaces', render_font_faces(site), style='js')
+    out = replace_block(out, 'themecss', render_themecss(site), style='js')
+    out = replace_block(out, 'logo', render_logo(site, 'header'))
+    out = replace_block(out, 'footerlogo', render_logo(site, 'footer'))
     for key, payload in render_blocks(site).items():
         out = replace_block(out, key, payload)
     for key, payload in render_schedule(site).items():
@@ -549,6 +829,16 @@ def main():
     else:
         print('dry run. Для записи добавь --apply')
     if args.apply:
+        admin_css = os.path.join(ROOT, 'admin', 'fonts-admin.css')
+        content = render_admin_fonts() + '\n'
+        old_css = ''
+        if os.path.isfile(admin_css):
+            with open(admin_css, encoding='utf-8') as f:
+                old_css = f.read()
+        if old_css != content:
+            with open(admin_css, 'w', encoding='utf-8') as f:
+                f.write(content)
+            print('admin/fonts-admin.css записан')
         print('итого страниц записано:', wrote)
     return 0
 

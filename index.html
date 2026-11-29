@@ -33,9 +33,10 @@
   })();
 </script>
 <link rel="canonical" href="https://karpovai9696-spec.github.io/dinamit-gym/" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<!--c:fontpreload:start-->
+  <link rel="preload" href="assets/fonts/russo-one-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/golos-text-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+<!--c:fontpreload:end-->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -157,55 +158,108 @@
 }
 </script>
 <style>
+  /*c:fontfaces:start*/
+  @font-face {
+    font-family: 'Russo One';
+    src: url('assets/fonts/russo-one-cyrillic.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+  @font-face {
+    font-family: 'Russo One';
+    src: url('assets/fonts/russo-one-latin.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'Golos Text';
+    src: url('assets/fonts/golos-text-cyrillic.woff2') format('woff2');
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+  @font-face {
+    font-family: 'Golos Text';
+    src: url('assets/fonts/golos-text-latin.woff2') format('woff2');
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url('assets/fonts/jetbrains-mono-cyrillic.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url('assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+/*c:fontfaces:end*/
   /* ============ ДИЗАЙН-СИСТЕМА «КОСТЯНОЙ + УГОЛЬНЫЙ + КРАСНЫЙ» (цвета логотипа) ============ */
+  /*c:themecss:start*/
   :root {
-    color-scheme: dark;      /* системные контролы и скроллбар в тёмной теме */
-    --bg: #17130F;          /* Ember — тёплый угольный, не «дырявит» экран */
-    --surface: #241E1A;     /* Coal — основная поверхность */
-    --raised: #3A322C;      /* Ash — приподнятые карточки на тёмном */
-    --hairline: #453C35;    /* линии и рамки */
-    --text: #F6F4F0;        /* Bone — тёплый костяной вместо чистого белого */
-    --muted: #B3ABA4;       /* второстепенный текст на тёмном, 8.2:1 */
-    --accent: #FF6A58;      /* на тёмном красный проваливается → светлый, 6.6:1 */
-    --accent-ink: #FF6A58;  /* тот же акцент для мелких подписей */
+    color-scheme: dark;
+    --bg: #17130F;
+    --surface: #241E1A;
+    --raised: #3A322C;
+    --hairline: #453C35;
+    --text: #F6F4F0;
+    --muted: #B3ABA4;
+    --accent: #FF6A58;
+    --accent-ink: #FF6A58;
     --accent-hover: #FF8676;
     --accent-active: #FFA396;
-    --on-accent: #17130F;   /* текст на акцентной кнопке: белый даёт 2.8:1 — нельзя */
+    --on-accent: #17130F;
     --error: #FF8A7A;
-    --font-display: 'Russo One', 'Arial Narrow', sans-serif;
-    --font-text: 'Golos Text', 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
-    --container: 1200px;
-    --radius-sm: 2px;       /* кнопки, поля, чипы, бейджи */
-    --radius: 12px;         /* карточки, фото, карта */
-    --radius-pill: 2px;     /* пилюль больше нет: прямоугольная геометрия */
-    --text-soft: #D8D1C9;   /* текст на карточках */
+    --text-soft: #D8D1C9;
     --placeholder: #8A8580;
-    --field-border: #7A736C;  /* 3.5:1 к фону поля — граница видна */
+    --field-border: #7A736C;
     --focus-ring: rgba(255, 106, 88, 0.22);
   }
 
-  /* ---------- Светлая тема: костяная база + красный акцент ---------- */
   [data-theme="light"] {
     color-scheme: light;
-    --bg: #F6F4F0;          /* Bone — основной фон */
-    --surface: #E2DED7;     /* Concrete — секции, карточки, поля */
-    --raised: #D3CDC4;      /* Slate — приподнятые карточки, линии */
+    --bg: #F6F4F0;
+    --surface: #E2DED7;
+    --raised: #D3CDC4;
     --hairline: #D3CDC4;
     --text: #17130F;
-    --muted: #5A5652;       /* 6.6:1 на Bone — вместо Steel, он только с 18px */
+    --muted: #5A5652;
     --accent: #C0241C;
-    --accent-ink: #A81F18;  /* мелкий акцентный текст: 5.5:1 даже на Concrete */
+    --accent-ink: #A81F18;
     --accent-hover: #8E1B14;
     --accent-active: #74140F;
-    --on-accent: #FFFFFF;   /* на #C0241C белый даёт 6.0:1 */
+    --on-accent: #FFFFFF;
     --error: #A81F18;
     --text-soft: #3A322C;
     --placeholder: #5A5652;
     --field-border: #7A736C;
     --focus-ring: rgba(192, 36, 28, 0.16);
   }
+
+  :root {
+    --font-display: 'Russo One', 'Arial Narrow', sans-serif;
+    --font-text: 'Golos Text', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+    --container: 1200px;
+    --radius-sm: 2px; --radius: 12px; --radius-pill: 2px;
+    --logo-height: 40px;
+  }
   [data-theme="light"] .header { background: rgba(246, 244, 240, 0.92); }
+/*c:themecss:end*/
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -247,6 +301,15 @@
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
   .logo-mark { width: 12px; height: 12px; background: var(--accent); border-radius: 3px; }
   .logo-text { font-family: var(--font-display); font-size: 17px; letter-spacing: 0.06em; }
+  .logo-img { height: var(--logo-height, 40px); width: auto; display: none; }
+  .logo-img--on-dark { display: block; }
+  [data-theme="light"] .logo-img--on-dark { display: none; }
+  [data-theme="light"] .logo-img--on-light { display: block; }
+  .footer-logo .logo-img { height: calc(var(--logo-height, 40px) * 0.7); }
+  .footer-logo .logo-img--on-dark { display: block; }
+  [data-theme="light"] .footer-logo .logo-img--on-dark { display: none; }
+  [data-theme="light"] .footer-logo .logo-img--on-light { display: block; }
+  @media (max-width: 720px) { .logo-img { height: calc(var(--logo-height, 40px) * 0.88); } }
   .nav { display: flex; gap: 28px; margin-left: auto; }
   .nav a {
     color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600;
@@ -571,14 +634,16 @@
     .about-photos, .dir-grid, .coach-grid, .price-grid {
       display: flex; flex-wrap: nowrap; gap: 12px;
       overflow-x: auto; overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      /* proximity, а не mandatory: лента не «прыгает» между карточками при свайпе */
+      scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth; scroll-padding-inline: 24px;
       margin-inline: -24px; padding: 0 24px 10px;
       scrollbar-width: none;
     }
     .about-photos::-webkit-scrollbar, .dir-grid::-webkit-scrollbar,
     .coach-grid::-webkit-scrollbar, .price-grid::-webkit-scrollbar { display: none; }
     .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * {
-      flex: 0 0 78%; scroll-snap-align: start;
+      flex: 0 0 78%; scroll-snap-align: start; scroll-snap-stop: normal;
     }
     .about-photos .ph-main { grid-column: auto; aspect-ratio: 16 / 10; }
     .price-grid { max-width: none; }
@@ -746,8 +811,10 @@
 <header class="header">
   <div class="container header-in">
     <a class="logo" href="#top">
+      <!--c:logo:start-->
       <span class="logo-mark" aria-hidden="true"></span>
       <span class="logo-text">DYNAMITE GYM</span>
+<!--c:logo:end-->
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#about">Зал</a>
@@ -1250,7 +1317,12 @@
 <!-- ==================== ФУТЕР ==================== -->
 <footer class="footer">
   <div class="container">
-    <div class="footer-logo"><span class="logo-mark" aria-hidden="true"></span>DYNAMITE GYM</div>
+    <div class="footer-logo">
+      <!--c:footerlogo:start-->
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span class="logo-text">DYNAMITE GYM</span>
+<!--c:footerlogo:end-->
+    </div>
     <p class="footer-note">Тренажёрный зал • Казань • © 2026</p>
   </div>
 </footer>

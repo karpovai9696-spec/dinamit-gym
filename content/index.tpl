@@ -33,9 +33,8 @@
   })();
 </script>
 <link rel="canonical" href="https://karpovai9696-spec.github.io/dinamit-gym/" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<!--c:fontpreload:start-->
+<!--c:fontpreload:end-->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -141,55 +140,11 @@
 }
 </script>
 <style>
+  /*c:fontfaces:start*/
+  /*c:fontfaces:end*/
   /* ============ ДИЗАЙН-СИСТЕМА «КОСТЯНОЙ + УГОЛЬНЫЙ + КРАСНЫЙ» (цвета логотипа) ============ */
-  :root {
-    color-scheme: dark;      /* системные контролы и скроллбар в тёмной теме */
-    --bg: #17130F;          /* Ember — тёплый угольный, не «дырявит» экран */
-    --surface: #241E1A;     /* Coal — основная поверхность */
-    --raised: #3A322C;      /* Ash — приподнятые карточки на тёмном */
-    --hairline: #453C35;    /* линии и рамки */
-    --text: #F6F4F0;        /* Bone — тёплый костяной вместо чистого белого */
-    --muted: #B3ABA4;       /* второстепенный текст на тёмном, 8.2:1 */
-    --accent: #FF6A58;      /* на тёмном красный проваливается → светлый, 6.6:1 */
-    --accent-ink: #FF6A58;  /* тот же акцент для мелких подписей */
-    --accent-hover: #FF8676;
-    --accent-active: #FFA396;
-    --on-accent: #17130F;   /* текст на акцентной кнопке: белый даёт 2.8:1 — нельзя */
-    --error: #FF8A7A;
-    --font-display: 'Russo One', 'Arial Narrow', sans-serif;
-    --font-text: 'Golos Text', 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
-    --container: 1200px;
-    --radius-sm: 2px;       /* кнопки, поля, чипы, бейджи */
-    --radius: 12px;         /* карточки, фото, карта */
-    --radius-pill: 2px;     /* пилюль больше нет: прямоугольная геометрия */
-    --text-soft: #D8D1C9;   /* текст на карточках */
-    --placeholder: #8A8580;
-    --field-border: #7A736C;  /* 3.5:1 к фону поля — граница видна */
-    --focus-ring: rgba(255, 106, 88, 0.22);
-  }
-
-  /* ---------- Светлая тема: костяная база + красный акцент ---------- */
-  [data-theme="light"] {
-    color-scheme: light;
-    --bg: #F6F4F0;          /* Bone — основной фон */
-    --surface: #E2DED7;     /* Concrete — секции, карточки, поля */
-    --raised: #D3CDC4;      /* Slate — приподнятые карточки, линии */
-    --hairline: #D3CDC4;
-    --text: #17130F;
-    --muted: #5A5652;       /* 6.6:1 на Bone — вместо Steel, он только с 18px */
-    --accent: #C0241C;
-    --accent-ink: #A81F18;  /* мелкий акцентный текст: 5.5:1 даже на Concrete */
-    --accent-hover: #8E1B14;
-    --accent-active: #74140F;
-    --on-accent: #FFFFFF;   /* на #C0241C белый даёт 6.0:1 */
-    --error: #A81F18;
-    --text-soft: #3A322C;
-    --placeholder: #5A5652;
-    --field-border: #7A736C;
-    --focus-ring: rgba(192, 36, 28, 0.16);
-  }
-  [data-theme="light"] .header { background: rgba(246, 244, 240, 0.92); }
+  /*c:themecss:start*/
+  /*c:themecss:end*/
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -231,6 +186,15 @@
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
   .logo-mark { width: 12px; height: 12px; background: var(--accent); border-radius: 3px; }
   .logo-text { font-family: var(--font-display); font-size: 17px; letter-spacing: 0.06em; }
+  .logo-img { height: var(--logo-height, 40px); width: auto; display: none; }
+  .logo-img--on-dark { display: block; }
+  [data-theme="light"] .logo-img--on-dark { display: none; }
+  [data-theme="light"] .logo-img--on-light { display: block; }
+  .footer-logo .logo-img { height: calc(var(--logo-height, 40px) * 0.7); }
+  .footer-logo .logo-img--on-dark { display: block; }
+  [data-theme="light"] .footer-logo .logo-img--on-dark { display: none; }
+  [data-theme="light"] .footer-logo .logo-img--on-light { display: block; }
+  @media (max-width: 720px) { .logo-img { height: calc(var(--logo-height, 40px) * 0.88); } }
   .nav { display: flex; gap: 28px; margin-left: auto; }
   .nav a {
     color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600;
@@ -555,14 +519,16 @@
     .about-photos, .dir-grid, .coach-grid, .price-grid {
       display: flex; flex-wrap: nowrap; gap: 12px;
       overflow-x: auto; overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      /* proximity, а не mandatory: лента не «прыгает» между карточками при свайпе */
+      scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth; scroll-padding-inline: 24px;
       margin-inline: -24px; padding: 0 24px 10px;
       scrollbar-width: none;
     }
     .about-photos::-webkit-scrollbar, .dir-grid::-webkit-scrollbar,
     .coach-grid::-webkit-scrollbar, .price-grid::-webkit-scrollbar { display: none; }
     .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * {
-      flex: 0 0 78%; scroll-snap-align: start;
+      flex: 0 0 78%; scroll-snap-align: start; scroll-snap-stop: normal;
     }
     .about-photos .ph-main { grid-column: auto; aspect-ratio: 16 / 10; }
     .price-grid { max-width: none; }
@@ -730,8 +696,8 @@
 <header class="header">
   <div class="container header-in">
     <a class="logo" href="#top">
-      <span class="logo-mark" aria-hidden="true"></span>
-      <span class="logo-text">DYNAMITE GYM</span>
+      <!--c:logo:start-->
+      <!--c:logo:end-->
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#about">Зал</a>
@@ -1123,7 +1089,10 @@
 <!-- ==================== ФУТЕР ==================== -->
 <footer class="footer">
   <div class="container">
-    <div class="footer-logo"><span class="logo-mark" aria-hidden="true"></span>DYNAMITE GYM</div>
+    <div class="footer-logo">
+      <!--c:footerlogo:start-->
+      <!--c:footerlogo:end-->
+    </div>
     <p class="footer-note">{{footer.note}}</p>
   </div>
 </footer>

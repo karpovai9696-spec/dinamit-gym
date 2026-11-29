@@ -2,3 +2,4 @@ node_modules/
 dist/
 shots/
 shoot*.js
+__pycache__/

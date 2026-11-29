@@ -41,7 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 
 try:
-    from PIL import Image, ImageOps
+    from PIL import Image, ImageChops, ImageOps
 except ImportError:  # на сервере Pillow есть; без него формы работают, фото — нет
     Image = ImageOps = None
 
@@ -50,6 +50,7 @@ ADMIN_PASS = os.environ.get('ADMIN_PASS', '')
 REPO_DIR = os.environ.get('REPO_DIR') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUSH = os.environ.get('PUSH', '1') != '0'
 CONTENT_DIR = os.path.join(REPO_DIR, 'content')
+BRAND_DIR = os.path.join(REPO_DIR, 'assets', 'brand')
 FILES = ('trainers.json', 'site.json')
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 CLOCK_RE = re.compile(r'^(\d{1,2}):(\d{2})$')
@@ -236,6 +237,67 @@ def photo_state(slug):
                 'version': int(os.path.getmtime(path)),
             }
     return state
+
+
+def save_logo(raw):
+    """Логотип: прозрачный фон, обрезка, два варианта под тёмную и светлую тему.
+
+    Красное оставляем как есть, тёмные части перекрашиваем: для тёмной темы —
+    в светлый, для светлой — в графит. Белый фон исходника становится прозрачным.
+    """
+    if Image is None:
+        return None, 'на сервере нет Pillow — логотип не обработать'
+    if not raw:
+        return None, 'файл не выбран'
+    if len(raw) > 8 * 1024 * 1024:
+        return None, 'файл больше 8 МБ'
+    try:
+        img = Image.open(io.BytesIO(raw))
+        img.load()
+    except Exception as e:
+        return None, 'это не картинка (%s)' % e
+    img = ImageOps.exif_transpose(img).convert('RGBA')
+
+    # белый/светлый фон -> прозрачность, если прозрачности в файле нет
+    if img.getchannel('A').getextrema()[0] == 255:
+        hsv = img.convert('RGB').convert('HSV')
+        sat = hsv.getchannel('S')
+        lum = img.convert('L')
+        colored = sat.point(lambda v: 255 if v > 40 else 0)
+        ink = ImageOps.invert(lum)
+        img.putalpha(ImageChops.lighter(colored, ink))
+
+    bbox = img.getchannel('A').getbbox()
+    if not bbox:
+        return None, 'на картинке только пустой фон'
+    img = img.crop(bbox)
+
+    if img.height > 240:
+        scale = 240 / img.height
+        img = img.resize((max(1, round(img.width * scale)), 240), Image.LANCZOS)
+
+    # маска «тёмные серые» части: их перекрашиваем
+    sat = img.convert('RGB').convert('HSV').getchannel('S')
+    lum = img.convert('L')
+    grey = sat.point(lambda v: 255 if v <= 45 else 0)
+    dark = lum.point(lambda v: 255 if v < 120 else 0)
+    mask = ImageChops.multiply(grey, dark)
+
+    os.makedirs(BRAND_DIR, exist_ok=True)
+
+    def variant(color, name):
+        out = img.copy()
+        paint = Image.new('RGBA', out.size, color + (255,))
+        out.paste(paint, mask=mask)
+        path = os.path.join(BRAND_DIR, name)
+        out.save(path, 'PNG')
+        return path
+
+    variant((23, 19, 15), 'logo-on-light.png')      # для светлой темы
+    variant((246, 244, 240), 'logo-on-dark.png')    # для тёмной темы
+    return {'w': img.width, 'h': img.height,
+            'light': 'assets/brand/logo-on-light.png',
+            'dark': 'assets/brand/logo-on-dark.png'}, None
 
 
 def save_photo(slug, raw):
@@ -457,6 +519,24 @@ def validate_blocks(blocks):
                 errors.append('%s: карточка %d без заголовка' % (BLOCK_LABELS[key], i))
             if not str(item.get('desc') or '').strip():
                 errors.append('%s: карточка %d без текста' % (BLOCK_LABELS[key], i))
+    return errors
+
+
+def validate_brand(brand):
+    errors = []
+    if not isinstance(brand, dict):
+        return ['Нет настроек оформления']
+    if not isinstance(brand.get('palette'), str) or not brand['palette']:
+        errors.append('Палитра: выбери одну из предложенных')
+    if not isinstance(brand.get('fonts'), str) or not brand['fonts']:
+        errors.append('Шрифты: выбери один из наборов')
+    height = brand.get('logoHeight')
+    if not isinstance(height, int) or not 24 <= height <= 96:
+        errors.append('Высота логотипа: число от 24 до 96')
+    for key in ('logoLight', 'logoDark'):
+        value = brand.get(key, '')
+        if value and not str(value).startswith('assets/brand/'):
+            errors.append('%s: путь должен быть в assets/brand/' % key)
     return errors
 
 
@@ -961,6 +1041,7 @@ class Handler(BaseHTTPRequestHandler):
             'site': {
                 'contacts': site.get('contacts') or {},
                 'texts': site.get('texts') or {},
+                'brand': site.get('brand') or {},
                 'blocks': site.get('blocks') or {},
                 'schedule': site.get('schedule') or {},
                 'prices': site.get('prices') or [],
@@ -981,7 +1062,28 @@ class Handler(BaseHTTPRequestHandler):
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
             return None, 'тело запроса не JSON: %s' % e
 
+    def api_options(self):
+        try:
+            sys.path.insert(0, REPO_DIR)
+            import build
+        except Exception as e:  # pragma: no cover
+            return self.api_send(500, {'ok': False, 'errors': ['не читаются настройки: %s' % e]})
+        palettes = [
+            {'key': key, 'title': data['title'], 'note': data['note'],
+             'dark': data['dark'], 'light': data['light']}
+            for key, data in build.PALETTES.items()
+        ]
+        fonts = [
+            {'key': key, 'title': data['title'], 'note': data['note'],
+             'display': data['display'], 'text': data['text']}
+            for key, data in build.FONT_PRESETS.items()
+        ]
+        return self.api_send(200, {'ok': True, 'palettes': palettes, 'fonts': fonts,
+                                   'logoHeight': [24, 96]})
+
     def api_get(self, path):
+        if path == '/api/options':
+            return self.api_options()
         if path.startswith('/api/photo/'):
             return self.api_photo_get(path[len('/api/photo/'):])
         if path == '/api/health':
@@ -1007,6 +1109,34 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(data)
                 return
         return self.api_send(404, {'ok': False, 'errors': ['фото нет']})
+
+    def api_logo(self, length, ctype):
+        body = self.rfile.read(length)
+        m = re.search(r'boundary=([^;]+)', ctype)
+        if 'multipart/form-data' not in ctype or not m:
+            return self.api_send(400, {'ok': False, 'errors': ['нужен multipart/form-data']})
+        boundary = m.group(1).strip().strip('"').encode()
+        _, files = parse_multipart(body, boundary)
+        if 'logo' not in files or not files['logo'][1]:
+            return self.api_send(400, {'ok': False, 'errors': ['файл не выбран']})
+        info, err = save_logo(files['logo'][1])
+        if err:
+            return self.api_send(400, {'ok': False, 'errors': [err]})
+        site = load_json('site.json', {})
+        brand = dict(site.get('brand') or {})
+        brand.update({
+            'logoLight': 'assets/brand/logo-on-light.png',
+            'logoDark': 'assets/brand/logo-on-dark.png',
+            'logoW': info['w'],
+            'logoH': info['h'],
+        })
+        brand.setdefault('logoHeight', 44)
+        site['brand'] = brand
+        ok, out = save_json('site.json', site)
+        return self.api_send(200 if ok else 500, {
+            'ok': ok, 'logo': info, 'output': out.strip()[-800:],
+            'state': self.api_state() if ok else None,
+        })
 
     def api_post(self, path, length, ctype):
         if path == '/api/login':
@@ -1037,6 +1167,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.api_send(400, {'ok': False, 'errors': [err]})
             items = body.get('trainers') if isinstance(body, dict) else body
             return self.api_save_trainers(items or [])
+        if path == '/api/logo':
+            return self.api_logo(length, ctype)
         if path == '/api/photo':
             return self.api_photo(length, ctype)
         if path == '/api/publish':
@@ -1058,6 +1190,13 @@ class Handler(BaseHTTPRequestHandler):
             errors += validate_prices(prices)
             if not errors:
                 site['prices'] = prices
+        if 'brand' in body:
+            brand = dict(site.get('brand') or {})
+            for key, value in (body.get('brand') or {}).items():
+                brand[key] = value
+            errors += validate_brand(brand)
+            if not errors:
+                site['brand'] = brand
         if 'blocks' in body:
             blocks = body.get('blocks') or {}
             errors += validate_blocks(blocks)

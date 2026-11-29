@@ -1,0 +1,164 @@
+{
+  "Russo One": {
+    "slug": "russo-one",
+    "weights": "400",
+    "files": [
+      {
+        "file": "russo-one-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400",
+        "bytes": 4492
+      },
+      {
+        "file": "russo-one-latin.woff2",
+        "subset": "latin",
+        "weights": "400",
+        "bytes": 7344
+      }
+    ]
+  },
+  "Golos Text": {
+    "slug": "golos-text",
+    "weights": "400..800",
+    "files": [
+      {
+        "file": "golos-text-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400..800",
+        "bytes": 22032
+      },
+      {
+        "file": "golos-text-latin.woff2",
+        "subset": "latin",
+        "weights": "400..800",
+        "bytes": 37916
+      }
+    ]
+  },
+  "Oswald": {
+    "slug": "oswald",
+    "weights": "400..700",
+    "files": [
+      {
+        "file": "oswald-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400..700",
+        "bytes": 11748
+      },
+      {
+        "file": "oswald-latin.woff2",
+        "subset": "latin",
+        "weights": "400..700",
+        "bytes": 21472
+      }
+    ]
+  },
+  "Inter": {
+    "slug": "inter",
+    "weights": "400..800",
+    "files": [
+      {
+        "file": "inter-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400..800",
+        "bytes": 18748
+      },
+      {
+        "file": "inter-latin.woff2",
+        "subset": "latin",
+        "weights": "400..800",
+        "bytes": 48256
+      }
+    ]
+  },
+  "Unbounded": {
+    "slug": "unbounded",
+    "weights": "400..800",
+    "files": [
+      {
+        "file": "unbounded-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400..800",
+        "bytes": 31424
+      },
+      {
+        "file": "unbounded-latin.woff2",
+        "subset": "latin",
+        "weights": "400..800",
+        "bytes": 50904
+      }
+    ]
+  },
+  "Manrope": {
+    "slug": "manrope",
+    "weights": "400..800",
+    "files": [
+      {
+        "file": "manrope-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400..800",
+        "bytes": 14352
+      },
+      {
+        "file": "manrope-latin.woff2",
+        "subset": "latin",
+        "weights": "400..800",
+        "bytes": 24532
+      }
+    ]
+  },
+  "Exo 2": {
+    "slug": "exo-2",
+    "weights": "400..800",
+    "files": [
+      {
+        "file": "exo-2-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400..800",
+        "bytes": 19596
+      },
+      {
+        "file": "exo-2-latin.woff2",
+        "subset": "latin",
+        "weights": "400..800",
+        "bytes": 40896
+      }
+    ]
+  },
+  "Rubik": {
+    "slug": "rubik",
+    "weights": "400..800",
+    "files": [
+      {
+        "file": "rubik-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400..800",
+        "bytes": 15112
+      },
+      {
+        "file": "rubik-latin.woff2",
+        "subset": "latin",
+        "weights": "400..800",
+        "bytes": 35348
+      }
+    ]
+  },
+  "JetBrains Mono": {
+    "slug": "jetbrains-mono",
+    "weights": "400..700",
+    "files": [
+      {
+        "file": "jetbrains-mono-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400..700",
+        "bytes": 8872
+      },
+      {
+        "file": "jetbrains-mono-latin.woff2",
+        "subset": "latin",
+        "weights": "400..700",
+        "bytes": 31432
+      }
+    ]
+  }
+}

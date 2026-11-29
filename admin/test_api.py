@@ -70,14 +70,14 @@ def request(method, path, data=None, headers=None, ctype=None, origin=ORIGIN):
         return e.code, payload, dict(e.headers)
 
 
-def multipart(path, fields, filename, content, headers):
+def multipart(path, fields, filename, content, headers, field='photo'):
     boundary = '----api' + uuid.uuid4().hex
     buf = io.BytesIO()
     for k, v in fields.items():
         buf.write(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n'
                    % (boundary, k, v)).encode())
-    buf.write(('--%s\r\nContent-Disposition: form-data; name="photo"; filename="%s"\r\n'
-               'Content-Type: image/jpeg\r\n\r\n' % (boundary, filename)).encode())
+    buf.write(('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\n'
+               'Content-Type: image/png\r\n\r\n' % (boundary, field, filename)).encode())
     buf.write(content)
     buf.write(('\r\n--%s--\r\n' % boundary).encode())
     req = urllib.request.Request(BASE + path, data=buf.getvalue(), method='POST',
@@ -98,6 +98,11 @@ def main():
     photos = {p: open(p, 'rb').read()
               for p in (os.path.join(REPO, 'assets', 'trainers', 't-10.webp'),
                         os.path.join(REPO, 'assets', 'trainers', 't-10.jpg'))}
+    logos = {}
+    for name in ('logo-on-light.png', 'logo-on-dark.png'):
+        path = os.path.join(REPO, 'assets', 'brand', name)
+        if os.path.exists(path):
+            logos[path] = open(path, 'rb').read()
 
     env = dict(os.environ, ADMIN_PASS=PASS, PUSH='0', REPO_DIR=REPO,
                API_ORIGINS=ORIGIN + ',http://127.0.0.1:8099')
@@ -173,6 +178,44 @@ def main():
         code, payload, _ = request('POST', '/api/site', {'texts': texts}, headers=auth)
         check('тексты сохраняются без изменений', code == 200 and payload['ok'],
               payload.get('errors'))
+        code, options, _ = request('GET', '/api/options', headers=auth)
+        check('оформление: 5 палитр и 4 набора шрифтов',
+              code == 200 and len(options['palettes']) == 5 and len(options['fonts']) == 4,
+              {'palettes': len(options.get('palettes') or []), 'fonts': len(options.get('fonts') or [])})
+        check('оформление: у палитр есть цвета для тёмной и светлой темы',
+              all(p['dark'].get('bg') and p['light'].get('bg') for p in options['palettes']))
+
+        brand = state['site'].get('brand') or {}
+        check('оформление: brand в state', brand.get('palette') and brand.get('fonts'), brand)
+        code, payload, _ = request('POST', '/api/site', {'brand': dict(brand, palette='graphite')},
+                                   headers=auth)
+        index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
+        check('оформление: смена палитры пересобирает CSS',
+              code == 200 and payload['ok'] and '#171718' in index_html
+              and "font-family: 'Russo One'" in index_html, payload.get('errors'))
+        code, payload, _ = request('POST', '/api/site', {'brand': dict(brand, logoHeight=200)},
+                                   headers=auth)
+        check('оформление: высота логотипа вне 24–96 — 400', code == 400, payload.get('errors'))
+        request('POST', '/api/site', {'brand': brand}, headers=auth)
+
+        # загрузка логотипа
+        from PIL import Image as _Image
+        logo_buf = io.BytesIO()
+        logo_img = _Image.new('RGB', (400, 300), (255, 255, 255))
+        for x in range(120, 280):
+            for y in range(80, 220):
+                logo_img.putpixel((x, y), (200, 30, 20) if (x // 20 + y // 20) % 2 else (20, 20, 20))
+        logo_img.save(logo_buf, 'PNG')
+        code, payload = multipart('/api/logo', {}, 'logo.png', logo_buf.getvalue(), auth,
+                                  field='logo')
+        check('логотип: загружен и разложен на два варианта',
+              code == 200 and payload['ok'] and payload['logo']['w'] > 0, payload.get('errors'))
+        check('логотип: файлы на месте',
+              all(os.path.exists(os.path.join(REPO, 'assets', 'brand', n))
+                  for n in ('logo-on-light.png', 'logo-on-dark.png')))
+        index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
+        check('логотип: попал в шапку', 'logo-img--on-dark' in index_html)
+
         blocks = state['site'].get('blocks') or {}
         check('блоки в state: строка, факты, карточки',
               len(blocks.get('ticker') or []) == 8 and len(blocks.get('about') or []) == 4
@@ -235,6 +278,8 @@ def main():
         for path, data in backup.items():
             open(path, 'wb').write(data)
         for path, data in photos.items():
+            open(path, 'wb').write(data)
+        for path, data in logos.items():
             open(path, 'wb').write(data)
         subprocess.run([PY, 'build.py', '--apply'], cwd=REPO, capture_output=True)
 

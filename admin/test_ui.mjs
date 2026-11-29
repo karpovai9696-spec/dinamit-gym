@@ -196,7 +196,7 @@ try {
     (await evalJs(`document.getElementById('loginPassword').value`)) === '');
 
   const tabs = await evalJs(`Array.from(document.querySelectorAll('#tabs [data-tab]')).map(b => b.dataset.tab)`);
-  check('восемь вкладок', Array.isArray(tabs) && tabs.length === 8, tabs);
+  check('девять вкладок', Array.isArray(tabs) && tabs.length === 9, tabs);
   check('есть вкладка расписания', Array.isArray(tabs) && tabs.includes('schedule'), tabs);
 
   check('админка в светлой теме (фон #F6F4F0)',
@@ -241,6 +241,44 @@ try {
   await sleep(300);
   check('блоки: удаление возвращает четыре',
     (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 4);
+
+  // оформление
+  await evalJs(`document.querySelector('#tabs [data-tab="brand"]').click()`);
+  await sleep(1200);
+  check('оформление: пять цветовых схем',
+    (await evalJs(`document.querySelectorAll('#view input[name="palette"]').length`)) === 5);
+  check('оформление: четыре набора шрифтов',
+    (await evalJs(`document.querySelectorAll('#view input[name="fonts"]').length`)) === 4);
+  check('оформление: есть загрузка логотипа',
+    !!(await evalJs(`document.querySelector('[data-logo-input]')`)));
+  const fontLoaded = await evalJs(`(async () => {
+    try { await document.fonts.load("16px 'Russo One'", 'ДИНАМИТ'); } catch (e) {}
+    return document.fonts.check("16px 'Russo One'", 'ДИНАМИТ');
+  })()`);
+  check('оформление: шрифты реально загружены', fontLoaded === true, fontLoaded);
+  const currentPalette = await evalJs(`(() => {
+    const el = document.querySelector('#view input[name="palette"]:checked');
+    return el ? el.value : '';
+  })()`);
+  await evalJs(`(() => {
+    const el = document.querySelector('#view input[name="palette"][value="graphite"]');
+    el.checked = true;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('[data-save="brand"]').click();
+  })()`);
+  await sleep(3000);
+  const paletteAfter = await evalJs(`app.data.site.brand.palette`);
+  check('оформление: палитра сохраняется', paletteAfter === 'graphite', paletteAfter);
+  if (currentPalette) {
+    await evalJs(`(() => {
+      const el = document.querySelector('#view input[name="palette"][value="${currentPalette}"]');
+      el.checked = true;
+      document.querySelector('[data-save="brand"]').click();
+    })()`);
+    await sleep(3000);
+    check('оформление: вернули исходную палитру',
+      (await evalJs(`app.data.site.brand.palette`)) === currentPalette);
+  }
 
   // тексты
   await evalJs(`document.querySelector('#tabs [data-tab="texts"]').click()`);

@@ -23,6 +23,7 @@ const TABS = [
   ['contacts', 'Контакты'],
   ['texts', 'Тексты'],
   ['blocks', 'Блоки'],
+  ['brand', 'Оформление'],
   ['schedule', 'Расписание'],
   ['prices', 'Цены'],
   ['faq', 'Вопросы'],
@@ -175,6 +176,7 @@ function render() {
     contacts: renderContacts,
     texts: renderTexts,
     blocks: renderBlocks,
+    brand: renderBrand,
     schedule: renderSchedule,
     prices: renderPrices,
     faq: renderFaq,
@@ -424,6 +426,134 @@ function renderBlocks(data) {
     <div class="row"><button class="btn accent" data-save="blocks">Сохранить блоки</button></div>
     <div id="out-blocks"></div>
   </div>`;
+}
+
+/* ---------- оформление: палитры, шрифты, логотип ---------- */
+
+function renderBrand(data) {
+  const b = data.site.brand || {};
+  const options = app.options || { palettes: [], fonts: [] };
+  const swatchKeys = ['bg', 'surface', 'accent', 'text'];
+
+  const palettes = options.palettes.map((p) => `
+    <label class="brand-card${b.palette === p.key ? ' is-on' : ''}">
+      <input type="radio" name="palette" value="${esc(p.key)}" data-brand
+        ${b.palette === p.key ? 'checked' : ''}>
+      <span class="swatches">${swatchKeys.map((k) => `
+        <span style="background:${esc((p.dark || {})[k] || '#000')}"></span>`).join('')}
+        <span style="background:${esc((p.light || {})['bg'] || '#fff')};border-color:#bbb"></span>
+      </span>
+      <b>${esc(p.title)}</b>
+      <span class="hint small">${esc(p.note)}</span>
+    </label>`).join('');
+
+  const fonts = options.fonts.map((f) => `
+    <label class="brand-card${b.fonts === f.key ? ' is-on' : ''}">
+      <input type="radio" name="fonts" value="${esc(f.key)}" data-brand
+        ${b.fonts === f.key ? 'checked' : ''}>
+      <span class="font-sample" style="font-family:'${esc(f.display)}',sans-serif">ДИНАМИТ</span>
+      <span class="font-sample-text" style="font-family:'${esc(f.text)}',sans-serif">
+        Фитнес-центр на Ямашева, 71А — первая тренировка бесплатно</span>
+      <b>${esc(f.title)}</b>
+      <span class="hint small">${esc(f.note)}</span>
+    </label>`).join('');
+
+  const hasLogo = !!(b.logoLight || b.logoDark);
+  const logoBlock = hasLogo ? `
+    <div class="logo-preview">
+      <figure><img src="../${esc(b.logoDark || b.logoLight)}" alt=""><figcaption>на тёмной теме</figcaption></figure>
+      <figure class="on-light"><img src="../${esc(b.logoLight || b.logoDark)}" alt=""><figcaption>на светлой теме</figcaption></figure>
+    </div>` : `<p class="hint">Сейчас в шапке текстовый логотип. Загрузите файл — и появится картинка.</p>`;
+
+  return `<div class="card">
+    <h1>Оформление</h1>
+    <p class="hint">Цветовая схема, набор шрифтов и логотип. Меняется весь сайт сразу,
+      страницы тренеров тоже.</p>
+
+    <h2>Логотип</h2>
+    ${logoBlock}
+    <label class="field"><span>Загрузить логотип (PNG или JPG, лучше PNG с прозрачным фоном)</span>
+      <input type="file" accept="image/png,image/jpeg,image/webp" data-logo-input></label>
+    <div class="row">
+      <button class="btn" data-logo-upload>Загрузить логотип</button>
+      <button class="btn ghost" data-logo-remove ${hasLogo ? '' : 'disabled'}>Убрать логотип</button>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <label class="field"><span>Высота в шапке, px</span>
+        <input type="number" name="logoHeight" min="24" max="96" data-brand
+          value="${esc(b.logoHeight || 44)}"></label>
+      <label class="check" style="align-self:end;margin-bottom:14px">
+        <input type="checkbox" name="showName" data-brand ${b.showName === false ? '' : 'checked'}>
+        Показывать название рядом с логотипом</label>
+    </div>
+
+    <h2>Цветовая схема</h2>
+    <div class="brand-grid">${palettes}</div>
+
+    <h2>Шрифты</h2>
+    <div class="brand-grid brand-grid--fonts">${fonts}</div>
+
+    <div class="row"><button class="btn accent" data-save="brand">Сохранить оформление</button></div>
+    <div id="out-brand"></div>
+  </div>`;
+}
+
+function collectBrand() {
+  const card = document.querySelector('#view .card');
+  const checked = (name) => {
+    const el = card.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  };
+  const height = parseInt(card.querySelector('[name="logoHeight"]').value, 10);
+  const brand = app.data.site.brand || {};
+  return {
+    palette: checked('palette'),
+    fonts: checked('fonts'),
+    logoHeight: Number.isFinite(height) ? height : 44,
+    showName: card.querySelector('[name="showName"]').checked,
+    logoLight: brand.logoLight || '',
+    logoDark: brand.logoDark || '',
+  };
+}
+
+async function saveBrand() {
+  const brand = collectBrand();
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { brand } });
+    app.data = res.state;
+    toast('Оформление сохранено');
+    render();
+    showOutput('#out-brand', res.ok, res.output);
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
+}
+
+async function uploadLogo(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return toast('Сначала выбери файл', true);
+  if (file.size > 8 * 1024 * 1024) return toast('Файл больше 8 МБ', true);
+  const form = new FormData();
+  form.append('logo', file);
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/logo', { method: 'POST', form });
+    app.data = res.state;
+    toast('Логотип обновлён');
+    render();
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
+}
+
+async function removeLogo() {
+  const brand = collectBrand();
+  brand.logoLight = '';
+  brand.logoDark = '';
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { brand } });
+    app.data = res.state;
+    toast('Логотип убран, в шапке снова текст');
+    render();
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
 /* ---------- расписание ---------- */
@@ -897,11 +1027,18 @@ function bind() {
     if (confirm('Отправить изменения в GitHub? Сайт обновится примерно через минуту.')) publish();
   });
 
-  $('#tabs').addEventListener('click', (event) => {
+  $('#tabs').addEventListener('click', async (event) => {
     const btn = event.target.closest('[data-tab]');
     if (!btn) return;
     app.tab = btn.dataset.tab;
     renderTabs();
+    if (app.tab === 'brand' && !app.options) {
+      try {
+        app.options = await apiCall('/api/options');
+      } catch (e) {
+        toast('Не получил список схем: ' + e.message, true);
+      }
+    }
     render();
   });
 
@@ -913,6 +1050,7 @@ function bind() {
       if (kind === 'schedule') saveSchedule();
       if (kind === 'texts') saveTexts();
       if (kind === 'blocks') saveBlocks();
+      if (kind === 'brand') saveBrand();
       if (kind === 'prices') savePrices();
       if (kind === 'faq') saveFaq();
       if (kind === 'trainers') saveTrainers();
@@ -983,6 +1121,16 @@ function bind() {
         app.data.trainers = trainers;
         render();
       }
+      return;
+    }
+    const logoUpload = event.target.closest('[data-logo-upload]');
+    if (logoUpload) {
+      const input = document.querySelector('[data-logo-input]');
+      uploadLogo(input);
+      return;
+    }
+    if (event.target.closest('[data-logo-remove]')) {
+      removeLogo();
       return;
     }
     const blockAdd = event.target.closest('[data-block-add]');
