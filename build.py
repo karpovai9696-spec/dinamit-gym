@@ -232,6 +232,54 @@ PALETTES = {
             'field-border': '#8A8A8D', 'focus-ring': 'rgba(204, 31, 21, 0.16)',
         },
     },
+    'graphite-scarlet': {
+        'title': 'Графит и алый',
+        'note': 'Глубокий нейтральный графит, алый логотипа без розового оттенка',
+        'base': {
+            'dark': {'bg': '#121417', 'surface': '#1B1E22', 'text': '#F2F3F4', 'accent': '#C03328'},
+            'light': {'bg': '#F2F2F0', 'surface': '#FFFFFF', 'text': '#16181A', 'accent': '#A8251B'},
+        },
+    },
+    'steel-north': {
+        'title': 'Стальной север',
+        'note': 'Синий графит как холодная сталь, тёплый красный акцент',
+        'base': {
+            'dark': {'bg': '#0E1620', 'surface': '#16202B', 'text': '#EDF1F5', 'accent': '#D03F29'},
+            'light': {'bg': '#EAF0F5', 'surface': '#FFFFFF', 'text': '#10171E', 'accent': '#A6291D'},
+        },
+    },
+    'khaki-brick': {
+        'title': 'Хаки и кирпич',
+        'note': 'Оливковый уголь, кирпичный акцент — характер бокс-клуба',
+        'base': {
+            'dark': {'bg': '#141710', 'surface': '#1D2118', 'text': '#F0F2EA', 'accent': '#C04C31'},
+            'light': {'bg': '#F2F1E8', 'surface': '#FFFFFF', 'text': '#181A13', 'accent': '#9E3A24'},
+        },
+    },
+    'bone-light': {
+        'title': 'Костяная база',
+        'note': 'Светлая тема как основная: бумажный фон, тёплый красный',
+        'base': {
+            'dark': {'bg': '#1A1714', 'surface': '#241F1B', 'text': '#F5F1EC', 'accent': '#C9482F'},
+            'light': {'bg': '#FAF7F2', 'surface': '#FFFFFF', 'text': '#1B1714', 'accent': '#A93220'},
+        },
+    },
+    'charcoal-copper': {
+        'title': 'Уголь и медь',
+        'note': 'Тёплый уголь и медный акцент — спокойнее и дороже',
+        'base': {
+            'dark': {'bg': '#17140F', 'surface': '#211C16', 'text': '#F4EFE7', 'accent': '#C8621F'},
+            'light': {'bg': '#F6F1E8', 'surface': '#FFFFFF', 'text': '#1C1710', 'accent': '#9C4A12'},
+        },
+    },
+    'contrast-plus': {
+        'title': 'Контраст плюс',
+        'note': 'Почти чёрная база, чистый красный, максимум контраста',
+        'base': {
+            'dark': {'bg': '#0B0B0C', 'surface': '#141416', 'text': '#FFFFFF', 'accent': '#D62A20'},
+            'light': {'bg': '#FFFFFF', 'surface': '#F5F5F5', 'text': '#0B0B0C', 'accent': '#C41B10'},
+        },
+    },
 }
 
 FONT_PRESETS = {
@@ -377,7 +425,7 @@ def best_on(color):
     return dark if contrast_ratio(dark, color) >= contrast_ratio(light, color) else light
 
 
-def tokens_from_base(base, scheme='dark'):
+def tokens_from_base(base, scheme='dark', min_accent=4.5):
     """Собрать полный набор токенов из четырёх базовых цветов темы.
 
     base: {bg, surface, text, accent}. Производные оттенки считаются смешением,
@@ -393,7 +441,7 @@ def tokens_from_base(base, scheme='dark'):
         hex_to_rgb(value)
 
     is_dark = luminance(bg) < 0.35
-    accent = ensure_contrast(accent, bg, 4.5)
+    accent = ensure_contrast(accent, bg, min_accent)
     text = ensure_contrast(text, bg, 7.0)
     on_accent = best_on(accent)
     accent_ink = ensure_contrast(accent, surface, 4.5)
@@ -504,7 +552,12 @@ def tokens_for(site, key, scheme):
     if key not in PALETTES:
         raise SystemExit('brand: неизвестная палитра %r (есть: %s, custom, preset:<id>)'
                          % (key, ', '.join(PALETTES)))
-    return {k: PALETTES[key][scheme][k] for k in TOKEN_ORDER}
+    data = PALETTES[key]
+    if 'base' in data:
+        # Схема задана четырьмя цветами: акцент держим глубоким (3:1), текст
+        # на кнопке подбираем по контрасту
+        return tokens_from_base(data['base'][scheme], scheme, min_accent=3.0)
+    return {k: data[scheme][k] for k in TOKEN_ORDER}
 
 
 def resolve_palette(site):

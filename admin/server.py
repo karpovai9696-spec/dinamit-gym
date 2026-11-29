@@ -1184,9 +1184,15 @@ class Handler(BaseHTTPRequestHandler):
             build = _build_module()
         except Exception as e:  # pragma: no cover
             return self.api_send(500, {'ok': False, 'errors': ['не читаются настройки: %s' % e]})
+        def palette_tokens_l(data, scheme):
+            if 'base' in data:
+                return build.tokens_from_base(data['base'][scheme], scheme, min_accent=3.0)
+            return data[scheme]
+
         palettes = [
             {'key': key, 'title': data['title'], 'note': data['note'],
-             'dark': data['dark'], 'light': data['light']}
+             'dark': palette_tokens_l(data, 'dark'),
+             'light': palette_tokens_l(data, 'light')}
             for key, data in build.PALETTES.items()
         ]
         fonts = [
