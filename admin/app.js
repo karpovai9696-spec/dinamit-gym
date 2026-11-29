@@ -1148,6 +1148,24 @@ function renderTrainers(data) {
       ${field('Порядок', 'order', t.order, 'number', '', true)}
       ${field('Адрес страницы', 'slug', t.slug, 'text', 'латиница, например t-11', true)}
     </div>
+    <p class="hint small">Ниже — то, что видно на странице тренера. Пустые поля
+      просто не показываются: можно заполнять постепенно.</p>
+    <div class="grid2">
+      ${field('Подпись над именем', 'tier', t.tier, 'text', 'например «Эксперт тренажёрного зала»')}
+      ${field('Опыт работы', 'experience', t.experience, 'text', 'например «7 лет»')}
+    </div>
+    ${field('Образование', 'education', t.education, 'text', 'например «Высшее, КФУ»')}
+    ${field('Направления', 'profile', (t.profile || []).join(', '), 'text',
+      'через запятую, например: Тренажёрный зал, Бокс — по ним работает фильтр на главной')}
+    ${field('Специализации', 'specializations', (t.specializations || []).join('\n'),
+      'area', 'по одной на строку: набор массы, жиросжигание, реабилитация')}
+    ${field('Биография', 'bio', t.bio, 'area',
+      '2–4 абзаца через пустую строку: опыт, подход, с чем работаете')}
+    <p class="hint small">Отзывы: по одному на строку, формат
+      <code>Имя | дата | оценка | текст</code>. Оценку можно не указывать — будет 5.</p>
+    ${field('Отзывы', 'reviews', (t.reviews || []).map((r) =>
+      [r.name, r.date, r.rating, r.text].filter((x) => x !== undefined && x !== '').join(' | ')).join('\n'),
+      'area', 'Имя | 12.11.2026 | 5 | Тренировки дают результат')}
     <label class="check"><input type="checkbox" name="published" data-item${t.published === false ? '' : ' checked'}>
       На сайте</label>
   </div>`).join('');
@@ -1316,10 +1334,33 @@ function collectTrainers() {
   return Array.from(document.querySelectorAll('[data-trainer]')).map((item) => {
     const v = readItem(item);
     const order = parseInt(v.order, 10);
+    const asList = (raw) => String(raw || '')
+      .split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
+    const reviews = String(v.reviews || '').split('\n')
+      .map((line) => line.trim()).filter(Boolean)
+      .map((line) => {
+        const parts = line.split('|').map((s) => s.trim());
+        const rating = Number.parseInt(parts[2], 10);
+        return {
+          name: parts[0] || 'Клиент',
+          date: parts[1] || '',
+          rating: Number.isFinite(rating) ? rating : 5,
+          text: parts.slice(3).join(' | ') || (parts[2] && !Number.isFinite(rating) ? parts[2] : ''),
+        };
+      })
+      .filter((r) => r.text && r.text.length > 2);
     return {
       slug: v.slug || '',
       name: v.name || '',
       role: v.role || 'Тренер',
+      tier: String(v.tier || '').trim(),
+      experience: String(v.experience || '').trim(),
+      education: String(v.education || '').trim(),
+      profile: asList(v.profile),
+      specializations: String(v.specializations || '').split('\n')
+        .map((s) => s.trim()).filter(Boolean),
+      bio: String(v.bio || '').trim(),
+      reviews,
       order: Number.isFinite(order) ? order : 999,
       published: !!v.published,
     };

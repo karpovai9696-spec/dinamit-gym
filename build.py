@@ -39,7 +39,7 @@ TRAINER_TPL = os.path.join(CONTENT, 'trainer-page.tpl')
 TRAINER_PAGE_RE = re.compile(r'^trainer-([a-z0-9]+(?:-[a-z0-9]+)*)\.html$')
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
-CARD = '''      <article class="coach-card">
+CARD = '''      <article class="coach-card" data-slug="{slug}" data-profile="{profile}">
         <a class="coach-link" href="trainer-{slug}.html">
         <div class="coach-photo"><img src="assets/trainers/{slug}.webp" alt="{name} — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/{slug}.jpg'"></div>
         <div class="coach-body">
@@ -107,6 +107,7 @@ def render_cards(trainers):
             slug=html.escape(t['slug'], quote=True),
             name=html.escape(t['name']),
             role=html.escape(t.get('role', 'Тренер')),
+            profile=html.escape(', '.join(str(p).strip() for p in (t.get('profile') or [])), quote=True),
         )
         for t in items
     )
@@ -1139,20 +1140,176 @@ def js_string(value):
                 .replace('&', '\\u0026'))
 
 
-def trainer_values(t, x):
-    """Значения для content/trainer-page.tpl: тренер + контакты."""
+def trainer_extra(t):
+    """Необязательные поля карточки тренера: списки и текст с проверкой."""
+    def as_list(value, label):
+        if value in (None, ''):
+            return []
+        if not isinstance(value, list):
+            raise SystemExit('trainers.json: %s у %r должен быть списком'
+                             % (label, t.get('slug')))
+        items = []
+        for item in value:
+            text = str(item).strip()
+            if not text:
+                continue
+            if len(text) > 120:
+                raise SystemExit('trainers.json: %s у %r — строка длиннее 120 символов'
+                                 % (label, t.get('slug')))
+            items.append(text)
+        return items
+
+    profile = as_list(t.get('profile'), 'profile')
+    specs = as_list(t.get('specializations'), 'specializations')
+    bio = str(t.get('bio') or '').strip()
+    if len(bio) > 4000:
+        raise SystemExit('trainers.json: bio у %r длиннее 4000 символов' % t.get('slug'))
+    reviews = []
+    for item in t.get('reviews') or []:
+        if not isinstance(item, dict):
+            raise SystemExit('trainers.json: отзыв у %r должен быть объектом' % t.get('slug'))
+        text = str(item.get('text') or '').strip()
+        if not text:
+            continue
+        rating = item.get('rating') or 5
+        try:
+            rating = int(rating)
+        except (TypeError, ValueError):
+            raise SystemExit('trainers.json: оценка отзыва у %r — число 1..5' % t.get('slug'))
+        if not 1 <= rating <= 5:
+            raise SystemExit('trainers.json: оценка отзыва у %r вне 1..5' % t.get('slug'))
+        reviews.append({
+            'name': str(item.get('name') or 'Клиент').strip()[:60],
+            'date': str(item.get('date') or '').strip()[:20],
+            'rating': rating,
+            'text': text[:1500],
+        })
+    return {
+        'profile': profile,
+        'specs': specs,
+        'bio': bio,
+        'tier': str(t.get('tier') or '').strip()[:80],
+        'experience': str(t.get('experience') or '').strip()[:60],
+        'education': str(t.get('education') or '').strip()[:200],
+        'reviews': reviews,
+    }
+
+
+def trainer_sections(t, x):
+    """HTML-блоки страницы тренера: только заполненные."""
+    extra = trainer_extra(t)
+    facts = []
+    if extra['experience']:
+        facts.append(('Опыт работы', esc(extra['experience'])))
+    if extra['education']:
+        facts.append(('Образование', esc(extra['education'])))
+    if extra['profile']:
+        facts.append(('Направление', ', '.join(esc(p) for p in extra['profile'])))
+    facts.append(('Клуб', '%s · %s' % (esc(x['city']), esc(x['address']))))
+    facts_html = '<dl class="facts">' + ''.join(
+        '<div class="fact"><dt>%s</dt><dd>%s</dd></div>' % item for item in facts) + '</dl>'
+
+    bio_html = ''
+    if extra['bio']:
+        paragraphs = [p.strip() for p in re.split(r'\n\s*\n', extra['bio']) if p.strip()]
+        body = ''.join('<p>%s</p>' % esc(p).replace('\n', '<br />') for p in paragraphs)
+        bio_html = '<section class="bio"><h2>Биография</h2>%s</section>' % body
+
+    profile_html = ''
+    if extra['profile']:
+        profile_html = ('<section class="profile"><h2>Профиль</h2>'
+                        + '<div class="chips">'
+                        + ''.join('<span class="chip">%s</span>' % esc(p) for p in extra['profile'])
+                        + '</div></section>')
+
+    spec_html = ''
+    if extra['specs']:
+        spec_html = ('<section class="specs"><h2>Специализация</h2><ul class="list">'
+                     + ''.join('<li>%s</li>' % esc(s) for s in extra['specs'])
+                     + '</ul></section>')
+
+    reviews_html = ''
+    if extra['reviews']:
+        cards = []
+        for item in extra['reviews']:
+            stars = '<span class="stars" aria-label="Оценка %d из 5">%s</span>' % (
+                item['rating'], '★' * item['rating'])
+            date = ('<span class="review-date">%s</span>' % esc(item['date'])) if item['date'] else ''
+            cards.append('<div class="review"><div class="review-head">'
+                         '<span class="review-name">%s</span>%s%s</div><p>%s</p></div>'
+                         % (esc(item['name']), stars, date, esc(item['text'])))
+        reviews_html = ('<section class="reviews-block"><h2>Отзывы о тренере</h2>'
+                        '<div class="reviews">' + ''.join(cards) + '</div></section>')
+    return extra, {
+        'factsHtml': facts_html,
+        'bioSection': bio_html,
+        'profileSection': profile_html,
+        'specSection': spec_html,
+        'reviewsSection': reviews_html,
+    }
+
+
+def trainer_values(t, x, site):
+    """Значения для content/trainer-page.tpl: тренер + контакты + тема."""
+    extra, sections = trainer_sections(t, x)
+    brand = brand_ctx(site)
+    role = extra['tier'] or str(t.get('role') or 'Тренер')
+    bio_short = re.sub(r'\s+', ' ', extra['bio'])[:160].strip()
+    meta = ('%s — тренер Dynamite Gym на Ямашева, 71А в Казани. %s'
+            % (t['name'], bio_short or 'Записаться на тренировку: ' + x['display']))
+    if extra['profile']:
+        meta = '%s · %s' % (meta, ', '.join(extra['profile']))
+    person = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        'name': t['name'],
+        'jobTitle': role,
+        'image': 'https://karpovai9696-spec.github.io/dinamit-gym/assets/trainers/%s.webp' % t['slug'],
+        'url': 'https://karpovai9696-spec.github.io/dinamit-gym/trainer-%s.html' % t['slug'],
+        'worksFor': {
+            '@type': 'HealthClub',
+            'name': 'Dynamite Gym',
+            'telephone': x['schemaPhone'],
+            'address': {'@type': 'PostalAddress', 'streetAddress': schema_street(x),
+                        'addressLocality': 'Казань', 'addressCountry': 'RU'},
+        },
+    }
+    if extra['experience']:
+        person['description'] = 'Опыт работы: %s' % extra['experience']
+    if extra['specs']:
+        person['knowsAbout'] = extra['specs']
+    breadcrumbs = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Главная',
+             'item': 'https://karpovai9696-spec.github.io/dinamit-gym/'},
+            {'@type': 'ListItem', 'position': 2, 'name': 'Тренеры',
+             'item': 'https://karpovai9696-spec.github.io/dinamit-gym/#coaches'},
+            {'@type': 'ListItem', 'position': 3, 'name': t['name'],
+             'item': 'https://karpovai9696-spec.github.io/dinamit-gym/trainer-%s.html' % t['slug']},
+        ],
+    }
     values = {
         'name': esc(t['name']),
-        'role': esc(t.get('role', 'Тренер')),
         'slug': html.escape(t['slug'], quote=True),
+        'tierLine': esc(role),
+        'metaDescription': esc(meta),
+        'ogDescription': esc(meta[:190]),
         'phoneDisplay': esc(x['display']),
         'phoneHref': x['href'],
-        'schemaPhone': x['schemaPhone'],
-        'street': esc(schema_street(x)),
-        'jsonName': js_string(t['name']),
-        'jsonStreet': js_string(schema_street(x)),
+        'whatsapp': x['wa'],
+        'addressFull': '%s, %s' % (esc(x['city']), esc(x['address'])),
+        'hoursLine': esc(x['hoursShort'].lower()),
         'footer': esc('Dynamite Gym · %s, %s · ежедневно %s' % (x['city'], x['address'], x['hours'])),
+        'logo': render_logo(site, 'header'),
+        'fontpreload': render_font_preload(site),
+        'fontfaces': render_font_faces(site),
+        'themecss': render_themecss(site),
+        'personLd': json_ld(person),
+        'breadcrumbsLd': json_ld(breadcrumbs),
     }
+    values.update(sections)
     return values
 
 
@@ -1168,7 +1325,7 @@ def render_trainer_pages(trainers, site):
         slug = str(t.get('slug', '')).strip()
         if not SLUG_RE.match(slug):
             raise SystemExit('trainers.json: slug %r не годится для имени файла' % slug)
-        text = tpl.substitute(trainer_values(t, x))
+        text = tpl.substitute(trainer_values(t, x, site))
         m = re.search(r'<script type="application/ld\+json">(.*?)</script>', text, re.S)
         if m:
             try:

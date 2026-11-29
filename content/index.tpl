@@ -391,6 +391,15 @@
   @media (max-width: 560px) { .dir-grid { grid-template-columns: 1fr; } }
 
   /* ---------- Тренеры ---------- */
+  .coach-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .coach-filter { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em;
+    text-transform: uppercase; padding: 8px 12px; cursor: pointer; color: var(--text);
+    background: none; border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+  .coach-filter:hover { border-color: var(--muted); }
+  .coach-filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .coach-card[hidden] { display: none; }
+  .lead-trainer { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent);
+    background: var(--surface); color: var(--text-soft); font-size: 14px; }
   .coach-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 14px; margin-top: 44px;
@@ -889,6 +898,8 @@
     <h2 class="sec-title">{{coaches.title}}</h2>
     <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
     <p class="sec-sub">{{coaches.sub}}</p>
+    <div class="coach-filters" id="coachFilters" role="group"
+      aria-label="Фильтр тренеров по направлению" hidden></div>
     <div class="coach-grid" data-stagger>
       <!--c:coaches:start-->
       <article class="coach-card">
@@ -1044,6 +1055,7 @@
           <span class="err-msg" id="fPhoneErr" role="alert">Введите телефон полностью</span>
         </div>
         </div>
+        <p class="lead-trainer" id="leadTrainerNote" hidden></p>
         <div class="field">
           <label for="inDir">{{lead.dirLabel}}</label>
           <select id="inDir">
@@ -1216,20 +1228,57 @@
   }
 
   // Счётчик ленты тренеров: «3 / 10» при горизонтальном свайпе
+  // Фильтр тренеров по направлению (профиль лежит в data-profile карточки)
+  const coachGrid = document.querySelector('.coach-grid')
+  const filtersBox = document.getElementById('coachFilters')
+  if (coachGrid && filtersBox) {
+    const cards = [...coachGrid.querySelectorAll('.coach-card')]
+    const profiles = [...new Set(cards.flatMap((card) => (card.dataset.profile || '')
+      .split(',').map((s) => s.trim()).filter(Boolean)))]
+    if (profiles.length > 1) {
+      const makeBtn = (label, value) => {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = 'coach-filter'
+        btn.textContent = label
+        btn.dataset.filter = value
+        btn.setAttribute('aria-pressed', String(value === ''))
+        btn.addEventListener('click', () => {
+          filtersBox.querySelectorAll('.coach-filter').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn))
+          })
+          cards.forEach((card) => {
+            const own = (card.dataset.profile || '').split(',').map((s) => s.trim())
+            card.hidden = Boolean(value) && !own.includes(value)
+          })
+          coachGrid.scrollTo({ left: 0, behavior: 'instant' })
+          document.dispatchEvent(new Event('coachfilter'))
+        })
+        return btn
+      }
+      filtersBox.append(makeBtn('Все', ''))
+      profiles.forEach((name) => filtersBox.append(makeBtn(name, name)))
+      filtersBox.hidden = false
+    }
+  }
+
   const rail = document.querySelector('.coach-grid')
   const railCount = document.getElementById('coachCount')
   if (rail && railCount) {
     let ticking = false
     const update = () => {
       ticking = false
-      const step = rail.scrollWidth / rail.children.length
-      const idx = Math.min(rail.children.length, Math.round(rail.scrollLeft / step) + 1)
-      railCount.textContent = idx + ' / ' + rail.children.length
+      const visible = [...rail.children].filter((el) => !el.hidden)
+      if (!visible.length) { railCount.textContent = '0 / 0'; return }
+      const step = rail.scrollWidth / visible.length
+      const idx = Math.min(visible.length, Math.round(rail.scrollLeft / step) + 1)
+      railCount.textContent = idx + ' / ' + visible.length
     }
     rail.addEventListener('scroll', () => {
       if (!ticking) { ticking = true; requestAnimationFrame(update) }
     }, { passive: true })
     update()
+    document.addEventListener('coachfilter', update)
   }
 
   // Нижняя панель: видна, пока «Записаться» из первого экрана не в кадре
@@ -1264,6 +1313,20 @@
       cookieBar.hidden = true
       document.body.classList.remove('cookie-open')
     })
+  }
+
+  // Переход с страницы тренера: ?trainer=<slug> — подсказываем, к кому запись
+  const trainerSlug = new URLSearchParams(location.search).get('trainer')
+  let trainerName = ''
+  if (trainerSlug) {
+    const card = document.querySelector('.coach-card[data-slug="' + trainerSlug + '"]')
+    const nameEl = card && card.querySelector('.coach-name')
+    trainerName = nameEl ? nameEl.textContent.trim() : ''
+    const note = document.getElementById('leadTrainerNote')
+    if (note && trainerName) {
+      note.hidden = false
+      note.textContent = 'Запись к тренеру: ' + trainerName
+    }
   }
 
   const form = document.getElementById('leadForm')
@@ -1332,6 +1395,7 @@
 
     lastText = 'Заявка с сайта «Динамит»\nИмя: ' + name.value.trim() +
       '\nТелефон: ' + phone.value.trim() + '\nНаправление: ' + dir.value +
+      (trainerName ? '\nТренер: ' + trainerName : '') +
       '\nСогласие на обработку персональных данных: да'
 
     if (!ENDPOINT) {

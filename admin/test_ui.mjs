@@ -560,6 +560,10 @@ try {
 
   // тренеры
   await evalJs(`document.querySelector('#tabs [data-tab="trainers"]').click()`);
+  await sleep(500);
+  check('тренеры: поля опыта, образования и биографии',
+    (await evalJs(`document.querySelectorAll('#view [name="experience"], #view [name="education"], #view [name="bio"], #view [name="profile"], #view [name="specializations"], #view [name="reviews"]').length`)) >= 6,
+    await evalJs(`document.querySelectorAll('#view [name="experience"]').length`));
   await sleep(400);
   check('тренеры: десять карточек', (await evalJs(`document.querySelectorAll('[data-trainer]').length`)) === 10);
   check('тренеры: галочка «на сайте» стоит',

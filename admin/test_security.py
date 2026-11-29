@@ -60,9 +60,9 @@ check('json_ld экранирует <, >, &', '<' not in ld and '>' not in ld an
 
 # 4. тренеры: имя и роль экранируются на страницах
 x = build.contact_ctx(site)
-values = build.trainer_values({'name': XSS, 'role': '" onmouseover="x', 'slug': 't-01'}, x)
+values = build.trainer_values({'name': XSS, 'role': '" onmouseover="x', 'slug': 't-01'}, x, site)
 check('тренер: имя экранировано', '&lt;script&gt;' in values['name'])
-check('тренер: роль не рвёт атрибут', 'onmouseover="x' not in values['role'])
+check('тренер: роль не рвёт атрибут', 'onmouseover="x' not in values['tierLine'])
 
 # 5. логотип: путь и высота не ломают разметку
 evil = json.loads(json.dumps(site))

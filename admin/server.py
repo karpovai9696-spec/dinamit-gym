@@ -733,6 +733,44 @@ def validate_trainers(items):
         elif t['slug'] in seen:
             errors.append('Адрес страницы «%s» повторяется' % t['slug'])
         seen.add(t['slug'])
+        for key, label in (('tier', 'Подпись над именем'), ('experience', 'Опыт работы'),
+                           ('education', 'Образование')):
+            value = t.get(key)
+            if value is not None and not isinstance(value, str):
+                errors.append('Тренер %d: «%s» должен быть строкой' % (i, label))
+            elif isinstance(value, str) and len(value) > 200:
+                errors.append('Тренер %d: «%s» длиннее 200 символов' % (i, label))
+        for key, label in (('profile', 'Направления'), ('specializations', 'Специализации')):
+            value = t.get(key)
+            if value is None:
+                continue
+            if not isinstance(value, list):
+                errors.append('Тренер %d: «%s» — список' % (i, label))
+                continue
+            for item in value:
+                if not isinstance(item, str) or not item.strip():
+                    errors.append('Тренер %d: «%s» — непустые строки' % (i, label))
+                elif len(item) > 120:
+                    errors.append('Тренер %d: «%s» — строка длиннее 120 символов' % (i, label))
+        bio = t.get('bio')
+        if bio is not None:
+            if not isinstance(bio, str):
+                errors.append('Тренер %d: биография должна быть текстом' % i)
+            elif len(bio) > 4000:
+                errors.append('Тренер %d: биография длиннее 4000 символов' % i)
+        reviews = t.get('reviews')
+        if reviews is not None:
+            if not isinstance(reviews, list):
+                errors.append('Тренер %d: отзывы — список' % i)
+            else:
+                for item in reviews:
+                    if not isinstance(item, dict) or not str(item.get('text') or '').strip():
+                        errors.append('Тренер %d: у отзыва нет текста' % i)
+                        break
+                    rating = item.get('rating')
+                    if rating is not None and (not isinstance(rating, int) or not 1 <= rating <= 5):
+                        errors.append('Тренер %d: оценка отзыва — целое 1..5' % i)
+                        break
     return errors
 
 

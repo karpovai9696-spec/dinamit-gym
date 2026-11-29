@@ -456,6 +456,37 @@ def main():
         check('документы: без оператора — 400', code == 400, bad.get('errors'))
         request('POST', '/api/site', {'legal': legal_state}, headers=auth)
 
+        trainer_extra = {
+            'tier': 'Эксперт тренажёрного зала', 'experience': '9 лет',
+            'education': 'Высшее, тестовый вуз',
+            'profile': ['Тренажёрный зал'], 'specializations': ['Набор массы', 'Жиросжигание'],
+            'bio': 'Первый абзац биографии.\n\nВторой абзац биографии.',
+        }
+        trainers_now = request('GET', '/api/state', headers=auth)[1]['trainers']
+        patched = []
+        for item in trainers_now:
+            copy = dict(item)
+            if copy['slug'] == 't-01':
+                copy.update(trainer_extra)
+            patched.append(copy)
+        code, payload, _ = request('POST', '/api/trainers', {'trainers': patched}, headers=auth)
+        page = open(os.path.join(REPO, 'trainer-t-01.html'), encoding='utf-8').read()
+        check('тренер: новые поля попадают на страницу',
+              payload['ok'] and 'Эксперт тренажёрного зала' in page
+              and 'Высшее, тестовый вуз' in page and 'Первый абзац биографии' in page
+              and 'Набор массы' in page, payload.get('errors'))
+        check('тренер: кнопка записи к нему',
+              'index.html?trainer=t-01#lead' in page)
+        check('тренер: страница следует палитре сайта', '--bg:' in page and '#17130F' in page)
+        broken = [dict(x) for x in patched]
+        for item in broken:
+            if item['slug'] == 't-01':
+                item['profile'] = 'Тренажёрный зал'
+        code, bad, _ = request('POST', '/api/trainers', {'trainers': broken}, headers=auth)
+        check('тренер: profile строкой — 400', code == 400, bad.get('errors'))
+        code, payload, _ = request('POST', '/api/trainers', {'trainers': trainers_now}, headers=auth)
+        check('тренер: откат к исходным данным', code == 200 and payload['ok'], payload.get('errors'))
+
         code, payload = multipart('/api/photo', {'slug': '../hack'}, 'p.jpg', buf.getvalue(), auth)
         check('фото: неизвестный тренер — 400', code == 400, code)
     finally:
