@@ -522,14 +522,35 @@ def validate_blocks(blocks):
     return errors
 
 
+HEX_RE = re.compile(r'^#[0-9A-Fa-f]{6}$')
+
+
 def validate_brand(brand):
     errors = []
     if not isinstance(brand, dict):
         return ['Нет настроек оформления']
     if not isinstance(brand.get('palette'), str) or not brand['palette']:
-        errors.append('Палитра: выбери одну из предложенных')
+        errors.append('Палитра: выбери схему или свою')
+    if brand.get('palette') == 'custom':
+        custom = brand.get('custom') or {}
+        for key, label in (('bg', 'Фон'), ('surface', 'Поверхность'),
+                           ('text', 'Текст'), ('accent', 'Акцент')):
+            value = custom.get(key)
+            if value and not HEX_RE.match(str(value)):
+                errors.append('Своя палитра, %s: нужен цвет вида #1A1A1B' % label)
     if not isinstance(brand.get('fonts'), str) or not brand['fonts']:
-        errors.append('Шрифты: выбери один из наборов')
+        errors.append('Шрифты: выбери набор или свои')
+    if brand.get('fonts') == 'custom':
+        try:
+            catalog = {item['family'] for item in _build_module().font_catalog()}
+        except Exception:
+            catalog = set()
+        for key, label in (('displayFont', 'заголовков'), ('textFont', 'текста')):
+            value = brand.get(key)
+            if not value:
+                errors.append('Свой шрифт %s: выбери из списка' % label)
+            elif catalog and value not in catalog:
+                errors.append('Свой шрифт %s: «%s» нет в каталоге' % (label, value))
     height = brand.get('logoHeight')
     if not isinstance(height, int) or not 24 <= height <= 96:
         errors.append('Высота логотипа: число от 24 до 96')
@@ -1064,8 +1085,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def api_options(self):
         try:
-            sys.path.insert(0, REPO_DIR)
-            import build
+            build = _build_module()
         except Exception as e:  # pragma: no cover
             return self.api_send(500, {'ok': False, 'errors': ['не читаются настройки: %s' % e]})
         palettes = [
@@ -1079,7 +1099,34 @@ class Handler(BaseHTTPRequestHandler):
             for key, data in build.FONT_PRESETS.items()
         ]
         return self.api_send(200, {'ok': True, 'palettes': palettes, 'fonts': fonts,
+                                   'catalog': build.font_catalog(),
                                    'logoHeight': [24, 96]})
+
+    def api_theme(self, length):
+        """CSS темы для предпросмотра: та же функция, что в сборке, но без записи."""
+        body, err = self.read_json_body(length)
+        if err:
+            return self.api_send(400, {'ok': False, 'errors': [err]})
+        brand = body.get('brand') or {}
+        site = load_json('site.json', {})
+        candidate = dict(site.get('brand') or {}, **brand)
+        errors = validate_brand(candidate)
+        if errors:
+            return self.api_send(400, {'ok': False, 'errors': errors})
+        try:
+            build = _build_module()
+            site['brand'] = candidate
+            css = build.theme_css(site)
+            resolved = build.brand_ctx(site)
+        except SystemExit as e:
+            return self.api_send(400, {'ok': False, 'errors': [str(e)]})
+        return self.api_send(200, {
+            'ok': True,
+            'css': css,
+            'palette': resolved['palette'],
+            'fonts': resolved['fonts'],
+            'colors': resolved['palette_data'],
+        })
 
     def api_get(self, path):
         if path == '/api/options':
@@ -1161,6 +1208,8 @@ class Handler(BaseHTTPRequestHandler):
             if err:
                 return self.api_send(400, {'ok': False, 'errors': [err]})
             return self.api_save_site(body)
+        if path == '/api/theme':
+            return self.api_theme(length)
         if path == '/api/trainers':
             body, err = self.read_json_body(length)
             if err:
@@ -1191,9 +1240,9 @@ class Handler(BaseHTTPRequestHandler):
             if not errors:
                 site['prices'] = prices
         if 'brand' in body:
-            brand = dict(site.get('brand') or {})
-            for key, value in (body.get('brand') or {}).items():
-                brand[key] = value
+            # brand приходит целиком из админки: заменяем, чтобы не оставались
+            # хвосты прошлых настроек (custom-цвета, выбранные шрифты и т.п.)
+            brand = {key: value for key, value in (body.get('brand') or {}).items()}
             errors += validate_brand(brand)
             if not errors:
                 site['brand'] = brand
@@ -1498,6 +1547,20 @@ class Handler(BaseHTTPRequestHandler):
         return self.page('<h1>Опубликовано</h1><div class="msg ok">Изменения ушли в GitHub,'
                          ' сайт обновится через минуту.\n\n%s</div>'
                          '<div class="row"><a href="/">← назад</a></div>' % esc(chr(10).join(log)))
+
+
+_BUILD = None
+
+
+def _build_module():
+    """build.py из корня репозитория (палитры, шрифты, CSS темы)."""
+    global _BUILD
+    if _BUILD is None:
+        if REPO_DIR not in sys.path:
+            sys.path.insert(0, REPO_DIR)
+        import build as build_module
+        _BUILD = build_module
+    return _BUILD
 
 
 def publish_commands():

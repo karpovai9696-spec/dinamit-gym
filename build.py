@@ -259,16 +259,229 @@ def load_fonts_manifest():
         return json.load(f)
 
 
+def font_catalog():
+    """Все шрифты, из которых можно выбирать в админке.
+
+    Возвращает список словарей: family, role (display/text/both/mono), weights.
+    """
+    manifest = load_fonts_manifest()
+    catalog = []
+    for family, data in manifest.items():
+        ranges = sorted({f['weights'] for f in data['files']})
+        catalog.append({
+            'family': family,
+            'role': data.get('role', 'text'),
+            'weights': ', '.join(ranges),
+        })
+    catalog.sort(key=lambda item: (item['role'] != 'display', item['family']))
+    return catalog
+
+
+def font_catalog_names():
+    return {item['family'] for item in font_catalog()}
+
+
+# ---------- цвет: утилиты для своих палитр ----------
+
+def hex_to_rgb(value):
+    h = str(value or '').strip().lstrip('#')
+    if len(h) == 3:
+        h = ''.join(c * 2 for c in h)
+    if len(h) != 6:
+        raise SystemExit('цвет %r — нужен формат #RRGGBB' % value)
+    try:
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    except ValueError:
+        raise SystemExit('цвет %r — нужен формат #RRGGBB' % value)
+
+
+def rgb_to_hex(rgb):
+    r, g, b = (max(0, min(255, int(round(v)))) for v in rgb)
+    return '#%02X%02X%02X' % (r, g, b)
+
+
+def mix(color_a, color_b, t):
+    """Смешать два цвета: t=0 -> a, t=1 -> b."""
+    a, b = hex_to_rgb(color_a), hex_to_rgb(color_b)
+    return rgb_to_hex(tuple(a[i] + (b[i] - a[i]) * t for i in range(3)))
+
+
+def luminance(hex_color):
+    r, g, b = (v / 255 for v in hex_to_rgb(hex_color))
+    def lin(c):
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def contrast_ratio(color_a, color_b):
+    la, lb = luminance(color_a), luminance(color_b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def rgb_to_hsl(hex_color):
+    r, g, b = (v / 255 for v in hex_to_rgb(hex_color))
+    mx, mn = max(r, g, b), min(r, g, b)
+    l = (mx + mn) / 2
+    if mx == mn:
+        return 0.0, 0.0, l
+    d = mx - mn
+    s = d / (2 - mx - mn) if l > 0.5 else d / (mx + mn)
+    if mx == r:
+        h = ((g - b) / d) % 6
+    elif mx == g:
+        h = (b - r) / d + 2
+    else:
+        h = (r - g) / d + 4
+    return h / 6, s, l
+
+
+def hsl_to_hex(h, s, l):
+    if s == 0:
+        r = g = b = l
+    else:
+        def hue(p, q, t):
+            t %= 1
+            if t < 1 / 6:
+                return p + (q - p) * 6 * t
+            if t < 1 / 2:
+                return q
+            if t < 2 / 3:
+                return p + (q - p) * (2 / 3 - t) * 6
+            return p
+
+        q = l * (1 + s) if l < 0.5 else l + s - l * s
+        p = 2 * l - q
+        r, g, b = hue(p, q, h + 1 / 3), hue(p, q, h), hue(p, q, h - 1 / 3)
+    return rgb_to_hex((r * 255, g * 255, b * 255))
+
+
+def ensure_contrast(fg, bg, target=4.5):
+    """Подтянуть цвет по светлоте, пока он не даст нужный контраст с фоном."""
+    if contrast_ratio(fg, bg) >= target:
+        return fg
+    h, s, l = rgb_to_hsl(fg)
+    bg_l = rgb_to_hsl(bg)[2]
+    for step in range(1, 21):
+        new_l = min(1.0, l + step * 0.04) if bg_l < 0.5 else max(0.0, l - step * 0.04)
+        candidate = hsl_to_hex(h, s, new_l)
+        if contrast_ratio(candidate, bg) >= target:
+            return candidate
+    return fg if bg_l >= 0.5 else '#FFFFFF'
+
+
+def best_on(color):
+    """Текст на цветной плашке: чёрный или белый, что контрастнее."""
+    dark, light = '#17130F', '#FFFFFF'
+    return dark if contrast_ratio(dark, color) >= contrast_ratio(light, color) else light
+
+
+def palette_from_custom(custom):
+    """Своя палитра: 4 базовых цвета для тёмной темы, светлая выводится.
+
+    custom: {bg, surface, text, accent}. Из них считаются raised/hairline/muted,
+    подтягивается контраст акцента и текста, а светлая тема строится по тому же
+    оттенку с инвертированной светлотой.
+    """
+    custom = custom or {}
+    bg = str(custom.get('bg') or '#171718')
+    surface = str(custom.get('surface') or mix(bg, '#FFFFFF', 0.07))
+    text = str(custom.get('text') or '#F3F1EF')
+    accent = str(custom.get('accent') or '#FF5C4B')
+    for value in (bg, surface, text, accent):
+        hex_to_rgb(value)
+
+    accent = ensure_contrast(accent, bg, 4.5)
+    text = ensure_contrast(text, bg, 7.0)
+    on_accent = best_on(accent)
+    accent_ink = ensure_contrast(accent, surface, 4.5)
+    muted = mix(text, bg, 0.42)
+    dark = {
+        'bg': bg,
+        'surface': surface,
+        'raised': mix(surface, text, 0.10),
+        'hairline': mix(bg, text, 0.20),
+        'text': text,
+        'muted': muted,
+        'accent': accent,
+        'accent-ink': accent_ink,
+        'accent-hover': mix(accent, text, 0.18),
+        'accent-active': mix(accent, text, 0.32),
+        'on-accent': on_accent,
+        'error': mix(accent, text, 0.25),
+        'text-soft': mix(text, bg, 0.14),
+        'placeholder': mix(muted, bg, 0.25),
+        'field-border': mix(bg, text, 0.38),
+        'focus-ring': 'rgba(%d, %d, %d, 0.22)' % (hex_to_rgb(accent) + (0,))[:3],
+    }
+    h, s, _ = rgb_to_hsl(bg)
+    light_bg = hsl_to_hex(h, max(0.04, s * 0.35), 0.96)
+    light_surface = hsl_to_hex(h, max(0.04, s * 0.35), 0.92)
+    light_text = hsl_to_hex(h, min(s * 0.6, 0.25), 0.10)
+    # акцент в светлой теме — тот же оттенок, что у пользовательского акцента,
+    # только темнее: иначе красный акцент на синем фоне превращался в синий
+    acc_h, acc_s, _ = rgb_to_hsl(accent)
+    light_accent = ensure_contrast(hsl_to_hex(acc_h, max(0.45, min(1.0, acc_s)), 0.38),
+                                   light_bg, 4.5)
+    light = {
+        'bg': light_bg,
+        'surface': light_surface,
+        'raised': hsl_to_hex(h, max(0.04, s * 0.35), 0.86),
+        'hairline': hsl_to_hex(h, max(0.04, s * 0.30), 0.82),
+        'text': light_text,
+        'muted': hsl_to_hex(h, min(s * 0.4, 0.18), 0.38),
+        'accent': light_accent,
+        'accent-ink': ensure_contrast(hsl_to_hex(acc_h, rgb_to_hsl(light_accent)[1], 0.32),
+                                      light_surface, 4.5),
+        'accent-hover': hsl_to_hex(acc_h, rgb_to_hsl(light_accent)[1], 0.30),
+        'accent-active': hsl_to_hex(acc_h, rgb_to_hsl(light_accent)[1], 0.24),
+        'on-accent': best_on(light_accent),
+        'error': hsl_to_hex(acc_h, 0.65, 0.36),
+        'text-soft': hsl_to_hex(h, min(s * 0.5, 0.2), 0.22),
+        'placeholder': hsl_to_hex(h, min(s * 0.4, 0.18), 0.44),
+        'field-border': hsl_to_hex(h, max(0.05, s * 0.3), 0.52),
+        'focus-ring': 'rgba(%d, %d, %d, 0.16)' % hex_to_rgb(light_accent),
+    }
+    return {'dark': dark, 'light': light}
+
+
+def resolve_palette(site):
+    b = site.get('brand') or {}
+    key = b.get('palette') or 'bone'
+    if key == 'custom':
+        return 'custom', palette_from_custom(b.get('custom') or {})
+    if key not in PALETTES:
+        raise SystemExit('brand.palette: неизвестная палитра %r (есть: %s, custom)'
+                         % (key, ', '.join(PALETTES)))
+    return key, {'dark': PALETTES[key]['dark'], 'light': PALETTES[key]['light']}
+
+
+def resolve_fonts(site):
+    b = site.get('brand') or {}
+    key = b.get('fonts') or 'sport'
+    catalog = font_catalog_names()
+    if key == 'custom':
+        display = str(b.get('displayFont') or '')
+        text = str(b.get('textFont') or '')
+        for name, role in ((display, 'заголовков'), (text, 'текста')):
+            if name not in catalog:
+                raise SystemExit('brand: шрифт %s "%s" не найден в assets/fonts'
+                                 % (role, name))
+        return {'key': 'custom', 'display': display, 'text': text}
+    if key not in FONT_PRESETS:
+        raise SystemExit('brand.fonts: неизвестный набор шрифтов %r (есть: %s, custom)'
+                         % (key, ', '.join(FONT_PRESETS)))
+    preset = FONT_PRESETS[key]
+    for name in (preset['display'], preset['text']):
+        if name not in catalog:
+            raise SystemExit('brand: шрифт "%s" не найден в assets/fonts' % name)
+    return {'key': key, 'display': preset['display'], 'text': preset['text']}
+
+
 def brand_ctx(site):
     b = site.get('brand') or {}
-    palette_key = b.get('palette') or 'bone'
-    if palette_key not in PALETTES:
-        raise SystemExit('brand.palette: неизвестная палитра %r (есть: %s)'
-                         % (palette_key, ', '.join(PALETTES)))
-    font_key = b.get('fonts') or 'sport'
-    if font_key not in FONT_PRESETS:
-        raise SystemExit('brand.fonts: неизвестный набор шрифтов %r (есть: %s)'
-                         % (font_key, ', '.join(FONT_PRESETS)))
+    palette_key, palette = resolve_palette(site)
+    fonts = resolve_fonts(site)
     try:
         height = int(b.get('logoHeight') or 40)
     except (TypeError, ValueError):
@@ -276,9 +489,8 @@ def brand_ctx(site):
     height = max(24, min(96, height))
     return {
         'palette': palette_key,
-        'palette_data': PALETTES[palette_key],
-        'fonts': font_key,
-        'fonts_data': FONT_PRESETS[font_key],
+        'palette_data': palette,
+        'fonts': fonts,
         'logo_light': str(b.get('logoLight') or ''),
         'logo_dark': str(b.get('logoDark') or ''),
         'logo_w': int(b.get('logoW') or 0),
@@ -289,10 +501,7 @@ def brand_ctx(site):
 
 
 def rgba(hex_color, alpha):
-    h = hex_color.lstrip('#')
-    if len(h) == 3:
-        h = ''.join(c * 2 for c in h)
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    r, g, b = hex_to_rgb(hex_color)
     return 'rgba(%d, %d, %d, %s)' % (r, g, b, alpha)
 
 
@@ -301,15 +510,14 @@ TOKEN_ORDER = ['bg', 'surface', 'raised', 'hairline', 'text', 'muted', 'accent',
                'text-soft', 'placeholder', 'field-border', 'focus-ring']
 
 
-def render_themecss(site):
+def theme_css(site):
+    """CSS-переменные темы (без @font-face) — общий для сборки и предпросмотра."""
     x = brand_ctx(site)
     dark = x['palette_data']['dark']
     light = x['palette_data']['light']
-    fonts = x['fonts_data']
 
-    def block(tokens, scheme):
-        lines = ['  %s {' % (':root' if scheme == 'dark' else '[data-theme="light"]'),
-                 '    color-scheme: %s;' % scheme]
+    def block(tokens, selector, scheme):
+        lines = ['  %s {' % selector, '    color-scheme: %s;' % scheme]
         for key in TOKEN_ORDER:
             lines.append('    --%s: %s;' % (key, tokens[key]))
         lines.append('  }')
@@ -317,8 +525,8 @@ def render_themecss(site):
 
     extra = [
         '  :root {',
-        "    --font-display: '%s', 'Arial Narrow', sans-serif;" % fonts['display'],
-        "    --font-text: '%s', 'Segoe UI', sans-serif;" % fonts['text'],
+        "    --font-display: '%s', 'Arial Narrow', sans-serif;" % x['fonts']['display'],
+        "    --font-text: '%s', 'Segoe UI', sans-serif;" % x['fonts']['text'],
         "    --font-mono: '%s', 'Consolas', monospace;" % MONO_FONT,
         '    --container: 1200px;',
         '    --radius-sm: 2px; --radius: 12px; --radius-pill: 2px;',
@@ -326,22 +534,22 @@ def render_themecss(site):
         '  }',
         '  [data-theme="light"] .header { background: %s; }' % rgba(light['bg'], '0.92'),
     ]
-    return '\n'.join([block(dark, 'dark'), '', block(light, 'light'), ''] + extra)
+    return '\n'.join([block(dark, ':root', 'dark'), '', block(light, '[data-theme="light"]', 'light'),
+                       ''] + extra)
 
 
-def render_font_faces(site):
-    x = brand_ctx(site)
+def render_themecss(site):
+    return theme_css(site)
+
+
+def font_faces_css(families):
+    """@font-face для указанных семейств из манифеста."""
     manifest = load_fonts_manifest()
-    families = []
-    for family in (x['fonts_data']['display'], x['fonts_data']['text'], MONO_FONT):
-        if family not in families:
-            families.append(family)
     out = []
     for family in families:
         data = manifest.get(family)
         if not data:
             raise SystemExit('нет файлов шрифта %r в assets/fonts/manifest.json' % family)
-        weight = data['weights'].replace('..', ' ')
         for item in data['files']:
             rng = UNICODE_RANGES.get(item['subset'], '')
             out.append(
@@ -352,8 +560,17 @@ def render_font_faces(site):
                 "    font-style: normal;\n"
                 "    font-display: swap;\n"
                 "    unicode-range: %s;\n"
-                "  }" % (family, item['file'], weight, rng))
+                "  }" % (family, item['file'], item['weights'], rng))
     return '\n'.join(out)
+
+
+def render_font_faces(site):
+    x = brand_ctx(site)
+    families = []
+    for family in (x['fonts']['display'], x['fonts']['text'], MONO_FONT):
+        if family not in families:
+            families.append(family)
+    return font_faces_css(families)
 
 
 def render_admin_fonts():
@@ -361,7 +578,6 @@ def render_admin_fonts():
     manifest = load_fonts_manifest()
     out = ['/* Админка: все шрифты для выбора. Сгенерировано build.py. */']
     for family, data in manifest.items():
-        weight = data['weights'].replace('..', ' ')
         for item in data['files']:
             rng = UNICODE_RANGES.get(item['subset'], '')
             out.append(
@@ -372,7 +588,7 @@ def render_admin_fonts():
                 "  font-style: normal;\n"
                 "  font-display: swap;\n"
                 "  unicode-range: %s;\n"
-                "}" % (family, item['file'], weight, rng))
+                "}" % (family, item['file'], item['weights'], rng))
     return '\n'.join(out)
 
 
@@ -380,7 +596,7 @@ def render_font_preload(site):
     x = brand_ctx(site)
     manifest = load_fonts_manifest()
     links = []
-    for family in (x['fonts_data']['display'], x['fonts_data']['text']):
+    for family in (x['fonts']['display'], x['fonts']['text']):
         data = manifest.get(family)
         if not data:
             continue

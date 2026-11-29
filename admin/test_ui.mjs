@@ -245,10 +245,12 @@ try {
   // оформление
   await evalJs(`document.querySelector('#tabs [data-tab="brand"]').click()`);
   await sleep(1200);
-  check('оформление: пять цветовых схем',
-    (await evalJs(`document.querySelectorAll('#view input[name="palette"]').length`)) === 5);
-  check('оформление: четыре набора шрифтов',
-    (await evalJs(`document.querySelectorAll('#view input[name="fonts"]').length`)) === 4);
+  check('оформление: пять схем + своя палитра',
+    (await evalJs(`document.querySelectorAll('#view input[name="palette"]').length`)) === 6,
+    await evalJs(`document.querySelectorAll('#view input[name="palette"]').length`));
+  check('оформление: четыре набора + свои шрифты',
+    (await evalJs(`document.querySelectorAll('#view input[name="fonts"]').length`)) === 5,
+    await evalJs(`document.querySelectorAll('#view input[name="fonts"]').length`));
   check('оформление: есть загрузка логотипа',
     !!(await evalJs(`document.querySelector('[data-logo-input]')`)));
   const fontLoaded = await evalJs(`(async () => {
@@ -256,27 +258,103 @@ try {
     return document.fonts.check("16px 'Russo One'", 'ДИНАМИТ');
   })()`);
   check('оформление: шрифты реально загружены', fontLoaded === true, fontLoaded);
-  const currentPalette = await evalJs(`(app.data && app.data.site && app.data.site.brand)
-    ? app.data.site.brand.palette : ''`);
-  await evalJs(`(() => {
-    const el = document.querySelector('#view input[name="palette"][value="graphite"]');
-    el.checked = true;
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-    document.querySelector('[data-save="brand"]').click();
-  })()`);
-  await sleep(3000);
-  const paletteAfter = await evalJs(`app.data.site.brand.palette`);
-  check('оформление: палитра сохраняется', paletteAfter === 'graphite', paletteAfter);
-  if (currentPalette) {
+  check('оформление: каталог шрифтов — из нескольких десятков',
+    (await evalJs(`document.querySelectorAll('#view select[name="displayFont"] option').length`)) >= 20,
+    await evalJs(`document.querySelectorAll('#view select[name="displayFont"] option').length`));
+  check('оформление: предпросмотр — настоящая страница',
     await evalJs(`(() => {
-      const el = document.querySelector('#view input[name="palette"][value="${currentPalette}"]');
-      el.checked = true;
-      document.querySelector('[data-save="brand"]').click();
-    })()`);
-    await sleep(3000);
-    check('оформление: вернули исходную палитру',
-      (await evalJs(`app.data.site.brand.palette`)) === currentPalette);
-  }
+      const f = document.getElementById('previewFrame');
+      return !!f && !!f.contentDocument && !!f.contentDocument.querySelector('.header')
+        && !!f.contentDocument.getElementById('dshPreview');
+    })()`));
+
+  const original = await evalJs(`JSON.stringify(app.data.site.brand)`);
+  // своя палитра + свои шрифты
+  await evalJs(`(() => {
+    const pal = document.querySelector('#view input[name="palette"][value="custom"]');
+    pal.checked = true;
+    pal.dispatchEvent(new Event('change', { bubbles: true }));
+    const set = (name, value) => {
+      const el = document.querySelector('#view [name="' + name + '"]');
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    set('custom_bg', '#101820');
+    set('custom_surface', '#1B2733');
+    set('custom_text', '#F2F5F7');
+    set('custom_accent', '#E8432E');
+    const f = document.querySelector('#view input[name="fonts"][value="custom"]');
+    f.checked = true;
+    f.dispatchEvent(new Event('change', { bubbles: true }));
+    const d = document.querySelector('#view select[name="displayFont"]');
+    d.value = 'Unbounded';
+    d.dispatchEvent(new Event('change', { bubbles: true }));
+    const x = document.querySelector('#view select[name="textFont"]');
+    x.value = 'Manrope';
+    x.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await sleep(1800);
+  check('оформление: предпросмотр перекрашивается под свою палитру',
+    (await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      return d.defaultView.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim();
+    })()`)) === '#101820',
+    await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      return d.defaultView.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim();
+    })()`));
+  check('оформление: предпросмотр переключает шрифты',
+    (await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      return d.defaultView.getComputedStyle(d.documentElement)
+        .getPropertyValue('--font-display').trim();
+    })()`)).includes('Unbounded'));
+  check('оформление: подсказка о контрасте',
+    /Контраст:/.test(await evalJs(`document.getElementById('contrastHint').textContent`)));
+
+  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
+  await sleep(1200);
+  check('оформление: предпросмотр переключается на светлую тему',
+    (await evalJs(`document.getElementById('previewFrame').contentDocument
+      .documentElement.dataset.theme`)) === 'light');
+  check('оформление: в светлой теме акцент остаётся красным',
+    await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      const v = d.defaultView.getComputedStyle(d.documentElement)
+        .getPropertyValue('--accent').trim();
+      const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v);
+      if (!m) return false;
+      const r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
+      return r > g * 1.8 && r > b * 1.8;
+    })()`));
+  await evalJs(`document.querySelector('[data-preview-size="mobile"]').click()`);
+  await sleep(600);
+  check('оформление: предпросмотр переключается на телефон',
+    await evalJs(`document.getElementById('previewFrame').classList.contains('preview-frame--mobile')`));
+  await evalJs(`document.querySelector('[data-preview-size="desktop"]').click()`);
+  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
+
+  await evalJs(`document.querySelector('[data-save="brand"]').click()`);
+  await sleep(3500);
+  check('оформление: своя палитра применяется к сайту',
+    (await evalJs(`app.data.site.brand.palette`)) === 'custom'
+    && (await evalJs(`app.data.site.brand.custom.bg`)) === '#101820',
+    await evalJs(`app.data.site.brand.palette`));
+  check('оформление: свои шрифты применяются к сайту',
+    (await evalJs(`app.data.site.brand.displayFont`)) === 'Unbounded'
+    && (await evalJs(`app.data.site.brand.textFont`)) === 'Manrope');
+
+  // возвращаем исходное оформление
+  await evalJs(`(async () => {
+    const brand = ${original};
+    await apiCall('/api/site', { method: 'POST', body: { brand } });
+    app.data = await apiCall('/api/state', { method: 'GET' });
+    render();
+  })()`);
+  await sleep(2500);
+  check('оформление: исходное оформление вернули',
+    (await evalJs(`app.data.site.brand.palette`)) === (JSON.parse(original).palette),
+    await evalJs(`app.data.site.brand.palette`));
 
   // тексты
   await evalJs(`document.querySelector('#tabs [data-tab="texts"]').click()`);

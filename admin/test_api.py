@@ -193,6 +193,43 @@ def main():
         check('оформление: смена палитры пересобирает CSS',
               code == 200 and payload['ok'] and '#171718' in index_html
               and "font-family: 'Russo One'" in index_html, payload.get('errors'))
+        custom_brand = {
+            'palette': 'custom',
+            'custom': {'bg': '#101820', 'surface': '#1B2733', 'text': '#F2F5F7',
+                       'accent': '#E8432E'},
+            'fonts': 'custom', 'displayFont': 'Unbounded', 'textFont': 'Manrope',
+            'logoLight': brand.get('logoLight'), 'logoDark': brand.get('logoDark'),
+            'logoHeight': 44, 'showName': True,
+        }
+        code, theme, _ = request('POST', '/api/theme', {'brand': custom_brand}, headers=auth)
+        check('предпросмотр: своя палитра и шрифты считаются',
+              code == 200 and theme['palette'] == 'custom'
+              and theme['fonts']['display'] == 'Unbounded' and '#101820' in theme['css'],
+              theme.get('errors'))
+        check('предпросмотр: светлая тема выводится автоматически',
+              theme['colors']['light']['bg'].upper().startswith('#F'),
+              theme['colors']['light']['bg'])
+        check('предпросмотр: каталог шрифтов — десятки',
+              len(options['catalog']) >= 20, len(options['catalog']))
+        code, bad, _ = request('POST', '/api/theme',
+                               {'brand': dict(custom_brand, custom={'bg': 'красный'})},
+                               headers=auth)
+        check('предпросмотр: мусор в цвете — 400', code == 400, bad.get('errors'))
+        code, bad, _ = request('POST', '/api/theme',
+                               {'brand': dict(custom_brand, displayFont='НетТакого')},
+                               headers=auth)
+        check('предпросмотр: неизвестный шрифт — 400', code == 400, bad.get('errors'))
+        code, payload, _ = request('POST', '/api/site', {'brand': custom_brand}, headers=auth)
+        index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
+        check('своя палитра и шрифты собираются в сайт',
+              code == 200 and payload['ok'] and '#101820' in index_html
+              and "font-family: 'Unbounded'" in index_html, payload.get('errors'))
+        code, payload, _ = request('POST', '/api/site', {'brand': brand}, headers=auth)
+        state = request('GET', '/api/state', headers=auth)[1]
+        saved = state['site']['brand']
+        check('после возврата не липнут хвосты прошлой палитры',
+              'custom' not in saved and saved['palette'] == brand['palette'], saved)
+
         code, payload, _ = request('POST', '/api/site', {'brand': dict(brand, logoHeight=200)},
                                    headers=auth)
         check('оформление: высота логотипа вне 24–96 — 400', code == 400, payload.get('errors'))

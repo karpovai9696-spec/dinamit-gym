@@ -1,162 +1,521 @@
 {
   "Russo One": {
     "slug": "russo-one",
+    "role": "display",
     "weights": "400",
     "files": [
       {
-        "file": "russo-one-cyrillic.woff2",
+        "file": "russo-one-400-cyrillic.woff2",
         "subset": "cyrillic",
         "weights": "400",
         "bytes": 4492
       },
       {
-        "file": "russo-one-latin.woff2",
+        "file": "russo-one-400-latin.woff2",
         "subset": "latin",
         "weights": "400",
         "bytes": 7344
       }
     ]
   },
-  "Golos Text": {
-    "slug": "golos-text",
-    "weights": "400..800",
-    "files": [
-      {
-        "file": "golos-text-cyrillic.woff2",
-        "subset": "cyrillic",
-        "weights": "400..800",
-        "bytes": 22032
-      },
-      {
-        "file": "golos-text-latin.woff2",
-        "subset": "latin",
-        "weights": "400..800",
-        "bytes": 37916
-      }
-    ]
-  },
   "Oswald": {
     "slug": "oswald",
-    "weights": "400..700",
+    "role": "display",
+    "weights": "400 700",
     "files": [
       {
-        "file": "oswald-cyrillic.woff2",
+        "file": "oswald-400-700-cyrillic.woff2",
         "subset": "cyrillic",
-        "weights": "400..700",
+        "weights": "400 700",
         "bytes": 11748
       },
       {
-        "file": "oswald-latin.woff2",
+        "file": "oswald-400-700-latin.woff2",
         "subset": "latin",
-        "weights": "400..700",
+        "weights": "400 700",
         "bytes": 21472
-      }
-    ]
-  },
-  "Inter": {
-    "slug": "inter",
-    "weights": "400..800",
-    "files": [
-      {
-        "file": "inter-cyrillic.woff2",
-        "subset": "cyrillic",
-        "weights": "400..800",
-        "bytes": 18748
-      },
-      {
-        "file": "inter-latin.woff2",
-        "subset": "latin",
-        "weights": "400..800",
-        "bytes": 48256
       }
     ]
   },
   "Unbounded": {
     "slug": "unbounded",
-    "weights": "400..800",
+    "role": "display",
+    "weights": "400 800",
     "files": [
       {
-        "file": "unbounded-cyrillic.woff2",
+        "file": "unbounded-400-800-cyrillic.woff2",
         "subset": "cyrillic",
-        "weights": "400..800",
+        "weights": "400 800",
         "bytes": 31424
       },
       {
-        "file": "unbounded-latin.woff2",
+        "file": "unbounded-400-800-latin.woff2",
         "subset": "latin",
-        "weights": "400..800",
+        "weights": "400 800",
         "bytes": 50904
-      }
-    ]
-  },
-  "Manrope": {
-    "slug": "manrope",
-    "weights": "400..800",
-    "files": [
-      {
-        "file": "manrope-cyrillic.woff2",
-        "subset": "cyrillic",
-        "weights": "400..800",
-        "bytes": 14352
-      },
-      {
-        "file": "manrope-latin.woff2",
-        "subset": "latin",
-        "weights": "400..800",
-        "bytes": 24532
       }
     ]
   },
   "Exo 2": {
     "slug": "exo-2",
-    "weights": "400..800",
+    "role": "display",
+    "weights": "400 800",
     "files": [
       {
-        "file": "exo-2-cyrillic.woff2",
+        "file": "exo-2-400-800-cyrillic.woff2",
         "subset": "cyrillic",
-        "weights": "400..800",
-        "bytes": 19596
+        "weights": "400 800",
+        "bytes": 15264
       },
       {
-        "file": "exo-2-latin.woff2",
+        "file": "exo-2-400-800-latin.woff2",
         "subset": "latin",
-        "weights": "400..800",
-        "bytes": 40896
+        "weights": "400 800",
+        "bytes": 32312
+      }
+    ]
+  },
+  "Montserrat": {
+    "slug": "montserrat",
+    "role": "display",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "montserrat-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 23828
+      },
+      {
+        "file": "montserrat-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 37956
+      }
+    ]
+  },
+  "Montserrat Alternates": {
+    "slug": "montserrat-alternates",
+    "role": "display",
+    "weights": "700",
+    "files": [
+      {
+        "file": "montserrat-alternates-400-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400",
+        "bytes": 13200
+      },
+      {
+        "file": "montserrat-alternates-400-latin.woff2",
+        "subset": "latin",
+        "weights": "400",
+        "bytes": 21916
+      },
+      {
+        "file": "montserrat-alternates-600-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "600",
+        "bytes": 13356
+      },
+      {
+        "file": "montserrat-alternates-600-latin.woff2",
+        "subset": "latin",
+        "weights": "600",
+        "bytes": 21972
+      },
+      {
+        "file": "montserrat-alternates-700-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "700",
+        "bytes": 13312
+      },
+      {
+        "file": "montserrat-alternates-700-latin.woff2",
+        "subset": "latin",
+        "weights": "700",
+        "bytes": 22088
+      }
+    ]
+  },
+  "Philosopher": {
+    "slug": "philosopher",
+    "role": "display",
+    "weights": "700",
+    "files": [
+      {
+        "file": "philosopher-400-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400",
+        "bytes": 13500
+      },
+      {
+        "file": "philosopher-400-latin.woff2",
+        "subset": "latin",
+        "weights": "400",
+        "bytes": 22052
+      },
+      {
+        "file": "philosopher-700-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "700",
+        "bytes": 13104
+      },
+      {
+        "file": "philosopher-700-latin.woff2",
+        "subset": "latin",
+        "weights": "700",
+        "bytes": 22264
+      }
+    ]
+  },
+  "PT Sans Narrow": {
+    "slug": "pt-sans-narrow",
+    "role": "display",
+    "weights": "700",
+    "files": [
+      {
+        "file": "pt-sans-narrow-400-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400",
+        "bytes": 22208
+      },
+      {
+        "file": "pt-sans-narrow-400-latin.woff2",
+        "subset": "latin",
+        "weights": "400",
+        "bytes": 36344
+      },
+      {
+        "file": "pt-sans-narrow-700-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "700",
+        "bytes": 32640
+      },
+      {
+        "file": "pt-sans-narrow-700-latin.woff2",
+        "subset": "latin",
+        "weights": "700",
+        "bytes": 51384
+      }
+    ]
+  },
+  "Roboto Condensed": {
+    "slug": "roboto-condensed",
+    "role": "display",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "roboto-condensed-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 28864
+      },
+      {
+        "file": "roboto-condensed-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 51412
       }
     ]
   },
   "Rubik": {
     "slug": "rubik",
-    "weights": "400..800",
+    "role": "both",
+    "weights": "400 800",
     "files": [
       {
-        "file": "rubik-cyrillic.woff2",
+        "file": "rubik-400-800-cyrillic.woff2",
         "subset": "cyrillic",
-        "weights": "400..800",
+        "weights": "400 800",
         "bytes": 15112
       },
       {
-        "file": "rubik-latin.woff2",
+        "file": "rubik-400-800-latin.woff2",
         "subset": "latin",
-        "weights": "400..800",
+        "weights": "400 800",
         "bytes": 35348
+      }
+    ]
+  },
+  "Golos Text": {
+    "slug": "golos-text",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "golos-text-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 22032
+      },
+      {
+        "file": "golos-text-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 37916
+      }
+    ]
+  },
+  "Inter": {
+    "slug": "inter",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "inter-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 18748
+      },
+      {
+        "file": "inter-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 48256
+      }
+    ]
+  },
+  "Manrope": {
+    "slug": "manrope",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "manrope-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 14352
+      },
+      {
+        "file": "manrope-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 24532
+      }
+    ]
+  },
+  "Onest": {
+    "slug": "onest",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "onest-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 15860
+      },
+      {
+        "file": "onest-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 33760
+      }
+    ]
+  },
+  "Commissioner": {
+    "slug": "commissioner",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "commissioner-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 26188
+      },
+      {
+        "file": "commissioner-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 36700
+      }
+    ]
+  },
+  "Nunito": {
+    "slug": "nunito",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "nunito-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 20776
+      },
+      {
+        "file": "nunito-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 39128
+      }
+    ]
+  },
+  "Open Sans": {
+    "slug": "open-sans",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "open-sans-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 26588
+      },
+      {
+        "file": "open-sans-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 48320
+      }
+    ]
+  },
+  "Roboto": {
+    "slug": "roboto",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "roboto-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 23664
+      },
+      {
+        "file": "roboto-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 43136
+      }
+    ]
+  },
+  "Raleway": {
+    "slug": "raleway",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "raleway-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 25864
+      },
+      {
+        "file": "raleway-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 48264
+      }
+    ]
+  },
+  "PT Sans": {
+    "slug": "pt-sans",
+    "role": "text",
+    "weights": "700",
+    "files": [
+      {
+        "file": "pt-sans-400-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400",
+        "bytes": 28548
+      },
+      {
+        "file": "pt-sans-400-latin.woff2",
+        "subset": "latin",
+        "weights": "400",
+        "bytes": 45532
+      },
+      {
+        "file": "pt-sans-700-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "700",
+        "bytes": 30164
+      },
+      {
+        "file": "pt-sans-700-latin.woff2",
+        "subset": "latin",
+        "weights": "700",
+        "bytes": 47180
+      }
+    ]
+  },
+  "Fira Sans": {
+    "slug": "fira-sans",
+    "role": "text",
+    "weights": "700",
+    "files": [
+      {
+        "file": "fira-sans-400-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400",
+        "bytes": 10788
+      },
+      {
+        "file": "fira-sans-400-latin.woff2",
+        "subset": "latin",
+        "weights": "400",
+        "bytes": 23872
+      },
+      {
+        "file": "fira-sans-600-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "600",
+        "bytes": 11600
+      },
+      {
+        "file": "fira-sans-600-latin.woff2",
+        "subset": "latin",
+        "weights": "600",
+        "bytes": 24844
+      },
+      {
+        "file": "fira-sans-700-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "700",
+        "bytes": 11552
+      },
+      {
+        "file": "fira-sans-700-latin.woff2",
+        "subset": "latin",
+        "weights": "700",
+        "bytes": 25012
+      }
+    ]
+  },
+  "Noto Sans": {
+    "slug": "noto-sans",
+    "role": "text",
+    "weights": "400 800",
+    "files": [
+      {
+        "file": "noto-sans-400-800-cyrillic.woff2",
+        "subset": "cyrillic",
+        "weights": "400 800",
+        "bytes": 20080
+      },
+      {
+        "file": "noto-sans-400-800-latin.woff2",
+        "subset": "latin",
+        "weights": "400 800",
+        "bytes": 35820
       }
     ]
   },
   "JetBrains Mono": {
     "slug": "jetbrains-mono",
-    "weights": "400..700",
+    "role": "mono",
+    "weights": "400 800",
     "files": [
       {
-        "file": "jetbrains-mono-cyrillic.woff2",
+        "file": "jetbrains-mono-400-800-cyrillic.woff2",
         "subset": "cyrillic",
-        "weights": "400..700",
+        "weights": "400 800",
         "bytes": 8872
       },
       {
-        "file": "jetbrains-mono-latin.woff2",
+        "file": "jetbrains-mono-400-800-latin.woff2",
         "subset": "latin",
-        "weights": "400..700",
+        "weights": "400 800",
         "bytes": 31432
       }
     ]

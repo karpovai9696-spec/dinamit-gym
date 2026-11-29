@@ -13,6 +13,7 @@ const app = {
   data: null,
   tab: 'contacts',
   busy: false,
+  preview: { theme: 'dark', size: 'desktop', css: '' },
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -184,6 +185,7 @@ function render() {
     photos: renderPhotos,
   };
   $('#view').innerHTML = renderers[app.tab](app.data);
+  if (app.tab === 'brand') bindPreview();
   const repo = app.data.repo || {};
   const info = $('#repoInfo');
   info.textContent = repo.head ? 'git ' + repo.head + (repo.dirty ? ' · есть несохранённые' : '') : '';
@@ -428,18 +430,36 @@ function renderBlocks(data) {
   </div>`;
 }
 
-/* ---------- оформление: палитры, шрифты, логотип ---------- */
+/* ---------- оформление: палитры, шрифты, логотип, предпросмотр ---------- */
+
+const CUSTOM_KEYS = ['bg', 'surface', 'text', 'accent'];
+
+function contrastRatio(a, b) {
+  const lum = (hex) => {
+    const v = hex.replace('#', '');
+    const rgb = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255);
+    const lin = rgb.map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  };
+  try {
+    const [la, lb] = [lum(a), lum(b)];
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  } catch (e) { return 0; }
+}
 
 function renderBrand(data) {
   const b = data.site.brand || {};
-  const options = app.options || { palettes: [], fonts: [] };
-  const swatchKeys = ['bg', 'surface', 'accent', 'text'];
+  const options = app.options || { palettes: [], fonts: [], catalog: [] };
+  const custom = b.custom || { bg: '#171718', surface: '#212124', text: '#F3F1EF', accent: '#FF5C4B' };
+  const isCustomPalette = b.palette === 'custom';
+  const isCustomFonts = b.fonts === 'custom';
+  const catalog = options.catalog || [];
 
-  const palettes = options.palettes.map((p) => `
+  const paletteCards = options.palettes.map((p) => `
     <label class="brand-card${b.palette === p.key ? ' is-on' : ''}">
       <input type="radio" name="palette" value="${esc(p.key)}" data-brand
         ${b.palette === p.key ? 'checked' : ''}>
-      <span class="swatches">${swatchKeys.map((k) => `
+      <span class="swatches">${['bg', 'surface', 'accent', 'text'].map((k) => `
         <span style="background:${esc((p.dark || {})[k] || '#000')}"></span>`).join('')}
         <span style="background:${esc((p.light || {})['bg'] || '#fff')};border-color:#bbb"></span>
       </span>
@@ -447,7 +467,28 @@ function renderBrand(data) {
       <span class="hint small">${esc(p.note)}</span>
     </label>`).join('');
 
-  const fonts = options.fonts.map((f) => `
+  const customPaletteCard = `
+    <label class="brand-card${isCustomPalette ? ' is-on' : ''}">
+      <input type="radio" name="palette" value="custom" data-brand
+        ${isCustomPalette ? 'checked' : ''}>
+      <span class="swatches">${CUSTOM_KEYS.map((k) => `
+        <span style="background:${esc(custom[k] || '#000')}"></span>`).join('')}</span>
+      <b>Своя палитра</b>
+      <span class="hint small">Четыре цвета, остальные оттенки считаются сами</span>
+    </label>`;
+
+  const customPalette = `
+    <div class="custom-panel" id="customPalette" ${isCustomPalette ? '' : 'hidden'}>
+      <div class="grid2">
+        ${CUSTOM_KEYS.map((key) => `
+          <label class="field"><span>${esc({ bg: 'Фон', surface: 'Поверхность', text: 'Текст', accent: 'Акцент' }[key])}</span>
+            <input type="color" name="custom_${key}" data-brand value="${esc(custom[key] || '#000000')}">
+          </label>`).join('')}
+      </div>
+      <p class="hint small" id="contrastHint"></p>
+    </div>`;
+
+  const fontCards = options.fonts.map((f) => `
     <label class="brand-card${b.fonts === f.key ? ' is-on' : ''}">
       <input type="radio" name="fonts" value="${esc(f.key)}" data-brand
         ${b.fonts === f.key ? 'checked' : ''}>
@@ -458,6 +499,31 @@ function renderBrand(data) {
       <span class="hint small">${esc(f.note)}</span>
     </label>`).join('');
 
+  const displayFont = b.displayFont || (b.fonts === 'custom' ? '' : (options.fonts.find((f) => f.key === b.fonts) || {}).display || 'Russo One');
+  const textFont = b.textFont || (b.fonts === 'custom' ? '' : (options.fonts.find((f) => f.key === b.fonts) || {}).text || 'Golos Text');
+  const optionsFor = (selected) => catalog.map((item) => `
+    <option value="${esc(item.family)}"${item.family === selected ? ' selected' : ''}>
+      ${esc(item.family)}${item.role === 'display' ? ' · заголовочный' : ''}</option>`).join('');
+
+  const customFonts = `
+    <label class="brand-card${isCustomFonts ? ' is-on' : ''}">
+      <input type="radio" name="fonts" value="custom" data-brand
+        ${isCustomFonts ? 'checked' : ''}>
+      <b>Свои шрифты</b>
+      <span class="hint small">Любая пара из каталога (${catalog.length} семейств)</span>
+    </label>`;
+
+  const customFontsPanel = `
+    <div class="custom-panel" id="customFonts" ${isCustomFonts ? '' : 'hidden'}>
+      <div class="grid2">
+        <label class="field"><span>Заголовки</span>
+          <select name="displayFont" data-brand>${optionsFor(displayFont)}</select></label>
+        <label class="field"><span>Текст</span>
+          <select name="textFont" data-brand>${optionsFor(textFont)}</select></label>
+      </div>
+      <p class="hint small" id="fontPreview" style="font-size:18px"></p>
+    </div>`;
+
   const hasLogo = !!(b.logoLight || b.logoDark);
   const logoBlock = hasLogo ? `
     <div class="logo-preview">
@@ -465,55 +531,237 @@ function renderBrand(data) {
       <figure class="on-light"><img src="../${esc(b.logoLight || b.logoDark)}" alt=""><figcaption>на светлой теме</figcaption></figure>
     </div>` : `<p class="hint">Сейчас в шапке текстовый логотип. Загрузите файл — и появится картинка.</p>`;
 
-  return `<div class="card">
+  return `<div class="card brand-card-page">
     <h1>Оформление</h1>
-    <p class="hint">Цветовая схема, набор шрифтов и логотип. Меняется весь сайт сразу,
-      страницы тренеров тоже.</p>
+    <p class="hint">Справа — живой предпросмотр настоящей страницы: меняешь цвета или
+      шрифты, видно сразу, но на сайте ничего не меняется, пока не нажмёшь
+      «Применить оформление».</p>
 
-    <h2>Логотип</h2>
-    ${logoBlock}
-    <label class="field"><span>Загрузить логотип (PNG или JPG, лучше PNG с прозрачным фоном)</span>
-      <input type="file" accept="image/png,image/jpeg,image/webp" data-logo-input></label>
+    <div class="brand-layout">
+      <div class="brand-controls">
+        <h2>Логотип</h2>
+        ${logoBlock}
+        <label class="field"><span>Загрузить логотип (PNG или JPG)</span>
+          <input type="file" accept="image/png,image/jpeg,image/webp" data-logo-input></label>
+        <div class="row">
+          <button class="btn" data-logo-upload>Загрузить логотип</button>
+          <button class="btn ghost" data-logo-remove ${hasLogo ? '' : 'disabled'}>Убрать логотип</button>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <label class="field"><span>Высота в шапке, px</span>
+            <input type="number" name="logoHeight" min="24" max="96" data-brand
+              value="${esc(b.logoHeight || 44)}"></label>
+          <label class="check" style="align-self:end;margin-bottom:14px">
+            <input type="checkbox" name="showName" data-brand ${b.showName === false ? '' : 'checked'}>
+            Показывать название</label>
+        </div>
+
+        <h2>Цветовая схема</h2>
+        <div class="brand-grid">${paletteCards}${customPaletteCard}</div>
+        ${customPalette}
+
+        <h2>Шрифты</h2>
+        <div class="brand-grid brand-grid--fonts">${fontCards}${customFonts}</div>
+        ${customFontsPanel}
+      </div>
+
+      <aside class="brand-preview">
+        <div class="preview-bar">
+          <button class="btn small" data-preview-theme="dark">Тёмная</button>
+          <button class="btn small ghost" data-preview-theme="light">Светлая</button>
+          <button class="btn small ghost" data-preview-size="desktop">Десктоп</button>
+          <button class="btn small ghost" data-preview-size="mobile">Телефон</button>
+        </div>
+        <iframe id="previewFrame" class="preview-frame" src="../" title="Предпросмотр сайта"></iframe>
+        <p class="hint small" id="previewStatus">Предпросмотр не применён к сайту</p>
+      </aside>
+    </div>
+
     <div class="row">
-      <button class="btn" data-logo-upload>Загрузить логотип</button>
-      <button class="btn ghost" data-logo-remove ${hasLogo ? '' : 'disabled'}>Убрать логотип</button>
+      <button class="btn accent" data-save="brand">Применить оформление</button>
+      <button class="btn ghost" data-preview-reset>Сбросить предпросмотр</button>
     </div>
-    <div class="grid2" style="margin-top:14px">
-      <label class="field"><span>Высота в шапке, px</span>
-        <input type="number" name="logoHeight" min="24" max="96" data-brand
-          value="${esc(b.logoHeight || 44)}"></label>
-      <label class="check" style="align-self:end;margin-bottom:14px">
-        <input type="checkbox" name="showName" data-brand ${b.showName === false ? '' : 'checked'}>
-        Показывать название рядом с логотипом</label>
-    </div>
-
-    <h2>Цветовая схема</h2>
-    <div class="brand-grid">${palettes}</div>
-
-    <h2>Шрифты</h2>
-    <div class="brand-grid brand-grid--fonts">${fonts}</div>
-
-    <div class="row"><button class="btn accent" data-save="brand">Сохранить оформление</button></div>
     <div id="out-brand"></div>
   </div>`;
 }
 
 function collectBrand() {
   const card = document.querySelector('#view .card');
+  if (!card) return {};
   const checked = (name) => {
     const el = card.querySelector(`input[name="${name}"]:checked`);
     return el ? el.value : '';
   };
-  const height = parseInt(card.querySelector('[name="logoHeight"]').value, 10);
+  const height = parseInt((card.querySelector('[name="logoHeight"]') || {}).value, 10);
   const brand = app.data.site.brand || {};
+  const custom = {};
+  CUSTOM_KEYS.forEach((key) => {
+    const el = card.querySelector(`[name="custom_${key}"]`);
+    custom[key] = el ? el.value : (brand.custom || {})[key];
+  });
   return {
     palette: checked('palette'),
+    custom,
     fonts: checked('fonts'),
+    displayFont: (card.querySelector('[name="displayFont"]') || {}).value || '',
+    textFont: (card.querySelector('[name="textFont"]') || {}).value || '',
     logoHeight: Number.isFinite(height) ? height : 44,
-    showName: card.querySelector('[name="showName"]').checked,
+    showName: !!(card.querySelector('[name="showName"]') || {}).checked,
     logoLight: brand.logoLight || '',
     logoDark: brand.logoDark || '',
   };
+}
+
+let previewTimer = null;
+let previewSeq = 0;
+
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(refreshPreview, 350);
+}
+
+async function refreshPreview() {
+  const frame = document.getElementById('previewFrame');
+  if (!frame || !app.data) return;
+  const seq = ++previewSeq;
+  let payload;
+  try {
+    payload = await apiCall('/api/theme', { method: 'POST', body: { brand: collectBrand() } });
+  } catch (e) {
+    const status = document.getElementById('previewStatus');
+    if (status) status.textContent = 'Предпросмотр: ' + e.message;
+    return;
+  }
+  if (seq !== previewSeq) return;
+  app.preview = app.preview || {};
+  app.preview.css = payload.css;
+  injectPreview(payload.css);
+  const status = document.getElementById('previewStatus');
+  if (status) {
+    status.textContent = 'Предпросмотр: ' + (app.preview.theme === 'light' ? 'светлая' : 'тёмная')
+      + ' тема, ' + (app.preview.size === 'mobile' ? 'телефон' : 'десктоп')
+      + '. На сайте — после «Применить».';
+  }
+}
+
+function injectPreview(css) {
+  const frame = document.getElementById('previewFrame');
+  if (!frame) return;
+  let doc = null;
+  try { doc = frame.contentDocument } catch (e) { doc = null; }
+  if (!doc || !doc.head) return;
+  if (!doc.getElementById('dshPreviewFonts')) {
+    const fonts = doc.createElement('link');
+    fonts.rel = 'stylesheet';
+    fonts.href = 'admin/fonts-admin.css';
+    fonts.id = 'dshPreviewFonts';
+    doc.head.appendChild(fonts);
+  }
+  let style = doc.getElementById('dshPreview');
+  if (!style) {
+    style = doc.createElement('style');
+    style.id = 'dshPreview';
+    doc.head.appendChild(style);
+  }
+  style.textContent = css || '';
+  doc.documentElement.setAttribute('data-theme',
+    (app.preview && app.preview.theme === 'light') ? 'light' : 'dark');
+}
+
+function setPreviewTheme(theme) {
+  app.preview = app.preview || {};
+  app.preview.theme = theme;
+  const frame = document.getElementById('previewFrame');
+  if (frame && frame.contentDocument) {
+    frame.contentDocument.documentElement.setAttribute('data-theme', theme);
+  }
+  document.querySelectorAll('[data-preview-theme]').forEach((btn) => {
+    btn.className = 'btn small' + (btn.dataset.previewTheme === theme ? '' : ' ghost');
+  });
+  refreshPreview();
+}
+
+function setPreviewSize(size) {
+  app.preview = app.preview || {};
+  app.preview.size = size;
+  const frame = document.getElementById('previewFrame');
+  if (frame) frame.classList.toggle('preview-frame--mobile', size === 'mobile');
+  document.querySelectorAll('[data-preview-size]').forEach((btn) => {
+    btn.className = 'btn small' + (btn.dataset.previewSize === size ? '' : ' ghost');
+  });
+}
+
+function bindPreview() {
+  const frame = document.getElementById('previewFrame');
+  if (frame) {
+    frame.addEventListener('load', () => {
+      if (app.preview && app.preview.css) injectPreview(app.preview.css);
+    });
+  }
+  const card = document.querySelector('#view .card');
+  if (!card) return;
+  card.addEventListener('change', (event) => {
+    const target = event.target;
+    if (!target.matches('[data-brand], [data-preview-theme], [data-preview-size]')) return;
+    if (target.dataset.previewTheme) return setPreviewTheme(target.dataset.previewTheme);
+    if (target.dataset.previewSize) return setPreviewSize(target.dataset.previewSize);
+    if (target.name === 'palette' || target.name === 'fonts') {
+      const isCustomPalette = card.querySelector('input[name="palette"][value="custom"]').checked;
+      const isCustomFonts = card.querySelector('input[name="fonts"][value="custom"]').checked;
+      card.querySelector('#customPalette').hidden = !isCustomPalette;
+      card.querySelector('#customFonts').hidden = !isCustomFonts;
+      card.querySelectorAll('input[name="palette"]').forEach((el) => {
+        el.closest('.brand-card').classList.toggle('is-on', el.checked);
+      });
+      card.querySelectorAll('input[name="fonts"]').forEach((el) => {
+        el.closest('.brand-card').classList.toggle('is-on', el.checked);
+      });
+    }
+    updateContrastHint();
+    schedulePreview();
+  });
+  card.addEventListener('input', (event) => {
+    if (event.target.matches('[data-brand]')) {
+      updateContrastHint();
+      schedulePreview();
+    }
+  });
+  card.addEventListener('click', (event) => {
+    const themeBtn = event.target.closest('[data-preview-theme]');
+    if (themeBtn) return setPreviewTheme(themeBtn.dataset.previewTheme);
+    const sizeBtn = event.target.closest('[data-preview-size]');
+    if (sizeBtn) return setPreviewSize(sizeBtn.dataset.previewSize);
+    return undefined;
+  });
+  updateContrastHint();
+  refreshPreview();
+}
+
+function updateContrastHint() {
+  const card = document.querySelector('#view .card');
+  if (!card) return;
+  const get = (name) => (card.querySelector(`[name="${name}"]`) || {}).value;
+  const hint = card.querySelector('#contrastHint');
+  if (hint) {
+    const bg = get('custom_bg');
+    const text = get('custom_text');
+    const accent = get('custom_accent');
+    if (bg && text && accent) {
+      const t = contrastRatio(text, bg).toFixed(1);
+      const a = contrastRatio(accent, bg).toFixed(1);
+      hint.textContent = `Контраст: текст/фон ${t}:1 (нужно ≥ 4.5), акцент/фон ${a}:1 (нужно ≥ 3).`
+        + (Number(t) < 4.5 || Number(a) < 3 ? ' Сайт подтянет контраст автоматически.' : ' Всё в норме.');
+    }
+  }
+  const fontPreview = card.querySelector('#fontPreview');
+  if (fontPreview) {
+    const display = get('displayFont');
+    const text = get('textFont');
+    if (display && text) {
+      fontPreview.innerHTML = `<span style="font-family:'${esc(display)}',sans-serif;font-size:26px">ДИНАМИТ</span>`
+        + `<br><span style="font-family:'${esc(text)}',sans-serif">Фитнес-центр на Ямашева, 71А</span>`;
+    }
+  }
 }
 
 async function saveBrand() {
@@ -522,7 +770,7 @@ async function saveBrand() {
   try {
     const res = await apiCall('/api/site', { method: 'POST', body: { brand } });
     app.data = res.state;
-    toast('Оформление сохранено');
+    toast('Оформление применено к сайту');
     render();
     showOutput('#out-brand', res.ok, res.output);
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
@@ -1054,6 +1302,7 @@ function bind() {
       if (kind === 'prices') savePrices();
       if (kind === 'faq') saveFaq();
       if (kind === 'trainers') saveTrainers();
+      if (kind === 'preview') setPreviewTheme('dark');
       return;
     }
     const addBtn = event.target.closest('[data-add]');
@@ -1121,6 +1370,12 @@ function bind() {
         app.data.trainers = trainers;
         render();
       }
+      return;
+    }
+    if (event.target.closest('[data-preview-reset]')) {
+      app.preview = { theme: 'dark', size: 'desktop', css: '' };
+      render();
+      toast('Предпросмотр сброшен, на сайте ничего не менялось');
       return;
     }
     const logoUpload = event.target.closest('[data-logo-upload]');

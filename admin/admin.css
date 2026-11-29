@@ -138,3 +138,20 @@ details.output pre { max-height: 220px; overflow: auto; background: var(--raised
   padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--hairline); }
 .logo-preview figure.on-light img { background: #F6F4F0; }
 .logo-preview figcaption { font-size: 11px; color: var(--muted); margin-top: 4px; text-align: center; }
+
+
+/* ---------- оформление: макет с живым предпросмотром ---------- */
+.brand-card-page { max-width: none; }
+.brand-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 480px); gap: 22px; align-items: start; }
+@media (max-width: 1080px) { .brand-layout { grid-template-columns: 1fr; } }
+.brand-preview { position: sticky; top: 12px; }
+.preview-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.preview-frame { display: block; width: 100%; height: 560px; border: 1px solid var(--hairline);
+  border-radius: var(--radius); background: #17130F; }
+.preview-frame--mobile { width: 390px; max-width: 100%; height: 620px; }
+.custom-panel { border: 1px solid var(--hairline); border-radius: var(--radius);
+  padding: 12px 14px; margin-top: 10px; background: var(--surface); }
+.custom-panel .field { margin-bottom: 8px; }
+.custom-panel input[type="color"] { height: 44px; padding: 4px; width: 100%; cursor: pointer; }
+.custom-panel select { width: 100%; min-height: 44px; font-size: 15px; }
+.custom-panel[hidden] { display: none; }
