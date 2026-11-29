@@ -256,10 +256,8 @@ try {
     return document.fonts.check("16px 'Russo One'", 'ДИНАМИТ');
   })()`);
   check('оформление: шрифты реально загружены', fontLoaded === true, fontLoaded);
-  const currentPalette = await evalJs(`(() => {
-    const el = document.querySelector('#view input[name="palette"]:checked');
-    return el ? el.value : '';
-  })()`);
+  const currentPalette = await evalJs(`(app.data && app.data.site && app.data.site.brand)
+    ? app.data.site.brand.palette : ''`);
   await evalJs(`(() => {
     const el = document.querySelector('#view input[name="palette"][value="graphite"]');
     el.checked = true;
