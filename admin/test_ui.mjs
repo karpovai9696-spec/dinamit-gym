@@ -273,12 +273,19 @@ try {
   check('оформление: каталог шрифтов — из нескольких десятков',
     (await evalJs(`document.querySelectorAll('#view select[name="displayFont"] option').length`)) >= 20,
     await evalJs(`document.querySelectorAll('#view select[name="displayFont"] option').length`));
-  check('оформление: предпросмотр — настоящая страница',
-    await evalJs(`(() => {
-      const f = document.getElementById('previewFrame');
+  const previewReady = async () => await evalJs(`(() => {
+    const f = document.getElementById('previewFrame');
+    try {
       return !!f && !!f.contentDocument && !!f.contentDocument.querySelector('.header')
         && !!f.contentDocument.getElementById('dshPreview');
-    })()`));
+    } catch (e) { return false; }
+  })()`) === true;
+  let previewOk = false;
+  for (let i = 0; i < 50 && !previewOk; i++) {
+    previewOk = await previewReady();
+    if (!previewOk) await sleep(400);
+  }
+  check('оформление: предпросмотр — настоящая страница', previewOk);
 
   const original = await evalJs(`JSON.stringify(app.data.site.brand)`);
   // своя палитра + свои шрифты
