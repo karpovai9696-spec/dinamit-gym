@@ -716,11 +716,7 @@ async function refreshPreview() {
     + (hasLogo ? '' : '\n  .logo-img { display: none !important; }');
   injectPreview(app.preview.css);
   const status = document.getElementById('previewStatus');
-  if (status) {
-    status.textContent = 'Предпросмотр: ' + (app.preview.theme === 'light' ? 'светлая' : 'тёмная')
-      + ' тема, ' + (app.preview.size === 'mobile' ? 'телефон' : 'десктоп')
-      + '. На сайте — после «Применить».';
-  }
+  if (status) status.textContent = previewStatusText();
 }
 
 function injectPreview(css) {
@@ -747,7 +743,15 @@ function injectPreview(css) {
     (app.preview && app.preview.theme === 'light') ? 'light' : 'dark');
 }
 
-function setPreviewTheme(theme) {
+function previewStatusText() {
+  const theme = app.preview && app.preview.theme === 'light' ? 'светлая' : 'тёмная';
+  const size = app.preview && app.preview.size === 'mobile' ? 'телефон' : 'десктоп';
+  return 'Предпросмотр: ' + theme + ' тема, ' + size + '. На сайте — после «Применить».';
+}
+
+// Только переключить тему в iframe: CSS с обеими темами уже вставлен,
+// перезапрашивать сервер не нужно
+function switchPreviewTheme(theme) {
   app.preview = app.preview || {};
   app.preview.theme = theme;
   const frame = document.getElementById('previewFrame');
@@ -757,6 +761,12 @@ function setPreviewTheme(theme) {
   document.querySelectorAll('[data-preview-theme]').forEach((btn) => {
     btn.className = 'btn small' + (btn.dataset.previewTheme === theme ? '' : ' ghost');
   });
+  const status = document.getElementById('previewStatus');
+  if (status) status.textContent = previewStatusText();
+}
+
+function setPreviewTheme(theme) {
+  switchPreviewTheme(theme);
   refreshPreview();
 }
 
@@ -792,6 +802,8 @@ function bindPreview() {
       card.querySelectorAll(`input[name="${target.name}"]`).forEach((el) => {
         el.closest('.brand-card').classList.toggle('is-on', el.checked);
       });
+      // правишь светлую тему — предпросмотр показывает светлую, и наоборот
+      switchPreviewTheme(isDark ? 'dark' : 'light');
     }
     if (target.name === 'fonts') {
       const isCustomFonts = card.querySelector('input[name="fonts"][value="custom"]').checked;
@@ -804,10 +816,12 @@ function bindPreview() {
     schedulePreview();
   });
   card.addEventListener('input', (event) => {
-    if (event.target.matches('[data-brand]')) {
-      updateContrastHint();
-      schedulePreview();
-    }
+    if (!event.target.matches('[data-brand]')) return;
+    const name = event.target.name || '';
+    if (name.startsWith('light_')) switchPreviewTheme('light');
+    else if (name.startsWith('custom_')) switchPreviewTheme('dark');
+    updateContrastHint();
+    schedulePreview();
   });
   card.addEventListener('click', (event) => {
     const heightBtn = event.target.closest('[data-logo-height]');

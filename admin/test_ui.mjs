@@ -315,30 +315,35 @@ try {
 
   const original = await evalJs(`JSON.stringify(app.data.site.brand)`);
 
+  const previewTheme = async () => await evalJs(`document.getElementById('previewFrame')
+    .contentDocument.documentElement.dataset.theme || ''`);
+
   // разные готовые схемы для тем
   await pick('paletteDark', 'contrast');
+  await sleep(1500);
+  check('тёмная тема берёт свою схему', (await previewBg()) === '#08080A', await previewBg());
+  check('выбор в тёмной колонке показывает тёмную тему',
+    (await previewTheme()) === 'dark', await previewTheme());
   await pick('paletteLight', 'copper');
   await sleep(1800);
-  check('тёмная тема берёт свою схему', (await previewBg()) === '#08080A', await previewBg());
-  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
-  await sleep(1200);
+  check('выбор в светлой колонке сам переключает предпросмотр',
+    (await previewTheme()) === 'light', await previewTheme());
   check('светлая тема берёт свою схему', (await previewBg()) === '#F5F0E9', await previewBg());
-  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
-  await sleep(600);
 
   // свои цвета отдельно для каждой темы
   await pick('paletteDark', 'custom');
   await sleep(300);
   await setCustom('custom', { bg: '#101820', surface: '#1b2733', text: '#f2f5f7', accent: '#e8432e' });
+  await sleep(1500);
+  check('свои цвета тёмной темы в предпросмотре',
+    (await previewTheme()) === 'dark' && (await previewBg()) === '#101820', await previewBg());
   await pick('paletteLight', 'custom');
   await sleep(300);
   await setCustom('light', { bg: '#fff7f0', surface: '#fdede3', text: '#241a14', accent: '#b3351f' });
-  await sleep(2000);
-  check('свои цвета тёмной темы в предпросмотре', (await previewBg()) === '#101820', await previewBg());
-  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
-  await sleep(1200);
+  await sleep(1800);
   check('свои цвета светлой темы в предпросмотре',
-    (await previewBg()).toLowerCase() === '#fff7f0', await previewBg());
+    (await previewTheme()) === 'light'
+    && (await previewBg()).toLowerCase() === '#fff7f0', await previewBg());
   await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
   await sleep(600);
   check('оформление: подсказка о контрасте',
@@ -394,7 +399,9 @@ try {
   check('пресет помнит обе темы',
     (await evalJs(`JSON.stringify(app.data.site.brand.presets[0].custom)`)).toLowerCase().includes('#101820')
     && (await evalJs(`JSON.stringify(app.data.site.brand.presets[0].customLight)`)).toLowerCase().includes('#fff7f0'));
-  await sleep(1000);
+  await sleep(800);
+  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
+  await sleep(800);
   check('пресет показывает свои цвета в тёмной теме', (await previewBg()) === '#101820', await previewBg());
   await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
   await sleep(1200);
