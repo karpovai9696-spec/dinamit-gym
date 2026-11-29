@@ -285,13 +285,20 @@
     ]
   },
   "brand": {
-    "palette": "bone",
-    "fonts": "sport",
+    "palette": "custom",
+    "custom": {
+      "bg": "#101820",
+      "surface": "#1b2733",
+      "text": "#f2f5f7",
+      "accent": "#e8432e"
+    },
+    "fonts": "custom",
+    "displayFont": "Unbounded",
+    "textFont": "Manrope",
+    "logoHeight": 44,
+    "showName": true,
     "logoLight": "assets/brand/logo-on-light.png",
     "logoDark": "assets/brand/logo-on-dark.png",
-    "logoW": 128,
-    "logoH": 113,
-    "logoHeight": 44,
-    "showName": true
+    "presets": []
   }
 }
