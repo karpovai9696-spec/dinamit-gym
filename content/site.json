@@ -283,5 +283,15 @@
       "Групповая программа",
       "Детская группа"
     ]
+  },
+  "brand": {
+    "palette": "bone",
+    "fonts": "sport",
+    "logoLight": "assets/brand/logo-on-light.png",
+    "logoDark": "assets/brand/logo-on-dark.png",
+    "logoW": 128,
+    "logoH": 113,
+    "logoHeight": 44,
+    "showName": true
   }
 }
