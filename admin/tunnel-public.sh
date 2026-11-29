@@ -51,13 +51,29 @@ funnel_ok() {
   curl -fsS -m 10 --resolve "$STABLE_HOST:443:$ip" "$STABLE/api/health" >/dev/null 2>&1
 }
 
+FAILFILE="$APP/logs/funnel-fails"
+
 if funnel_ok; then
+  rm -f "$FAILFILE"
   printf '%s\n' "$STABLE" > "$URLFILE"
   publish_api "$STABLE"
   pkill -f "cloudflared tunnel --url http://127.0.0.1:$PORT" 2>/dev/null || true
   echo "$(date '+%F %T') funnel ok url=$STABLE" >> "$APP/logs/tunnel.log"
   exit 0
 fi
+
+# Funnel не ответил. Разовый сбой (DoH, сеть, короткая перезагрузка tailscaled)
+# не повод переключать адрес: quick tunnel даёт новый URL каждый раз, и админка
+# на минуту уезжает на мёртвый адрес. Меняем только с третьего провала подряд.
+fails=$(cat "$FAILFILE" 2>/dev/null || echo 0)
+fails=$((fails + 1))
+echo "$fails" > "$FAILFILE"
+if [ "$fails" -lt 3 ]; then
+  printf '%s\n' "$STABLE" > "$URLFILE"
+  echo "$(date '+%F %T') funnel fail $fails/3 — оставляю $STABLE" >> "$APP/logs/tunnel.log"
+  exit 0
+fi
+echo "$(date '+%F %T') funnel fail 3 раза подряд — запасной туннель" >> "$APP/logs/tunnel.log"
 
 # --- запасной путь: Cloudflare quick tunnel ---
 if [ ! -x "$BIN" ]; then
@@ -78,6 +94,7 @@ nohup "$BIN" tunnel --url "http://127.0.0.1:$PORT" --no-autoupdate >> "$LOGFILE"
 sleep 8
 URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOGFILE" | tail -1)
 if [ -n "$URL" ]; then
+  rm -f "$FAILFILE"
   printf '%s\n' "$URL" > "$URLFILE"
   publish_api "$URL"
 fi

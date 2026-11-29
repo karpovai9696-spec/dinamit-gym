@@ -21,6 +21,19 @@ const DEAD_API = 'http://127.0.0.1:9';
 let apiUrl = (autoConfig || staleConfig) ? '' : apiArg.replace(/\/$/, '');
 const PORT = 9346;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let evalJs = async () => undefined;   // назначается ниже, после подключения к Chrome
+
+async function waitToast(re, timeout = 20000) {
+  const started = Date.now();
+  let text = '';
+  while (Date.now() - started < timeout) {
+    text = (await evalJs(`document.getElementById('toast').textContent`)) || '';
+    if (re.test(text)) return text;
+    await sleep(300);
+  }
+  return text;
+}
 const getJson = async (p) => (await fetch(`http://127.0.0.1:${PORT}${p}`)).json();
 
 function connect(wsUrl) {
@@ -132,7 +145,7 @@ try {
   await send('Page.navigate', { url: frontend });
   await sleep(autoConfig ? 2500 : 1500);
 
-  const evalJs = async (expression) => {
+  evalJs = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
     return r.result.result ? r.result.result.value : undefined;
   };
@@ -220,8 +233,7 @@ try {
 
   // сохранение контактов без изменений
   await evalJs(`document.querySelector('[data-save="contacts"]').click()`);
-  await sleep(2500);
-  const toast1 = await evalJs(`document.getElementById('toast').textContent`);
+  const toast1 = await waitToast(/сохранен/i);
   check('контакты сохраняются', /сохранен/i.test(toast1 || ''), toast1);
 
   // блоки
@@ -348,6 +360,7 @@ try {
   await evalJs(`(async () => {
     const brand = ${original};
     await apiCall('/api/site', { method: 'POST', body: { brand } });
+    await apiCall('/api/publish', { method: 'POST', body: {} });
     app.data = await apiCall('/api/state', { method: 'GET' });
     render();
   })()`);
@@ -372,9 +385,8 @@ try {
     document.querySelector('[data-save="texts"]').click();
   })()`);
   await sleep(2500);
-  check('тексты сохраняются',
-    /сохранен/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''),
-    await evalJs(`document.getElementById('toast').textContent`));
+  const toastTexts = await waitToast(/сохранен/i);
+  check('тексты сохраняются', /сохранен/i.test(toastTexts || ''), toastTexts);
 
   // расписание
   await evalJs(`document.querySelector('#tabs [data-tab="schedule"]').click()`);
@@ -414,7 +426,8 @@ try {
   check('цены: «удалить» возвращает три', (await evalJs(`document.querySelectorAll('[data-price]').length`)) === 3);
   await evalJs(`document.querySelector('[data-save="prices"]').click()`);
   await sleep(2500);
-  check('цены сохраняются', /сохранен/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''));
+  const toastPrices = await waitToast(/сохранен/i);
+  check('цены сохраняются', /сохранен/i.test(toastPrices || ''), toastPrices);
 
   // вопросы
   await evalJs(`document.querySelector('#tabs [data-tab="faq"]').click()`);
