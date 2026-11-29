@@ -362,6 +362,80 @@ try {
   check('оформление: свои шрифты применяются к сайту',
     (await evalJs(`app.data.site.brand.displayFont`)) === 'Unbounded'
     && (await evalJs(`app.data.site.brand.textFont`)) === 'Manrope');
+  // логотип: быстрые кнопки высоты и «без слова»
+  await evalJs(`document.querySelector('[data-logo-height="52"]').click()`);
+  await sleep(1500);
+  check('логотип: кнопка 52 меняет высоту',
+    (await evalJs(`document.querySelector('#view [name="logoHeight"]').value`)) === '52');
+  check('логотип: предпросмотр видит новую высоту',
+    (await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      return d.defaultView.getComputedStyle(d.documentElement)
+        .getPropertyValue('--logo-height').trim();
+    })()`)) === '52px');
+  await evalJs(`(() => {
+    const el = document.querySelector('#view [name="showName"]');
+    el.checked = false;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await sleep(1500);
+  check('логотип: «без слова» прячет название в предпросмотре',
+    await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      const el = d.querySelector('.logo-text');
+      return !!el && d.defaultView.getComputedStyle(el).display === 'none';
+    })()`),
+    await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      const el = d.querySelector('.logo-text');
+      const st = d.getElementById('dshPreview');
+      return { el: !!el, display: el && d.defaultView.getComputedStyle(el).display,
+        cssTail: st ? st.textContent.slice(-120) : null,
+        showName: document.querySelector('#view [name="showName"]').checked };
+    })()`));
+  await evalJs(`(() => {
+    const el = document.querySelector('#view [name="showName"]');
+    el.checked = true;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('[data-logo-height="44"]') /* возвращаем 44 */
+      ?.click();
+    const h = document.querySelector('#view [name="logoHeight"]');
+    h.value = '44';
+    h.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await sleep(1200);
+
+  // своя палитра: сохранить как пресет
+  await evalJs(`(() => {
+    const title = document.querySelector('#view [name="presetTitle"]');
+    title.value = 'Тестовая ночь';
+    document.querySelector('[data-preset-save]').click();
+  })()`);
+  await sleep(2500);
+  check('палитра сохраняется в пресет',
+    (await evalJs(`document.querySelectorAll('#view input[name="palette"][value^="preset:"]').length`)) === 1,
+    await evalJs(`app.data.site.brand.palette`));
+  check('новый пресет сразу выбран',
+    (await evalJs(`String(app.data.site.brand.palette)`)).startsWith('preset:'));
+  await evalJs(`(() => {
+    const el = document.querySelector('#view input[name="palette"][value^="preset:"]');
+    el.checked = true;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await sleep(1500);
+  check('пресет показывает свои цвета в предпросмотре',
+    (await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      return d.defaultView.getComputedStyle(d.documentElement)
+        .getPropertyValue('--bg').trim();
+    })()`)) === '#101820');
+  await evalJs(`window.confirm = () => true;
+    document.querySelector('[data-preset-delete]').click();`);
+  await sleep(2500);
+  check('пресет удаляется',
+    (await evalJs(`document.querySelectorAll('#view input[name="palette"][value^="preset:"]').length`)) === 0);
+
+
 
   // возвращаем исходное оформление
   await evalJs(`(async () => {

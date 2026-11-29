@@ -466,6 +466,27 @@ function renderBrand(data) {
         title="так палитра выглядит в светлой теме"></span>
     </span>`;
 
+  const presets = (data.site.brand && data.site.brand.presets) || [];
+  const presetCards = presets.map((preset) => {
+    const c = preset.custom || {};
+    const onAccent = contrastRatio('#17130F', c.accent || '#000') >=
+      contrastRatio('#FFFFFF', c.accent || '#000') ? '#17130F' : '#FFFFFF';
+    const value = 'preset:' + preset.id;
+    return `
+    <label class="brand-card brand-card--preset${b.palette === value ? ' is-on' : ''}">
+      <input type="radio" name="palette" value="${esc(value)}" data-brand
+        ${b.palette === value ? 'checked' : ''}>
+      <button class="preset-remove" type="button" data-preset-delete="${esc(preset.id)}"
+        title="Удалить палитру" aria-label="Удалить палитру">×</button>
+      ${mock({ bg: c.bg, surface: c.surface, text: c.text, muted: c.surface,
+               accent: c.accent, hairline: c.surface, 'on-accent': onAccent },
+             { bg: '#F4F2EF', hairline: '#DAD5CE' })}
+      <b>${esc(preset.title)}</b>
+      <span class="hint small">Своя палитра, сохранена в админке</span>
+      <span class="palette-hex">${esc(c.bg || '')} · ${esc(c.accent || '')}</span>
+    </label>`;
+  }).join('');
+
   const paletteCards = options.palettes.map((p) => `
     <label class="brand-card${b.palette === p.key ? ' is-on' : ''}">
       <input type="radio" name="palette" value="${esc(p.key)}" data-brand
@@ -502,6 +523,12 @@ function renderBrand(data) {
           </label>`).join('')}
       </div>
       <p class="hint small" id="contrastHint"></p>
+      <div class="row">
+        <input type="text" name="presetTitle" maxlength="40" placeholder="Название, например «Ночь и красный»">
+        <button class="btn" data-preset-save>Сохранить как палитру</button>
+      </div>
+      <p class="hint small">Сохранённая палитра появится рядом со встроенными —
+        выбрать её можно одним кликом.</p>
     </div>`;
 
   const fontCards = options.fonts.map((f) => `
@@ -563,6 +590,11 @@ function renderBrand(data) {
           <button class="btn" data-logo-upload>Загрузить логотип</button>
           <button class="btn ghost" data-logo-remove ${hasLogo ? '' : 'disabled'}>Убрать логотип</button>
         </div>
+        <div class="row" style="margin-top:12px">
+          <span class="hint small">Примерь высоту:</span>
+          ${[40, 52, 64].map((h) => `<button class="btn small ghost"
+            data-logo-height="${h}">${h}</button>`).join('')}
+        </div>
         <div class="grid2" style="margin-top:14px">
           <label class="field"><span>Высота в шапке, px</span>
             <input type="number" name="logoHeight" min="24" max="96" data-brand
@@ -573,7 +605,7 @@ function renderBrand(data) {
         </div>
 
         <h2>Цветовая схема</h2>
-        <div class="brand-grid">${paletteCards}${customPaletteCard}</div>
+        <div class="brand-grid">${paletteCards}${presetCards}${customPaletteCard}</div>
         ${customPalette}
 
         <h2>Шрифты</h2>
@@ -625,6 +657,9 @@ function collectBrand() {
     showName: !!(card.querySelector('[name="showName"]') || {}).checked,
     logoLight: brand.logoLight || '',
     logoDark: brand.logoDark || '',
+    // brand сохраняется целиком: без этого сохранение оформления стёрло бы
+    // свои палитры, сохранённые в админке
+    presets: brand.presets || [],
   };
 }
 
@@ -650,8 +685,13 @@ async function refreshPreview() {
   }
   if (seq !== previewSeq) return;
   app.preview = app.preview || {};
-  app.preview.css = payload.css;
-  injectPreview(payload.css);
+  const showName = collectBrand().showName;
+  const hasLogo = !!(app.data.site.brand && (app.data.site.brand.logoLight
+    || app.data.site.brand.logoDark));
+  app.preview.css = payload.css
+    + (showName ? '' : '\n  .logo-text { display: none !important; }')
+    + (hasLogo ? '' : '\n  .logo-img { display: none !important; }');
+  injectPreview(app.preview.css);
   const status = document.getElementById('previewStatus');
   if (status) {
     status.textContent = 'Предпросмотр: ' + (app.preview.theme === 'light' ? 'светлая' : 'тёмная')
@@ -743,6 +783,25 @@ function bindPreview() {
     }
   });
   card.addEventListener('click', (event) => {
+    const heightBtn = event.target.closest('[data-logo-height]');
+    if (heightBtn) {
+      const input = document.querySelector('#view [name="logoHeight"]');
+      if (input) {
+        input.value = heightBtn.dataset.logoHeight;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      return;
+    }
+    const presetSave = event.target.closest('[data-preset-save]');
+    if (presetSave) {
+      savePreset();
+      return;
+    }
+    const presetDelete = event.target.closest('[data-preset-delete]');
+    if (presetDelete) {
+      deletePreset(presetDelete.dataset.presetDelete);
+      return;
+    }
     const themeBtn = event.target.closest('[data-preview-theme]');
     if (themeBtn) return setPreviewTheme(themeBtn.dataset.previewTheme);
     const sizeBtn = event.target.closest('[data-preview-size]');
@@ -798,6 +857,41 @@ function updateContrastHint() {
         + `<br><span style="font-family:'${esc(text)}',sans-serif">Фитнес-центр на Ямашева, 71А</span>`;
     }
   }
+}
+
+async function savePreset() {
+  const card = document.querySelector('#view .card');
+  const titleInput = card.querySelector('[name="presetTitle"]');
+  const title = (titleInput && titleInput.value || '').trim();
+  if (!title) {
+    if (titleInput) titleInput.focus();
+    return toast('Придумай название палитре', true);
+  }
+  const custom = {};
+  CUSTOM_KEYS.forEach((key) => {
+    const el = card.querySelector(`[name="custom_${key}"]`);
+    custom[key] = el ? el.value : '';
+  });
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/presets', {
+      method: 'POST', body: { action: 'add', title, custom },
+    });
+    app.data = res.state;
+    toast(`Палитра «${title}» сохранена — выбирается одним кликом`);
+    render();
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
+}
+
+async function deletePreset(id) {
+  if (!window.confirm('Удалить эту палитру из списка?')) return;
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/presets', { method: 'POST', body: { action: 'delete', id } });
+    app.data = res.state;
+    toast('Палитра удалена');
+    render();
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
 async function saveBrand() {

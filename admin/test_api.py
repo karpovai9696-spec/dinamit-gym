@@ -255,6 +255,47 @@ def main():
                                {'brand': dict(custom_brand, displayFont='НетТакого')},
                                headers=auth)
         check('предпросмотр: неизвестный шрифт — 400', code == 400, bad.get('errors'))
+        preset_custom = {'bg': '#0A0F1A', 'surface': '#121A29',
+                         'text': '#F2F5F7', 'accent': '#E8432E'}
+        code, pres, _ = request('POST', '/api/presets',
+                                {'action': 'add', 'title': 'Тест палитра',
+                                 'custom': preset_custom}, headers=auth)
+        presets = (pres['state']['site']['brand'].get('presets') or []) if code == 200 else []
+        check('своя палитра: добавляется и выбирается',
+              code == 200 and len(presets) == 1
+              and pres['state']['site']['brand']['palette'] == 'preset:' + presets[0]['id'],
+              pres.get('errors'))
+        pid = presets[0]['id'] if presets else 'p0'
+        code, theme, _ = request('POST', '/api/theme', {'brand': {'palette': 'preset:' + pid}},
+                                 headers=auth)
+        check('своя палитра: предпросмотр считает её цвета',
+              code == 200 and theme['colors']['dark']['bg'] == '#0A0F1A',
+              theme.get('errors'))
+        code, bad, _ = request('POST', '/api/presets',
+                               {'action': 'add', 'title': '', 'custom': preset_custom},
+                               headers=auth)
+        check('своя палитра: без названия — 400', code == 400, bad.get('errors'))
+        code, bad, _ = request('POST', '/api/presets',
+                               {'action': 'add', 'title': 'Плохая',
+                                'custom': dict(preset_custom, bg='красный')}, headers=auth)
+        check('своя палитра: мусор в цвете — 400', code == 400, bad.get('errors'))
+        brand_preset = dict(custom_brand, presets=[{'id': pid, 'title': 'Тест палитра',
+                                                    'custom': preset_custom}],
+                            palette='preset:' + pid)
+        code, payload, _ = request('POST', '/api/site', {'brand': brand_preset}, headers=auth)
+        index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
+        check('своя палитра собирается в сайт', payload['ok'] and '#0A0F1A' in index_html,
+              payload.get('errors'))
+        code, deleted, _ = request('POST', '/api/presets', {'action': 'delete', 'id': pid},
+                                   headers=auth)
+        check('своя палитра удаляется и схема откатывается',
+              code == 200 and not deleted['state']['site']['brand'].get('presets')
+              and not str(deleted['state']['site']['brand']['palette']).startswith('preset:'),
+              deleted.get('errors'))
+        code, bad, _ = request('POST', '/api/presets', {'action': 'delete', 'id': 'нет'},
+                               headers=auth)
+        check('удаление несуществующей палитры — 400', code == 400, bad.get('errors'))
+
         code, payload, _ = request('POST', '/api/site', {'brand': custom_brand}, headers=auth)
         index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
         check('своя палитра и шрифты собираются в сайт',

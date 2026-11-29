@@ -540,6 +540,35 @@ def validate_brand(brand):
             value = custom.get(key)
             if value and not HEX_RE.match(str(value)):
                 errors.append('Своя палитра, %s: нужен цвет вида #1A1A1B' % label)
+    presets = brand.get('presets')
+    if presets is not None:
+        if not isinstance(presets, list):
+            errors.append('Свои палитры: нужен список')
+        else:
+            if len(presets) > 12:
+                errors.append('Своих палитр больше 12 — удали лишние')
+            ids = set()
+            for item in presets:
+                if not isinstance(item, dict):
+                    errors.append('Своя палитра: каждая запись — объект')
+                    continue
+                pid = str(item.get('id') or '').strip()
+                if not pid or pid in ids:
+                    errors.append('Своя палитра: пустой или повторяющийся id')
+                ids.add(pid)
+                if not str(item.get('title') or '').strip():
+                    errors.append('Своя палитра: нужно название')
+                for key, label in (('bg', 'Фон'), ('surface', 'Поверхность'),
+                                   ('text', 'Текст'), ('accent', 'Акцент')):
+                    value = (item.get('custom') or {}).get(key)
+                    if not value or not HEX_RE.match(str(value)):
+                        errors.append('Своя палитра «%s», %s: нужен цвет #RRGGBB'
+                                      % (item.get('title') or pid, label))
+    if isinstance(brand.get('palette'), str) and brand['palette'].startswith('preset:'):
+        pid = brand['palette'].split(':', 1)[1]
+        known = {str(item.get('id')) for item in (presets or []) if isinstance(item, dict)}
+        if pid not in known:
+            errors.append('Выбрана своя палитра, которой больше нет — выбери другую')
     if not isinstance(brand.get('fonts'), str) or not brand['fonts']:
         errors.append('Шрифты: выбери набор или свои')
     if brand.get('fonts') == 'custom':
@@ -1127,6 +1156,53 @@ class Handler(BaseHTTPRequestHandler):
                                    'catalog': build.font_catalog(),
                                    'logoHeight': [24, 96]})
 
+    def api_presets(self, length):
+        """Свои палитры: добавить (из текущих цветов) или удалить."""
+        body, err = self.read_json_body(length)
+        if err:
+            return self.api_send(400, {'ok': False, 'errors': [err]})
+        site = load_json('site.json', {})
+        brand = dict(site.get('brand') or {})
+        presets = [item for item in (brand.get('presets') or []) if isinstance(item, dict)]
+        action = str(body.get('action') or 'add')
+        errors = []
+        if action == 'delete':
+            pid = str(body.get('id') or '')
+            if not any(str(item.get('id')) == pid for item in presets):
+                errors.append('такой палитры нет')
+            if not errors:
+                presets = [item for item in presets if str(item.get('id')) != pid]
+                if str(brand.get('palette')) == 'preset:' + pid:
+                    brand['palette'] = 'custom' if brand.get('custom') else 'bone'
+        else:
+            title = str(body.get('title') or '').strip()[:40]
+            custom = body.get('custom') or {}
+            if not title:
+                errors.append('Название палитры не пустое')
+            if len(presets) >= 12:
+                errors.append('Уже 12 своих палитр — удали лишнюю')
+            clean = {}
+            for key, label in (('bg', 'Фон'), ('surface', 'Поверхность'),
+                               ('text', 'Текст'), ('accent', 'Акцент')):
+                value = str(custom.get(key) or '')
+                if not HEX_RE.match(value):
+                    errors.append('Цвет «%s»: нужен #RRGGBB' % label)
+                clean[key] = value.upper()
+            if not errors:
+                pid = 'p%d' % int(time.time())
+                presets.append({'id': pid, 'title': title, 'custom': clean})
+                brand['palette'] = 'preset:' + pid
+        if errors:
+            return self.api_send(400, {'ok': False, 'errors': errors})
+        brand['presets'] = presets
+        site['brand'] = brand
+        ok, out = save_json('site.json', site)
+        if not ok:
+            return self.api_send(500, {'ok': False, 'errors': ['сборка не прошла'],
+                                       'output': out.strip()[-800:]})
+        return self.api_send(200, {'ok': True, 'output': out.strip()[-800:],
+                                   'state': self.api_state()})
+
     def api_theme(self, length):
         """CSS темы для предпросмотра: та же функция, что в сборке, но без записи."""
         body, err = self.read_json_body(length)
@@ -1237,6 +1313,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.api_save_site(body)
         if path == '/api/theme':
             return self.api_theme(length)
+        if path == '/api/presets':
+            return self.api_presets(length)
         if path == '/api/trainers':
             body, err = self.read_json_body(length)
             if err:

@@ -446,11 +446,24 @@ def palette_from_custom(custom):
     return {'dark': dark, 'light': light}
 
 
+def find_preset(site, preset_id):
+    """Свои палитры, сохранённые в админке: brand.presets -> запись по id."""
+    for item in (site.get('brand') or {}).get('presets') or []:
+        if isinstance(item, dict) and str(item.get('id')) == str(preset_id):
+            return item
+    return None
+
+
 def resolve_palette(site):
     b = site.get('brand') or {}
     key = b.get('palette') or 'bone'
     if key == 'custom':
         return 'custom', palette_from_custom(b.get('custom') or {})
+    if key.startswith('preset:'):
+        preset = find_preset(site, key.split(':', 1)[1])
+        if not preset:
+            raise SystemExit('brand.palette: пресет %r не найден в brand.presets' % key)
+        return key, palette_from_custom(preset.get('custom') or {})
     if key not in PALETTES:
         raise SystemExit('brand.palette: неизвестная палитра %r (есть: %s, custom)'
                          % (key, ', '.join(PALETTES)))
@@ -479,8 +492,29 @@ def resolve_fonts(site):
     return {'key': key, 'display': preset['display'], 'text': preset['text']}
 
 
+def validate_presets(brand):
+    """Проверить свои палитры: id уникален, название не пустое, цвета hex."""
+    presets = brand.get('presets') or []
+    if not isinstance(presets, list):
+        raise SystemExit('brand.presets: нужен список')
+    seen = set()
+    for item in presets:
+        if not isinstance(item, dict):
+            raise SystemExit('brand.presets: каждая палитра — объект')
+        pid = str(item.get('id') or '').strip()
+        if not pid or pid in seen:
+            raise SystemExit('brand.presets: пустой или повторяющийся id %r' % pid)
+        seen.add(pid)
+        if not str(item.get('title') or '').strip():
+            raise SystemExit('brand.presets: у пресета %s нет названия' % pid)
+        custom = item.get('custom') or {}
+        for key in ('bg', 'surface', 'text', 'accent'):
+            hex_to_rgb(custom.get(key))
+
+
 def brand_ctx(site):
     b = site.get('brand') or {}
+    validate_presets(b)
     palette_key, palette = resolve_palette(site)
     fonts = resolve_fonts(site)
     try:
