@@ -285,7 +285,7 @@
     ]
   },
   "brand": {
-    "palette": "steel",
+    "palette": "bone",
     "fonts": "sport",
     "logoLight": "assets/brand/logo-on-light.png",
     "logoDark": "assets/brand/logo-on-dark.png",
