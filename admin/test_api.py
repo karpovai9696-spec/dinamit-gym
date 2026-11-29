@@ -257,9 +257,23 @@ def main():
         check('предпросмотр: неизвестный шрифт — 400', code == 400, bad.get('errors'))
         preset_custom = {'bg': '#0A0F1A', 'surface': '#121A29',
                          'text': '#F2F5F7', 'accent': '#E8432E'}
+        preset_light = {'bg': '#FFF7F0', 'surface': '#FDEDE3',
+                        'text': '#241A14', 'accent': '#B3351F'}
+        code, theme_light, _ = request('POST', '/api/theme',
+                                       {'brand': dict(custom_brand, customLight=preset_light)},
+                                       headers=auth)
+        check('своя светлая тема: цвета из админки, а не из тёмной',
+              code == 200 and theme_light['colors']['light']['bg'] == '#FFF7F0',
+              theme_light.get('errors'))
+        code, bad, _ = request('POST', '/api/theme',
+                               {'brand': dict(custom_brand,
+                                              customLight=dict(preset_light, bg='светлый'))},
+                               headers=auth)
+        check('своя светлая тема: мусор в цвете — 400', code == 400, bad.get('errors'))
         code, pres, _ = request('POST', '/api/presets',
                                 {'action': 'add', 'title': 'Тест палитра',
-                                 'custom': preset_custom}, headers=auth)
+                                 'custom': preset_custom,
+                                 'customLight': preset_light}, headers=auth)
         presets = (pres['state']['site']['brand'].get('presets') or []) if code == 200 else []
         check('своя палитра: добавляется и выбирается',
               code == 200 and len(presets) == 1
@@ -271,6 +285,14 @@ def main():
         check('своя палитра: предпросмотр считает её цвета',
               code == 200 and theme['colors']['dark']['bg'] == '#0A0F1A',
               theme.get('errors'))
+        preset_row = presets[0] if presets else {}
+        check('пресет хранит свою светлую тему',
+              (preset_row.get('light') or {}).get('bg') == '#FFF7F0'
+              and preset_row.get('customLight', {}).get('bg') == '#FFF7F0',
+              preset_row.get('customLight'))
+        check('пресет отдаёт светлую тему как есть',
+              theme['colors']['light']['bg'] == '#FFF7F0',
+              theme['colors']['light']['bg'])
         code, bad, _ = request('POST', '/api/presets',
                                {'action': 'add', 'title': '', 'custom': preset_custom},
                                headers=auth)

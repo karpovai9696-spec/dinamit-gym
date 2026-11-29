@@ -482,7 +482,7 @@ function renderBrand(data) {
                accent: c.accent, hairline: c.surface, 'on-accent': onAccent },
              { bg: '#F4F2EF', hairline: '#DAD5CE' })}
       <b>${esc(preset.title)}</b>
-      <span class="hint small">Своя палитра, сохранена в админке</span>
+      <span class="hint small">Своя палитра${preset.customLight ? ' · своя светлая тема' : ''}</span>
       <span class="palette-hex">${esc(c.bg || '')} · ${esc(c.accent || '')}</span>
     </label>`;
   }).join('');
@@ -514,8 +514,13 @@ function renderBrand(data) {
       <span class="palette-hex">${esc(custom.bg || '')} · ${esc(custom.accent || '')}</span>
     </label>`;
 
+  const LIGHT_DEFAULTS = { bg: '#F4F2EF', surface: '#FFFFFF', text: '#1A1A1B' };
+  const customLight = b.customLight || {};
+  const hasCustomLight = !!b.customLight;
+
   const customPalette = `
     <div class="custom-panel" id="customPalette" ${isCustomPalette ? '' : 'hidden'}>
+      <p class="hint small"><b>Тёмная тема</b></p>
       <div class="grid2">
         ${CUSTOM_KEYS.map((key) => `
           <label class="field"><span>${esc({ bg: 'Фон', surface: 'Поверхность', text: 'Текст', accent: 'Акцент' }[key])}</span>
@@ -523,6 +528,20 @@ function renderBrand(data) {
           </label>`).join('')}
       </div>
       <p class="hint small" id="contrastHint"></p>
+
+      <label class="check" style="margin-top:6px">
+        <input type="checkbox" name="customLightOn" data-brand ${hasCustomLight ? 'checked' : ''}>
+        Своя светлая тема (иначе считается из тёмной)</label>
+      <div id="customLightPanel" ${hasCustomLight ? '' : 'hidden'}>
+        <div class="grid2" style="margin-top:10px">
+          ${CUSTOM_KEYS.map((key) => `
+            <label class="field"><span>${esc({ bg: 'Фон', surface: 'Поверхность', text: 'Текст', accent: 'Акцент' }[key])} (светлая)</span>
+              <input type="color" name="light_${key}" data-brand
+                value="${esc(customLight[key] || LIGHT_DEFAULTS[key] || custom[key] || '#000000')}">
+            </label>`).join('')}
+        </div>
+        <p class="hint small" id="lightHint"></p>
+      </div>
       <div class="row">
         <input type="text" name="presetTitle" maxlength="40" placeholder="Название, например «Ночь и красный»">
         <button class="btn" data-preset-save>Сохранить как палитру</button>
@@ -647,9 +666,19 @@ function collectBrand() {
     const el = card.querySelector(`[name="custom_${key}"]`);
     custom[key] = el ? el.value : (brand.custom || {})[key];
   });
+  let customLight = null;
+  const lightToggle = card.querySelector('[name="customLightOn"]');
+  if (lightToggle && lightToggle.checked) {
+    customLight = {};
+    CUSTOM_KEYS.forEach((key) => {
+      const el = card.querySelector(`[name="light_${key}"]`);
+      customLight[key] = el ? el.value : (brand.customLight || {})[key];
+    });
+  }
   return {
     palette: checked('palette'),
     custom,
+    customLight,
     fonts: checked('fonts'),
     displayFont: (card.querySelector('[name="displayFont"]') || {}).value || '',
     textFont: (card.querySelector('[name="textFont"]') || {}).value || '',
@@ -761,6 +790,10 @@ function bindPreview() {
     if (!target.matches('[data-brand], [data-preview-theme], [data-preview-size]')) return;
     if (target.dataset.previewTheme) return setPreviewTheme(target.dataset.previewTheme);
     if (target.dataset.previewSize) return setPreviewSize(target.dataset.previewSize);
+    if (target.name === 'customLightOn') {
+      const panel = document.getElementById('customLightPanel');
+      if (panel) panel.hidden = !target.checked;
+    }
     if (target.name === 'palette' || target.name === 'fonts') {
       const isCustomPalette = card.querySelector('input[name="palette"][value="custom"]').checked;
       const isCustomFonts = card.querySelector('input[name="fonts"][value="custom"]').checked;
@@ -848,6 +881,19 @@ function updateContrastHint() {
     }
   }
 
+  const lightHint = card.querySelector('#lightHint');
+  if (lightHint) {
+    const lb = get('light_bg');
+    const lt = get('light_text');
+    const la = get('light_accent');
+    if (lb && lt && la) {
+      const rt = contrastRatio(lt, lb).toFixed(1);
+      const ra = contrastRatio(la, lb).toFixed(1);
+      lightHint.textContent = `Светлая: текст/фон ${rt}:1 (нужно ≥ 4.5), `
+        + `акцент/фон ${ra}:1 (нужно ≥ 3).`;
+    }
+  }
+
   const fontPreview = card.querySelector('#fontPreview');
   if (fontPreview) {
     const display = get('displayFont');
@@ -872,10 +918,19 @@ async function savePreset() {
     const el = card.querySelector(`[name="custom_${key}"]`);
     custom[key] = el ? el.value : '';
   });
+  const lightToggle = card.querySelector('[name="customLightOn"]');
+  let customLight = null;
+  if (lightToggle && lightToggle.checked) {
+    customLight = {};
+    CUSTOM_KEYS.forEach((key) => {
+      const el = card.querySelector(`[name="light_${key}"]`);
+      customLight[key] = el ? el.value : '';
+    });
+  }
   setBusy(true);
   try {
     const res = await apiCall('/api/presets', {
-      method: 'POST', body: { action: 'add', title, custom },
+      method: 'POST', body: { action: 'add', title, custom, customLight },
     });
     app.data = res.state;
     toast(`Палитра «${title}» сохранена — выбирается одним кликом`);

@@ -405,8 +405,20 @@ try {
   })()`);
   await sleep(1200);
 
-  // своя палитра: сохранить как пресет
+  // своя палитра: своя светлая тема + сохранить как пресет
   await evalJs(`(() => {
+    const on = document.querySelector('#view [name="customLightOn"]');
+    on.checked = true;
+    on.dispatchEvent(new Event('change', { bubbles: true }));
+    const set = (name, value) => {
+      const el = document.querySelector('#view [name="' + name + '"]');
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    set('light_bg', '#fff7f0');
+    set('light_surface', '#fdede3');
+    set('light_text', '#241a14');
+    set('light_accent', '#b3351f');
     const title = document.querySelector('#view [name="presetTitle"]');
     title.value = 'Тестовая ночь';
     document.querySelector('[data-preset-save]').click();
@@ -429,6 +441,19 @@ try {
       return d.defaultView.getComputedStyle(d.documentElement)
         .getPropertyValue('--bg').trim();
     })()`)) === '#101820');
+  check('пресет помнит свою светлую тему',
+    (await evalJs(`JSON.stringify(app.data.site.brand.presets[0].customLight)`)).includes('#FFF7F0'));
+
+  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
+  await sleep(1500);
+  check('светлая тема пресета в предпросмотре',
+    (await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      return d.defaultView.getComputedStyle(d.documentElement)
+        .getPropertyValue('--bg').trim();
+    })()`)) === '#FFF7F0');
+  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
+  await sleep(600);
   await evalJs(`window.confirm = () => true;
     document.querySelector('[data-preset-delete]').click();`);
   await sleep(2500);

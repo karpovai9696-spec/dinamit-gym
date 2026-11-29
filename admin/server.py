@@ -533,6 +533,16 @@ def validate_brand(brand):
         return ['Нет настроек оформления']
     if not isinstance(brand.get('palette'), str) or not brand['palette']:
         errors.append('Палитра: выбери схему или свою')
+    if brand.get('customLight') is not None:
+        light = brand.get('customLight')
+        if not isinstance(light, dict):
+            errors.append('Своя светлая тема: нужен набор четырёх цветов')
+        else:
+            for key, label in (('bg', 'Фон'), ('surface', 'Поверхность'),
+                               ('text', 'Текст'), ('accent', 'Акцент')):
+                value = light.get(key)
+                if value and not HEX_RE.match(str(value)):
+                    errors.append('Своя светлая тема, %s: нужен цвет #RRGGBB' % label)
     if brand.get('palette') == 'custom':
         custom = brand.get('custom') or {}
         for key, label in (('bg', 'Фон'), ('surface', 'Поверхность'),
@@ -564,6 +574,19 @@ def validate_brand(brand):
                     if not value or not HEX_RE.match(str(value)):
                         errors.append('Своя палитра «%s», %s: нужен цвет #RRGGBB'
                                       % (item.get('title') or pid, label))
+                light_base = item.get('customLight')
+                if light_base is not None:
+                    if not isinstance(light_base, dict):
+                        errors.append('Своя палитра «%s»: светлая тема должна быть набором'
+                                      % (item.get('title') or pid))
+                    else:
+                        for key, label in (('bg', 'Фон'), ('surface', 'Поверхность'),
+                                           ('text', 'Текст'), ('accent', 'Акцент')):
+                            value = light_base.get(key)
+                            if value and not HEX_RE.match(str(value)):
+                                errors.append('Своя палитра «%s», светлая тема, %s: '
+                                              'нужен цвет #RRGGBB'
+                                              % (item.get('title') or pid, label))
     if isinstance(brand.get('palette'), str) and brand['palette'].startswith('preset:'):
         pid = brand['palette'].split(':', 1)[1]
         known = {str(item.get('id')) for item in (presets or []) if isinstance(item, dict)}
@@ -1177,6 +1200,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             title = str(body.get('title') or '').strip()[:40]
             custom = body.get('custom') or {}
+            custom_light = body.get('customLight') or None
             if not title:
                 errors.append('Название палитры не пустое')
             if len(presets) >= 12:
@@ -1188,9 +1212,31 @@ class Handler(BaseHTTPRequestHandler):
                 if not HEX_RE.match(value):
                     errors.append('Цвет «%s»: нужен #RRGGBB' % label)
                 clean[key] = value.upper()
+            clean_light = None
+            if custom_light:
+                clean_light = {}
+                for key, label in (('bg', 'Фон светлой'), ('surface', 'Поверхность светлой'),
+                                   ('text', 'Текст светлой'), ('accent', 'Акцент светлой')):
+                    value = str(custom_light.get(key) or '')
+                    if not HEX_RE.match(value):
+                        errors.append('Цвет «%s»: нужен #RRGGBB' % label)
+                    clean_light[key] = value.upper()
             if not errors:
+                # Снимок светлой темы: пресет должен помнить её как есть, а не
+                # пересчитывать из тёмной при каждом включении
+                try:
+                    build = _build_module()
+                    probe = dict(site)
+                    probe['brand'] = dict(brand, palette='custom', custom=clean,
+                                          customLight=clean_light)
+                    tokens = build.brand_ctx(probe)['palette_data']['light']
+                    light_snapshot = {key: tokens[key] for key in build.TOKEN_ORDER}
+                except Exception as e:  # noqa: BLE001
+                    return self.api_send(400, {'ok': False,
+                                               'errors': ['не посчитать светлую тему: %s' % e]})
                 pid = 'p%d' % int(time.time())
-                presets.append({'id': pid, 'title': title, 'custom': clean})
+                presets.append({'id': pid, 'title': title, 'custom': clean,
+                                'customLight': clean_light, 'light': light_snapshot})
                 brand['palette'] = 'preset:' + pid
         if errors:
             return self.api_send(400, {'ok': False, 'errors': errors})

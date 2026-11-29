@@ -377,54 +377,65 @@ def best_on(color):
     return dark if contrast_ratio(dark, color) >= contrast_ratio(light, color) else light
 
 
-def palette_from_custom(custom):
-    """Своя палитра: 4 базовых цвета для тёмной темы, светлая выводится.
+def tokens_from_base(base, scheme='dark'):
+    """Собрать полный набор токенов из четырёх базовых цветов темы.
 
-    custom: {bg, surface, text, accent}. Из них считаются raised/hairline/muted,
-    подтягивается контраст акцента и текста, а светлая тема строится по тому же
-    оттенку с инвертированной светлотой.
+    base: {bg, surface, text, accent}. Производные оттенки считаются смешением,
+    контраст текста и акцента подтягивается до читаемого.
     """
-    custom = custom or {}
-    bg = str(custom.get('bg') or '#171718')
-    surface = str(custom.get('surface') or mix(bg, '#FFFFFF', 0.07))
-    text = str(custom.get('text') or '#F3F1EF')
-    accent = str(custom.get('accent') or '#FF5C4B')
+    base = base or {}
+    bg = str(base.get('bg') or ('#171718' if scheme == 'dark' else '#F4F2EF'))
+    surface = str(base.get('surface') or mix(bg, '#FFFFFF', 0.07))
+    text = str(base.get('text') or ('#F3F1EF' if scheme == 'dark' else '#1A1A1B'))
+    accent = str(base.get('accent') or '#FF5C4B')
     for value in (bg, surface, text, accent):
         hex_to_rgb(value)
 
+    is_dark = luminance(bg) < 0.35
     accent = ensure_contrast(accent, bg, 4.5)
     text = ensure_contrast(text, bg, 7.0)
     on_accent = best_on(accent)
     accent_ink = ensure_contrast(accent, surface, 4.5)
     muted = mix(text, bg, 0.42)
-    dark = {
+    return {
         'bg': bg,
         'surface': surface,
-        'raised': mix(surface, text, 0.10),
-        'hairline': mix(bg, text, 0.20),
+        'raised': mix(surface, text, 0.10 if is_dark else 0.06),
+        'hairline': mix(bg, text, 0.20 if is_dark else 0.14),
         'text': text,
         'muted': muted,
         'accent': accent,
         'accent-ink': accent_ink,
-        'accent-hover': mix(accent, text, 0.18),
-        'accent-active': mix(accent, text, 0.32),
+        'accent-hover': mix(accent, text, 0.18 if is_dark else 0.15),
+        'accent-active': mix(accent, text, 0.32 if is_dark else 0.30),
         'on-accent': on_accent,
         'error': mix(accent, text, 0.25),
         'text-soft': mix(text, bg, 0.14),
-        'placeholder': mix(muted, bg, 0.25),
-        'field-border': mix(bg, text, 0.38),
-        'focus-ring': 'rgba(%d, %d, %d, 0.22)' % (hex_to_rgb(accent) + (0,))[:3],
+        'placeholder': mix(muted, bg, 0.25 if is_dark else 0.30),
+        'field-border': mix(bg, text, 0.38 if is_dark else 0.35),
+        'focus-ring': 'rgba(%d, %d, %d, %s)' % (hex_to_rgb(accent) + (0.22 if is_dark else 0.16,)),
     }
+
+
+def derive_light_from_custom(custom):
+    """Светлая тема из тёмных цветов — когда своих цветов для неё не задали.
+
+    Тот же оттенок фона, инвертированная светлота; акцент сохраняет оттенок.
+    """
+    custom = custom or {}
+    bg = str(custom.get('bg') or '#171718')
+    text = str(custom.get('text') or '#F3F1EF')
+    accent = str(custom.get('accent') or '#FF5C4B')
+    for value in (bg, text, accent):
+        hex_to_rgb(value)
     h, s, _ = rgb_to_hsl(bg)
     light_bg = hsl_to_hex(h, max(0.04, s * 0.35), 0.96)
     light_surface = hsl_to_hex(h, max(0.04, s * 0.35), 0.92)
-    light_text = hsl_to_hex(h, min(s * 0.6, 0.25), 0.10)
-    # акцент в светлой теме — тот же оттенок, что у пользовательского акцента,
-    # только темнее: иначе красный акцент на синем фоне превращался в синий
     acc_h, acc_s, _ = rgb_to_hsl(accent)
     light_accent = ensure_contrast(hsl_to_hex(acc_h, max(0.45, min(1.0, acc_s)), 0.38),
                                    light_bg, 4.5)
-    light = {
+    light_text = hsl_to_hex(h, min(s * 0.6, 0.25), 0.10)
+    return {
         'bg': light_bg,
         'surface': light_surface,
         'raised': hsl_to_hex(h, max(0.04, s * 0.35), 0.86),
@@ -443,6 +454,15 @@ def palette_from_custom(custom):
         'field-border': hsl_to_hex(h, max(0.05, s * 0.3), 0.52),
         'focus-ring': 'rgba(%d, %d, %d, 0.16)' % hex_to_rgb(light_accent),
     }
+
+
+def palette_from_custom(custom, custom_light=None):
+    """Своя палитра: тёмная из custom, светлая — из custom_light или авто."""
+    dark = tokens_from_base(custom, 'dark')
+    if custom_light:
+        light = tokens_from_base(custom_light, 'light')
+    else:
+        light = derive_light_from_custom(custom)
     return {'dark': dark, 'light': light}
 
 
@@ -458,12 +478,18 @@ def resolve_palette(site):
     b = site.get('brand') or {}
     key = b.get('palette') or 'bone'
     if key == 'custom':
-        return 'custom', palette_from_custom(b.get('custom') or {})
+        return 'custom', palette_from_custom(b.get('custom') or {}, b.get('customLight'))
     if key.startswith('preset:'):
         preset = find_preset(site, key.split(':', 1)[1])
         if not preset:
             raise SystemExit('brand.palette: пресет %r не найден в brand.presets' % key)
-        return key, palette_from_custom(preset.get('custom') or {})
+        palette = palette_from_custom(preset.get('custom') or {},
+                                      preset.get('customLight'))
+        light_tokens = preset.get('light')
+        if isinstance(light_tokens, dict) and all(light_tokens.get(k) for k in TOKEN_ORDER):
+            # пресет помнит свою светлую тему — берём её как есть
+            palette['light'] = {k: str(light_tokens[k]) for k in TOKEN_ORDER}
+        return key, palette
     if key not in PALETTES:
         raise SystemExit('brand.palette: неизвестная палитра %r (есть: %s, custom)'
                          % (key, ', '.join(PALETTES)))
@@ -510,11 +536,28 @@ def validate_presets(brand):
         custom = item.get('custom') or {}
         for key in ('bg', 'surface', 'text', 'accent'):
             hex_to_rgb(custom.get(key))
+        custom_light = item.get('customLight')
+        if custom_light is not None:
+            for key in ('bg', 'surface', 'text', 'accent'):
+                hex_to_rgb((custom_light or {}).get(key))
+        light_tokens = item.get('light')
+        if light_tokens is not None:
+            if not isinstance(light_tokens, dict):
+                raise SystemExit('brand.presets: light у %s должен быть объектом' % pid)
+            for key in TOKEN_ORDER:
+                if not light_tokens.get(key):
+                    raise SystemExit('brand.presets: у %s в light нет %s' % (pid, key))
 
 
 def brand_ctx(site):
     b = site.get('brand') or {}
     validate_presets(b)
+    custom_light = b.get('customLight')
+    if custom_light is not None:
+        if not isinstance(custom_light, dict):
+            raise SystemExit('brand.customLight: нужен объект с четырьмя цветами')
+        for key in ('bg', 'surface', 'text', 'accent'):
+            hex_to_rgb(custom_light.get(key))
     palette_key, palette = resolve_palette(site)
     fonts = resolve_fonts(site)
     try:
