@@ -222,7 +222,7 @@ try {
   await evalJs(`document.querySelector('[data-save="contacts"]').click()`);
   await sleep(2500);
   const toast1 = await evalJs(`document.getElementById('toast').textContent`);
-  check('контакты сохраняются', /сохранены|пересобран/i.test(toast1 || ''), toast1);
+  check('контакты сохраняются', /сохранен/i.test(toast1 || ''), toast1);
 
   // блоки
   await evalJs(`document.querySelector('#tabs [data-tab="blocks"]').click()`);
@@ -373,7 +373,7 @@ try {
   })()`);
   await sleep(2500);
   check('тексты сохраняются',
-    /сохранены/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''),
+    /сохранен/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''),
     await evalJs(`document.getElementById('toast').textContent`));
 
   // расписание
@@ -414,7 +414,7 @@ try {
   check('цены: «удалить» возвращает три', (await evalJs(`document.querySelectorAll('[data-price]').length`)) === 3);
   await evalJs(`document.querySelector('[data-save="prices"]').click()`);
   await sleep(2500);
-  check('цены сохраняются', /сохранены/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''));
+  check('цены сохраняются', /сохранен/i.test(await evalJs(`document.getElementById('toast').textContent`) || ''));
 
   // вопросы
   await evalJs(`document.querySelector('#tabs [data-tab="faq"]').click()`);

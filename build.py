@@ -95,7 +95,8 @@ def load(name):
 
 
 def esc(value):
-    return html.escape(str(value or ''), quote=False)
+    """Экранировать для HTML, включая кавычки: значения часто попадают в атрибуты."""
+    return html.escape(str(value if value is not None else ''), quote=True)
 
 
 def render_cards(trainers):
@@ -161,9 +162,9 @@ PALETTES = {
     },
     'graphite': {
         'title': 'Графит',
-        'note': 'Нейтральный графит: база из договорённости с заказчиком',
+        'note': 'Нейтральный графит, без тёплого оттенка',
         'dark': {
-            'bg': '#171718', 'surface': '#212124', 'raised': '#2E2E32', 'hairline': '#3B3B40',
+            'bg': '#141416', 'surface': '#1E1E21', 'raised': '#2C2C31', 'hairline': '#3A3A40',
             'text': '#F3F1EF', 'muted': '#A9A6A3', 'accent': '#FF5C4B', 'accent-ink': '#FF5C4B',
             'accent-hover': '#FF7A6C', 'accent-active': '#FF9A8E', 'on-accent': '#171718',
             'error': '#FF8A7A', 'text-soft': '#D5D1CD', 'placeholder': '#8A8784',
@@ -179,16 +180,16 @@ PALETTES = {
     },
     'steel': {
         'title': 'Сталь',
-        'note': 'Холодный графит с синевой, красный акцент логотипа',
+        'note': 'Холодная синевато-стальная база, красный акцент',
         'dark': {
-            'bg': '#12161A', 'surface': '#1A2026', 'raised': '#252D34', 'hairline': '#303A42',
+            'bg': '#0F1A24', 'surface': '#16232F', 'raised': '#1F3040', 'hairline': '#2A3F52',
             'text': '#EEF2F4', 'muted': '#9BA7AE', 'accent': '#FF5340', 'accent-ink': '#FF5340',
             'accent-hover': '#FF7566', 'accent-active': '#FF978A', 'on-accent': '#12161A',
             'error': '#FF8A7A', 'text-soft': '#CED6DB', 'placeholder': '#7F8A91',
             'field-border': '#63707A', 'focus-ring': 'rgba(255, 83, 64, 0.22)',
         },
         'light': {
-            'bg': '#EEF1F3', 'surface': '#FFFFFF', 'raised': '#DFE4E8', 'hairline': '#D2D9DE',
+            'bg': '#E9EFF4', 'surface': '#FFFFFF', 'raised': '#D6E1EA', 'hairline': '#C6D4E0',
             'text': '#12171B', 'muted': '#4E5960', 'accent': '#B3251C', 'accent-ink': '#99201A',
             'accent-hover': '#8E1B14', 'accent-active': '#74140F', 'on-accent': '#FFFFFF',
             'error': '#99201A', 'text-soft': '#333B41', 'placeholder': '#4E5960',
@@ -197,10 +198,10 @@ PALETTES = {
     },
     'copper': {
         'title': 'Медь',
-        'note': 'Тёплая тёмная база, терракотовый акцент вместо чистого красного',
+        'note': 'Тёплая коричневая база, оранжево-терракотовый акцент',
         'dark': {
-            'bg': '#1A1512', 'surface': '#241D18', 'raised': '#32271F', 'hairline': '#3E322A',
-            'text': '#F6EFE8', 'muted': '#B3A498', 'accent': '#F0653F', 'accent-ink': '#F0653F',
+            'bg': '#1F1710', 'surface': '#2A2018', 'raised': '#3A2C21', 'hairline': '#49382B',
+            'text': '#F6EFE8', 'muted': '#B3A498', 'accent': '#FF7A3D', 'accent-ink': '#FF7A3D',
             'accent-hover': '#F5805F', 'accent-active': '#F89B80', 'on-accent': '#1A1512',
             'error': '#FF8A6F', 'text-soft': '#DCD1C6', 'placeholder': '#8A7A6C',
             'field-border': '#6E5D4F', 'focus-ring': 'rgba(240, 101, 63, 0.22)',
@@ -215,10 +216,10 @@ PALETTES = {
     },
     'contrast': {
         'title': 'Контраст',
-        'note': 'Почти чёрный и белый, максимально чистый красный логотипа',
+        'note': 'Почти чёрный фон, самый яркий красный',
         'dark': {
-            'bg': '#0E0E0F', 'surface': '#171718', 'raised': '#232325', 'hairline': '#2E2E30',
-            'text': '#FFFFFF', 'muted': '#B4B4B6', 'accent': '#FF3B2E', 'accent-ink': '#FF3B2E',
+            'bg': '#08080A', 'surface': '#121214', 'raised': '#1E1E21', 'hairline': '#2A2A2E',
+            'text': '#FFFFFF', 'muted': '#B4B4B6', 'accent': '#FF2E1F', 'accent-ink': '#FF2E1F',
             'accent-hover': '#FF5A4E', 'accent-active': '#FF7A6F', 'on-accent': '#0E0E0F',
             'error': '#FF5A4E', 'text-soft': '#DCDCDE', 'placeholder': '#8A8A8D',
             'field-border': '#5C5C60', 'focus-ring': 'rgba(255, 59, 46, 0.24)',
@@ -618,11 +619,11 @@ def render_logo(site, where='header'):
     parts = []
     if x['logo_dark']:
         parts.append('<img class="logo-img logo-img--on-dark" src="%s" alt="%s"%s>'
-                     % (x['logo_dark'], name, attrs))
+                     % (html.escape(x['logo_dark'], quote=True), name, attrs))
     if x['logo_light']:
         hidden = ' aria-hidden="true"' if x['logo_dark'] else ''
         parts.append('<img class="logo-img logo-img--on-light" src="%s" alt="%s"%s%s>'
-                     % (x['logo_light'], name, attrs, hidden))
+                     % (html.escape(x['logo_light'], quote=True), name, attrs, hidden))
     if x['show_name'] and where == 'header':
         parts.append('<span class="logo-text">%s</span>' % name)
     indent = '      '
@@ -704,7 +705,7 @@ def render_index_template(site):
         if key not in texts:
             missing.append(key)
             return ''
-        value = html.escape(str(texts[key]), quote=False)
+        value = html.escape(str(texts[key]), quote=True)
         if mode == 'nlbr':
             value = value.replace('\n', '<br />')
         return value
@@ -827,6 +828,18 @@ def replace_block(src, key, payload, style='html'):
     return head + start + '\n' + payload + '\n' + end + tail
 
 
+def json_ld(data):
+    """JSON для <script type="application/ld+json"> без вылета из тега.
+
+    json.dumps не трогает '<', '>' и '&' — строка '</script>' в тексте вопроса
+    закрыла бы тег и открыла дорогу XSS. Поэтому экранируем угловые скобки как юникод.
+    """
+    text = json.dumps(data, ensure_ascii=False, indent=2)
+    return (text.replace('<', '\\u003c').replace('>', '\\u003e')
+                .replace('&', '\\u0026')
+                .replace('\u2028', '\\u2028').replace('\u2029', '\\u2029'))
+
+
 def sync_faq_ld(src, faq):
     """Обновить mainEntity у JSON-LD FAQPage теми же вопросами, что в JSON."""
     def sub(m):
@@ -844,7 +857,7 @@ def sync_faq_ld(src, faq):
             }
             for item in faq
         ]
-        return m.group(1) + json.dumps(data, ensure_ascii=False, indent=2) + m.group(3)
+        return m.group(1) + json_ld(data) + m.group(3)
 
     if '"FAQPage"' not in src:
         return src
@@ -888,19 +901,31 @@ def sync_club_ld(src, site):
 
 
 def apply_contacts(src, site):
-    """Разложить данные контактов по маркерам index.html."""
+    """Разложить данные контактов по маркерам index.html.
+
+    В HTML подставляем только экранированные значения: город, адрес, примечание
+    и подпись телефона приходят из админки, и голый '<' в них — это XSS.
+    В JS-блок значения кладём через json.dumps, чтобы кавычки не рвали скрипт.
+    """
     x = contact_ctx(site)
+    hx = {key: esc(value) for key, value in x.items()}
+    jsx = {
+        'digits': json.dumps(x['digits']),
+        'open': json.dumps(x['open']),
+        'close': json.dumps(x['close']),
+        'hours': json.dumps(x['hours']),
+    }
     blocks = [
-        ('telhead', '    <a class="head-phone" href="tel:{href}">{display}</a>'.format(**x), 'html'),
-        ('telmenu', '  <a class="mm-phone" href="tel:{href}">{display}</a>'.format(**x), 'html'),
-        ('telbar', '  <a class="m-bar__call" href="tel:{href}" aria-label="Позвонить в зал">'.format(**x), 'html'),
-        ('heroeyebrow', '      <p class="hero-eyebrow">{city} · {addressShort} · с {since} года</p>'.format(**x), 'html'),
-        ('herofoot', '      <span>{addressFull}</span>\n      <span>{hoursShort}</span>'.format(**x), 'html'),
-        ('contacts', CONTACTS_INFO.format(**dict(x, **_contact_texts(site))), 'html'),
-        ('leadtel', '          <a href="tel:{href}">{display}</a>'.format(**x), 'html'),
-        ('leadok', '          <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала ({hours}).</p>'.format(**x), 'html'),
-        ('jscontact', "  const PHONE = '{digits}'\n"
-                      "  const HOURS = {{ open: '{open}', close: '{close}', range: '{hours}' }}".format(**x), 'js'),
+        ('telhead', '    <a class="head-phone" href="tel:{href}">{display}</a>'.format(**hx), 'html'),
+        ('telmenu', '  <a class="mm-phone" href="tel:{href}">{display}</a>'.format(**hx), 'html'),
+        ('telbar', '  <a class="m-bar__call" href="tel:{href}" aria-label="Позвонить в зал">'.format(**hx), 'html'),
+        ('heroeyebrow', '      <p class="hero-eyebrow">{city} · {addressShort} · с {since} года</p>'.format(**hx), 'html'),
+        ('herofoot', '      <span>{addressFull}</span>\n      <span>{hoursShort}</span>'.format(**hx), 'html'),
+        ('contacts', CONTACTS_INFO.format(**dict(hx, **_contact_texts(site))), 'html'),
+        ('leadtel', '          <a href="tel:{href}">{display}</a>'.format(**hx), 'html'),
+        ('leadok', '          <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала ({hours}).</p>'.format(**hx), 'html'),
+        ('jscontact', "  const PHONE = {digits}\n"
+                      "  const HOURS = {{ open: {open}, close: {close}, range: {hours} }}".format(**jsx), 'js'),
     ]
     out = src
     for key, payload, style in blocks:
@@ -930,6 +955,13 @@ def schema_street(x):
     return x['address'] if not x['noteLower'] else '%s, %s' % (x['address'], x['noteLower'])
 
 
+def js_string(value):
+    """Строка для вставки внутрь JSON/JS без выхода из кавычек и из <script>."""
+    text = json.dumps(str(value), ensure_ascii=False)[1:-1]
+    return (text.replace('<', '\\u003c').replace('>', '\\u003e')
+                .replace('&', '\\u0026'))
+
+
 def trainer_values(t, x):
     """Значения для content/trainer-page.tpl: тренер + контакты."""
     values = {
@@ -940,12 +972,10 @@ def trainer_values(t, x):
         'phoneHref': x['href'],
         'schemaPhone': x['schemaPhone'],
         'street': esc(schema_street(x)),
+        'jsonName': js_string(t['name']),
+        'jsonStreet': js_string(schema_street(x)),
         'footer': esc('Dynamite Gym · %s, %s · ежедневно %s' % (x['city'], x['address'], x['hours'])),
     }
-    for key, value in values.items():
-        # JSON-LD в шаблоне подставляется строкой: кавычки и обратный слэш его порвут
-        if '"' in value or '\\' in value:
-            raise SystemExit('в значении %s есть кавычка или слэш: %r' % (key, value))
     return values
 
 

@@ -178,6 +178,42 @@ def main():
         code, payload, _ = request('POST', '/api/site', {'texts': texts}, headers=auth)
         check('тексты сохраняются без изменений', code == 200 and payload['ok'],
               payload.get('errors'))
+        token = auth["Authorization"].split(" ", 1)[1]
+        # --- безопасность: без токена никуда ---
+        guarded = [
+            ('GET', '/api/state'), ('GET', '/api/options'), ('GET', '/api/photo/t-10'),
+            ('POST', '/api/site'), ('POST', '/api/trainers'), ('POST', '/api/publish'),
+            ('POST', '/api/theme'), ('POST', '/api/photo'), ('POST', '/api/logo'),
+        ]
+        bad = []
+        for method, path in guarded:
+            code, _, _ = request(method, path, {} if method == 'POST' else None)
+            if code != 401:
+                bad.append((method, path, code))
+        check('без токена все методы API отвечают 401', not bad, bad)
+
+        code, _, _ = request('GET', '/api/state',
+                             headers={'Authorization': 'Bearer forged-token-123'})
+        check('поддельный токен — 401', code == 401, code)
+        code, health, _ = request('GET', '/api/health')
+        check('health открыт (нужен фронтенду до входа)', code == 200 and health['ok'])
+        code, _, _ = request('GET', '/api/photo/../server.py', headers=auth)
+        check('обход каталога в фото — 400', code in (400, 404), code)
+        code, _, _ = request('GET', '/api/photo/..%2F..%2Fserver.py', headers=auth)
+        check('обход каталога в URL-кодировке — 400', code in (400, 404), code)
+        code, _, _ = request('POST', '/api/site', {'texts': {'x': 'y' * 2_000_000}},
+                             headers=auth)
+        check('огромное тело — 400/413', code in (400, 413), code)
+        code, _, _ = request('GET', '/api/state?x=1', headers=auth)
+        check('GET /api/state с параметром всё равно работает', code == 200, code)
+
+        photo_req = urllib.request.Request(
+            BASE + '/api/photo/t-10?token=' + token, headers={'Origin': ORIGIN})
+        with urllib.request.urlopen(photo_req) as photo_res:
+            photo_code, photo_ctype = photo_res.status, photo_res.headers.get('Content-Type', '')
+        check('фото по токену в query (для <img>)',
+              photo_code == 200 and photo_ctype.startswith('image/'), photo_ctype)
+
         code, options, _ = request('GET', '/api/options', headers=auth)
         check('оформление: 5 палитр и 4 набора шрифтов',
               code == 200 and len(options['palettes']) == 5 and len(options['fonts']) == 4,

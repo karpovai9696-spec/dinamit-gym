@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self' https://yandex.ru https://*.yandex.ru https://www.google.com; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="theme-color" content="#17130F" />
 <!-- Соцсети и поисковики -->
 <meta property="og:type" content="website" />
@@ -1444,8 +1445,8 @@
   const leadCopy = document.getElementById('leadCopy')
   const leadError = document.getElementById('leadError')
   /*c:jscontact:start*/
-  const PHONE = '78435285958'
-  const HOURS = { open: '7:00', close: '22:00', range: '7:00–22:00' }
+  const PHONE = "78435285958"
+  const HOURS = { open: "7:00", close: "22:00", range: "7:00\u201322:00" }
 /*c:jscontact:end*/
   let lastText = ''
 

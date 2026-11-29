@@ -61,6 +61,8 @@ PHOTO_WEBP_QUALITY = 82
 PHOTO_JPG_QUALITY = 86
 
 # защита от перебора пароля: админка может смотреть в интернет через туннель
+MAX_JSON_BYTES = 1_000_000      # JSON от админки
+MAX_BODY_BYTES = 13_000_000     # файлы: фото до 12 МБ + запас на multipart
 AUTH_FAIL_DELAY = 0.35      # секунд задержки на каждый провал
 AUTH_LOCK_AFTER = 8         # провалов подряд до блокировки
 AUTH_LOCK_SECONDS = 900     # блокировка IP на 15 минут
@@ -950,9 +952,15 @@ class Handler(BaseHTTPRequestHandler):
         sys.stdout.write('%s - %s\n' % (self.address_string(), fmt % args))
 
     def client_ip(self):
-        # за туннелем настоящий адрес в X-Forwarded-For; без него — сокет
-        xff = (self.headers.get('X-Forwarded-For') or '').split(',')[0].strip()
-        return xff or self.client_address[0]
+        # За туннелем настоящий адрес в X-Forwarded-For. Берём ПОСЛЕДНИЙ хоп —
+        # его добавляет наш прокси; первые мог подставить сам клиент, и тогда
+        # блокировку после неудачных паролей легко обойти сменой заголовка.
+        parts = [p.strip() for p in (self.headers.get('X-Forwarded-For') or '').split(',')]
+        parts = [p for p in parts if p]
+        candidate = parts[-1] if parts else ''
+        if candidate and not candidate.startswith(('127.', '10.', '192.168.', '::1')):
+            return candidate
+        return self.client_address[0]
 
     def password_ok(self):
         head = self.headers.get('Authorization', '')
@@ -988,6 +996,10 @@ class Handler(BaseHTTPRequestHandler):
     def authed(self):
         """Совместимость: True только при успешной проверке."""
         return self.auth_state() == 'ok'
+
+    def query_token(self):
+        query = parse_qs(urlparse(self.path).query)
+        return (query.get('token') or [''])[0].strip()
 
     def bearer_token(self):
         head = self.headers.get('Authorization', '')
@@ -1030,7 +1042,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def api_send(self, code, payload):
         data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
-        self._start(code, 'application/json; charset=utf-8', len(data), self.api_cors())
+        extra = self.api_cors()
+        extra['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'"
+        self._start(code, 'application/json; charset=utf-8', len(data), extra)
         self.wfile.write(data)
 
     def login_attempt(self, password):
@@ -1077,6 +1091,17 @@ class Handler(BaseHTTPRequestHandler):
         }
 
     def read_json_body(self, length):
+        if length > MAX_JSON_BYTES:
+            # Тело читаем и выбрасываем: если ответить, не дочитав, клиент
+            # получает сброс соединения вместо внятной ошибки.
+            remaining = length
+            while remaining > 0:
+                chunk = self.rfile.read(min(65536, remaining))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+            self._too_big = True
+            return None, 'слишком большое тело запроса (максимум %d КБ)' % (MAX_JSON_BYTES // 1024)
         raw = self.rfile.read(length) if length else b'{}'
         try:
             return json.loads(raw.decode('utf-8') or '{}'), None
@@ -1129,15 +1154,17 @@ class Handler(BaseHTTPRequestHandler):
         })
 
     def api_get(self, path):
+        if path == '/api/health':
+            # единственный публичный метод: нужен фронтенду, чтобы до входа
+            # выбрать рабочий адрес API. Ничего, кроме «жив я», не отдаёт.
+            return self.api_send(200, {'ok': True, 'time': int(time.time()),
+                                       'port': self.server.server_address[1]})
+        if not self.token_ok(self.bearer_token() or self.query_token()):
+            return self.api_send(401, {'ok': False, 'errors': ['нужен вход']})
         if path == '/api/options':
             return self.api_options()
         if path.startswith('/api/photo/'):
             return self.api_photo_get(path[len('/api/photo/'):])
-        if path == '/api/health':
-            return self.api_send(200, {'ok': True, 'time': int(time.time()),
-                                       'port': self.server.server_address[1]})
-        if not self.token_ok(self.bearer_token()):
-            return self.api_send(401, {'ok': False, 'errors': ['нужен вход']})
         if path == '/api/state':
             return self.api_send(200, self.api_state())
         return self.api_send(404, {'ok': False, 'errors': ['нет такого метода']})
@@ -1306,6 +1333,10 @@ class Handler(BaseHTTPRequestHandler):
     def api_publish(self):
         cmds = publish_commands()
         log = []
+        if not cmds:
+            return self.api_send(200, {'ok': True, 'pushed': False,
+                                       'output': 'Публикация отключена (PUSH=0)',
+                                       'state': self.api_state()})
         for cmd in cmds:
             code, out = run(cmd)
             log.append('$ ' + ' '.join(cmd) + '\n' + out.strip())
@@ -1404,6 +1435,9 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get('Content-Length') or 0)
         path = urlparse(self.path).path.rstrip('/') or '/'
         ctype = self.headers.get('Content-Type') or ''
+        if length > MAX_BODY_BYTES:
+            return self.api_send(413, {'ok': False, 'errors': ['тело запроса больше %d МБ'
+                                                               % (MAX_BODY_BYTES // 1024 // 1024)]})
         if path.startswith('/api/'):
             return self.api_post(path, length, ctype)
         if not self.check_auth():
@@ -1564,11 +1598,15 @@ def _build_module():
 
 
 def publish_commands():
-    """Что делает «Опубликовать». При PUSH=0 в origin не отправляем."""
-    cmds = [['git', 'add', '-A'], ['git', 'commit', '-m', 'Контент из админки']]
-    if PUSH:
-        cmds.append(['git', 'push', 'origin', 'HEAD'])
-    return cmds
+    """Публикация: commit + push. При PUSH=0 ничего не трогаем.
+
+    Локальные тесты запускают сервер с PUSH=0; иначе они создавали бы коммиты
+    в рабочем репозитории и мусорили историю.
+    """
+    if not PUSH:
+        return []
+    return [['git', 'add', '-A'], ['git', 'commit', '-m', 'Контент из админки'],
+            ['git', 'push', 'origin', 'HEAD']]
 
 
 def action_is_save(form):

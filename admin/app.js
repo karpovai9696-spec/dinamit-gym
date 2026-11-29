@@ -213,7 +213,7 @@ function renderContacts(data) {
       ${field('Открываемся', 'hoursOpen', c.hoursOpen, 'text', 'например 7:00')}
       ${field('Закрываемся', 'hoursClose', c.hoursClose, 'text', 'например 22:00')}
     </div>
-    <div class="row end"><button class="btn accent" data-save="contacts">Сохранить</button></div>
+    <div class="row end"><button class="btn accent" data-save="contacts">Сохранить и опубликовать</button></div>
     <div id="out-contacts"></div>
   </div>`;
 }
@@ -357,7 +357,7 @@ function renderTexts(data) {
       В заголовках перенос строки — это новая строка на сайте. Цены, вопросы и
       расписание правятся в своих вкладках.</p>
     ${groupsHtml}
-    <div class="row"><button class="btn accent" data-save="texts">Сохранить тексты</button></div>
+    <div class="row"><button class="btn accent" data-save="texts">Сохранить и опубликовать</button></div>
     <div id="out-texts"></div>
   </div>`;
 }
@@ -425,7 +425,7 @@ function renderBlocks(data) {
     <p class="hint">Списки на странице: бегущая строка, факты первого экрана, карточки
       «Зал» и «Программы», причины «Почему мы», варианты направления в анкете.</p>
     ${sections}
-    <div class="row"><button class="btn accent" data-save="blocks">Сохранить блоки</button></div>
+    <div class="row"><button class="btn accent" data-save="blocks">Сохранить и опубликовать</button></div>
     <div id="out-blocks"></div>
   </div>`;
 }
@@ -455,26 +455,42 @@ function renderBrand(data) {
   const isCustomFonts = b.fonts === 'custom';
   const catalog = options.catalog || [];
 
+  const mock = (dark, light) => `
+    <span class="palette-mock" style="background:${esc(dark.bg)};border-color:${esc(dark.hairline)}">
+      <span class="palette-mock__card" style="background:${esc(dark.surface)};border-color:${esc(dark.hairline)}">
+        <span class="palette-mock__line" style="background:${esc(dark.text)}"></span>
+        <span class="palette-mock__line palette-mock__line--short" style="background:${esc(dark.muted)}"></span>
+        <span class="palette-mock__btn" style="background:${esc(dark.accent)};color:${esc(dark['on-accent'])}">Записаться</span>
+      </span>
+      <span class="palette-mock__light" style="background:${esc(light.bg)};border-color:${esc(light.hairline)}"
+        title="так палитра выглядит в светлой теме"></span>
+    </span>`;
+
   const paletteCards = options.palettes.map((p) => `
     <label class="brand-card${b.palette === p.key ? ' is-on' : ''}">
       <input type="radio" name="palette" value="${esc(p.key)}" data-brand
         ${b.palette === p.key ? 'checked' : ''}>
-      <span class="swatches">${['bg', 'surface', 'accent', 'text'].map((k) => `
-        <span style="background:${esc((p.dark || {})[k] || '#000')}"></span>`).join('')}
-        <span style="background:${esc((p.light || {})['bg'] || '#fff')};border-color:#bbb"></span>
-      </span>
+      ${mock(p.dark || {}, p.light || {})}
       <b>${esc(p.title)}</b>
       <span class="hint small">${esc(p.note)}</span>
+      <span class="palette-hex">${esc((p.dark || {}).bg || '')} · ${esc((p.dark || {}).accent || '')}</span>
     </label>`).join('');
+
+  const customOnAccent = contrastRatio('#17130F', custom.accent || '#000') >=
+    contrastRatio('#FFFFFF', custom.accent || '#000') ? '#17130F' : '#FFFFFF';
+  const customMock = mock({
+    bg: custom.bg, surface: custom.surface, text: custom.text, muted: custom.surface,
+    accent: custom.accent, hairline: custom.surface, 'on-accent': customOnAccent,
+  }, { bg: '#F4F2EF', hairline: '#DAD5CE' });
 
   const customPaletteCard = `
     <label class="brand-card${isCustomPalette ? ' is-on' : ''}">
       <input type="radio" name="palette" value="custom" data-brand
         ${isCustomPalette ? 'checked' : ''}>
-      <span class="swatches">${CUSTOM_KEYS.map((k) => `
-        <span style="background:${esc(custom[k] || '#000')}"></span>`).join('')}</span>
+      ${customMock}
       <b>Своя палитра</b>
       <span class="hint small">Четыре цвета, остальные оттенки считаются сами</span>
+      <span class="palette-hex">${esc(custom.bg || '')} · ${esc(custom.accent || '')}</span>
     </label>`;
 
   const customPalette = `
@@ -578,7 +594,7 @@ function renderBrand(data) {
     </div>
 
     <div class="row">
-      <button class="btn accent" data-save="brand">Применить оформление</button>
+      <button class="btn accent" data-save="brand">Сохранить и опубликовать</button>
       <button class="btn ghost" data-preview-reset>Сбросить предпросмотр</button>
     </div>
     <div id="out-brand"></div>
@@ -741,18 +757,38 @@ function updateContrastHint() {
   const card = document.querySelector('#view .card');
   if (!card) return;
   const get = (name) => (card.querySelector(`[name="${name}"]`) || {}).value;
+  const bg = get('custom_bg');
+  const text = get('custom_text');
+  const accent = get('custom_accent');
   const hint = card.querySelector('#contrastHint');
   if (hint) {
-    const bg = get('custom_bg');
-    const text = get('custom_text');
-    const accent = get('custom_accent');
     if (bg && text && accent) {
-      const t = contrastRatio(text, bg).toFixed(1);
-      const a = contrastRatio(accent, bg).toFixed(1);
-      hint.textContent = `Контраст: текст/фон ${t}:1 (нужно ≥ 4.5), акцент/фон ${a}:1 (нужно ≥ 3).`
-        + (Number(t) < 4.5 || Number(a) < 3 ? ' Сайт подтянет контраст автоматически.' : ' Всё в норме.');
+      const ratioText = contrastRatio(text, bg).toFixed(1);
+      const ratioAccent = contrastRatio(accent, bg).toFixed(1);
+      hint.textContent = `Контраст: текст/фон ${ratioText}:1 (нужно ≥ 4.5), `
+        + `акцент/фон ${ratioAccent}:1 (нужно ≥ 3).`
+        + (Number(ratioText) < 4.5 || Number(ratioAccent) < 3
+          ? ' Сайт подтянет контраст автоматически.' : ' Всё в норме.');
     }
   }
+  const customCard = card.querySelector('input[name="palette"][value="custom"]');
+  if (customCard) {
+    const mockEl = customCard.closest('.brand-card').querySelector('.palette-mock');
+    if (mockEl && bg && text && accent) {
+      const onAccent = contrastRatio('#17130F', accent) >= contrastRatio('#FFFFFF', accent)
+        ? '#17130F' : '#FFFFFF';
+      mockEl.style.background = bg;
+      const inner = mockEl.querySelector('.palette-mock__card');
+      inner.style.background = get('custom_surface') || '#222';
+      inner.querySelector('.palette-mock__line').style.background = text;
+      const btn = inner.querySelector('.palette-mock__btn');
+      btn.style.background = accent;
+      btn.style.color = onAccent;
+      const hex = customCard.closest('.brand-card').querySelector('.palette-hex');
+      if (hex) hex.textContent = `${bg} · ${accent}`;
+    }
+  }
+
   const fontPreview = card.querySelector('#fontPreview');
   if (fontPreview) {
     const display = get('displayFont');
@@ -770,9 +806,8 @@ async function saveBrand() {
   try {
     const res = await apiCall('/api/site', { method: 'POST', body: { brand } });
     app.data = res.state;
-    toast('Оформление применено к сайту');
     render();
-    showOutput('#out-brand', res.ok, res.output);
+    await publishAfterSave('Оформление', '#out-brand', res);
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
@@ -836,7 +871,7 @@ function renderSchedule(data) {
     ${daysHtml}
     ${area('Примечание под таблицей', 'note', sch.note)}
     <div class="row"><button class="btn ghost" data-add="day">+ Добавить день</button>
-      <button class="btn accent" data-save="schedule">Сохранить</button></div>
+      <button class="btn accent" data-save="schedule">Сохранить и опубликовать</button></div>
     <div id="out-schedule"></div>
   </div>`;
 }
@@ -874,7 +909,7 @@ function renderPrices(data) {
       Плашка «Популярный» показывается на карточке.</p>
     ${items}
     <div class="row"><button class="btn ghost" data-add="price">+ Добавить тариф</button>
-      <button class="btn accent" data-save="prices">Сохранить</button></div>
+      <button class="btn accent" data-save="prices">Сохранить и опубликовать</button></div>
     <div id="out-prices"></div>
   </div>`;
 }
@@ -894,7 +929,7 @@ function renderFaq(data) {
     <p class="hint">Эти вопросы видит посетитель и поисковик — разметка обновляется сама.</p>
     ${items}
     <div class="row"><button class="btn ghost" data-add="faq">+ Добавить вопрос</button>
-      <button class="btn accent" data-save="faq">Сохранить</button></div>
+      <button class="btn accent" data-save="faq">Сохранить и опубликовать</button></div>
     <div id="out-faq"></div>
   </div>`;
 }
@@ -924,7 +959,7 @@ function renderTrainers(data) {
       и страницу тренера. Фото меняется на вкладке «Фото».</p>
     ${items}
     <div class="row"><button class="btn ghost" data-add="trainer">+ Добавить тренера</button>
-      <button class="btn accent" data-save="trainers">Сохранить</button></div>
+      <button class="btn accent" data-save="trainers">Сохранить и опубликовать</button></div>
     <div id="out-trainers"></div>
   </div>`;
 }
@@ -939,7 +974,8 @@ function renderPhotos(data) {
     const webp = state.webp;
     const version = webp ? webp.version : 0;
     const img = webp
-      ? `<img src="${esc(app.api)}/api/photo/${esc(t.slug)}?v=${version}" alt="${esc(t.name)}">`
+      ? `<img src="${esc(app.api)}/api/photo/${esc(t.slug)}?v=${version}`
+          + `&token=${encodeURIComponent(app.token)}" alt="${esc(t.name)}">`
       : '<div class="noimg">фото нет</div>';
     const sizes = webp
       ? `WebP ${Math.round(webp.size / 1024)} КБ${state.jpg ? ', JPG ' + Math.round(state.jpg.size / 1024) + ' КБ' : ''}`
@@ -1102,6 +1138,21 @@ function showOutput(slotId, ok, output) {
     <details class="output"><summary>Что сделала сборка</summary><pre>${esc(output)}</pre></details>`;
 }
 
+// Сохранить и сразу опубликовать: одна кнопка вместо «Сохранить» + «Опубликовать».
+async function publishAfterSave(label, outputSel, saveResult) {
+  const pub = await apiCall('/api/publish', { method: 'POST', body: {} });
+  app.data = pub.state || app.data;
+  const pushed = pub.pushed !== false;
+  toast(pushed
+    ? `${label}: сохранено и опубликовано — сайт обновится через минуту`
+    : `${label}: сохранено (публикация отключена на этом сервере)`);
+  if (outputSel && saveResult) {
+    showOutput(outputSel, saveResult.ok,
+      (saveResult.output || '') + '\n\n' + (pub.output || ''));
+  }
+  return pub;
+}
+
 async function saveContacts() {
   const contacts = collectContacts();
   if (!/^\d{11}$/.test(contacts.phone)) return toast('Телефон: нужно 11 цифр', true);
@@ -1109,9 +1160,8 @@ async function saveContacts() {
   try {
     const res = await apiCall('/api/site', { method: 'POST', body: { contacts } });
     app.data = res.state;
-    toast('Контакты сохранены, сайт пересобран');
-    showOutput('#out-contacts', res.ok, res.output);
     render();
+    await publishAfterSave('Контакты', '#out-contacts', res);
   } catch (e) {
     toast(e.message, true);
   } finally { setBusy(false); }
@@ -1123,9 +1173,8 @@ async function saveBlocks() {
   try {
     const res = await apiCall('/api/site', { method: 'POST', body: { blocks } });
     app.data = res.state;
-    toast('Блоки сохранены');
     render();
-    showOutput('#out-blocks', res.ok, res.output);
+    await publishAfterSave('Блоки', '#out-blocks', res);
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
@@ -1135,9 +1184,8 @@ async function saveTexts() {
   try {
     const res = await apiCall('/api/site', { method: 'POST', body: { texts } });
     app.data = res.state;
-    toast('Тексты сохранены');
     render();
-    showOutput('#out-texts', res.ok, res.output);
+    await publishAfterSave('Тексты', '#out-texts', res);
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
@@ -1147,9 +1195,8 @@ async function saveSchedule() {
   try {
     const res = await apiCall('/api/site', { method: 'POST', body: { schedule } });
     app.data = res.state;
-    toast('Расписание сохранено');
     render();
-    showOutput('#out-schedule', res.ok, res.output);
+    await publishAfterSave('Расписание', '#out-schedule', res);
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
@@ -1160,9 +1207,8 @@ async function savePrices() {
   try {
     const res = await apiCall('/api/site', { method: 'POST', body: { prices } });
     app.data = res.state;
-    toast('Цены сохранены');
     render();
-    showOutput('#out-prices', res.ok, res.output);
+    await publishAfterSave('Цены', '#out-prices', res);
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
@@ -1173,9 +1219,8 @@ async function saveFaq() {
   try {
     const res = await apiCall('/api/site', { method: 'POST', body: { faq } });
     app.data = res.state;
-    toast('Вопросы сохранены');
     render();
-    showOutput('#out-faq', res.ok, res.output);
+    await publishAfterSave('Вопросы', '#out-faq', res);
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
@@ -1186,9 +1231,8 @@ async function saveTrainers() {
   try {
     const res = await apiCall('/api/trainers', { method: 'POST', body: { trainers } });
     app.data = res.state;
-    toast('Тренеры сохранены');
     render();
-    showOutput('#out-trainers', res.ok, res.output);
+    await publishAfterSave('Тренеры', '#out-trainers', res);
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 

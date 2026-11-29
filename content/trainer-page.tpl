@@ -14,7 +14,7 @@
 <meta property="og:description" content="Тренер зала Dynamite Gym на Ямашева, 71А в Казани. Первая тренировка бесплатно." />
 <meta property="og:url" content="https://karpovai9696-spec.github.io/dinamit-gym/trainer-${slug}.html" />
 <meta property="og:image" content="https://karpovai9696-spec.github.io/dinamit-gym/assets/trainers/${slug}.webp" />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"${name}","jobTitle":"Тренер","image":"https://karpovai9696-spec.github.io/dinamit-gym/assets/trainers/${slug}.webp","url":"https://karpovai9696-spec.github.io/dinamit-gym/trainer-${slug}.html","worksFor":{"@type":"HealthClub","name":"Dynamite Gym","telephone":"${schemaPhone}","address":{"@type":"PostalAddress","streetAddress":"${street}","addressLocality":"Казань","addressCountry":"RU"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"${jsonName}","jobTitle":"Тренер","image":"https://karpovai9696-spec.github.io/dinamit-gym/assets/trainers/${slug}.webp","url":"https://karpovai9696-spec.github.io/dinamit-gym/trainer-${slug}.html","worksFor":{"@type":"HealthClub","name":"Dynamite Gym","telephone":"${schemaPhone}","address":{"@type":"PostalAddress","streetAddress":"${jsonStreet}","addressLocality":"Казань","addressCountry":"RU"}}}</script>
 <script>
   (function () {
     var root = document.documentElement;

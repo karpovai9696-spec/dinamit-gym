@@ -155,3 +155,15 @@ details.output pre { max-height: 220px; overflow: auto; background: var(--raised
 .custom-panel input[type="color"] { height: 44px; padding: 4px; width: 100%; cursor: pointer; }
 .custom-panel select { width: 100%; min-height: 44px; font-size: 15px; }
 .custom-panel[hidden] { display: none; }
+
+
+/* ---------- мини-макет палитры в карточке ---------- */
+.palette-mock { display: flex; gap: 6px; align-items: stretch; height: 86px; margin-bottom: 6px; }
+.palette-mock__card { flex: 1; display: flex; flex-direction: column; gap: 5px;
+  border: 1px solid; border-radius: 6px; padding: 8px; justify-content: center; }
+.palette-mock__line { display: block; height: 4px; width: 78%; border-radius: 2px; opacity: .92; }
+.palette-mock__line--short { width: 48%; opacity: .55; }
+.palette-mock__btn { align-self: flex-start; font-size: 9px; font-weight: 700; padding: 3px 8px;
+  border-radius: 3px; letter-spacing: .02em; }
+.palette-mock__light { width: 30px; border: 1px solid; border-radius: 6px; }
+.palette-hex { display: block; margin-top: 4px; font: 10px/1.3 Consolas, monospace; color: var(--muted); }
