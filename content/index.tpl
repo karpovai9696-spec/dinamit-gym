@@ -633,6 +633,31 @@
   .field .err-msg { display: none; color: var(--error); font-size: 13px; }
   .field.error .err-msg { display: block; }
   .lead-form .btn { width: 100%; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 10px;
+    font-size: 13px; line-height: 1.45; color: var(--text-soft); cursor: pointer; }
+  .consent input { width: 20px; height: 20px; flex: 0 0 20px; accent-color: var(--accent); margin: 0; }
+  .consent a { color: var(--accent); }
+  .consent-error .consent { color: var(--error); }
+  .consent-err { display: none; color: var(--error); font-size: 13px; margin: 0 0 8px; }
+  .consent-error .consent-err { display: block; }
+  .footer-legal { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; }
+  .footer-legal a { color: var(--muted); text-decoration: none; }
+  .footer-legal a:hover { color: var(--accent); }
+  .cookie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    padding: 14px 24px; background: var(--surface); border-top: 1px solid var(--hairline);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, .22); }
+  .cookie__text { max-width: 760px; }
+  .cookie__text p { margin: 0 0 4px; font-size: 13px; line-height: 1.5; color: var(--text-soft); }
+  .cookie__text a { color: var(--accent); font-size: 13px; }
+  .cookie__text { max-width: 640px; }
+  .cookie .btn { min-height: 44px; padding: 10px 18px; white-space: nowrap; }
+  body.cookie-open .m-bar { bottom: 96px; }
+  @media (max-width: 720px) {
+    .cookie { padding: 12px 16px 14px; align-items: flex-start; flex-direction: column; }
+    .cookie .btn { width: 100%; }
+    body.cookie-open .m-bar { bottom: 148px; }
+  }
   .lead-note { font-size: 12.5px; color: var(--muted); text-align: center; }
   .lead-note a { color: var(--muted); }
   .lead-ok {
@@ -1029,6 +1054,14 @@
           </select>
         </div>
         <input class="hp" id="inCompany" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div id="fConsent">
+          <label class="consent" for="inConsent">
+            <input id="inConsent" type="checkbox" required aria-required="true" aria-describedby="fConsentErr" />
+            <span>Согласен с <a href="privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>
+              и <a href="cookies.html" target="_blank" rel="noopener">политикой cookie</a></span>
+          </label>
+          <p class="consent-err" id="fConsentErr" role="alert">Поставь галочку согласия — без неё не отправим</p>
+        </div>
         <button class="btn btn-primary" type="submit" id="leadSubmit">{{lead.button}}</button>
         <p class="lead-note">{{lead.note}}</p>
         <p class="lead-error" id="leadError" role="alert">{{lead.errorLead}}
@@ -1095,8 +1128,21 @@
       <!--c:footerlogo:end-->
     </div>
     <p class="footer-note">{{footer.note}}</p>
+    <nav class="footer-legal" aria-label="Документы">
+      <a href="privacy.html">Политика обработки персональных данных</a>
+      <a href="cookies.html">Политика cookie</a>
+    </nav>
   </div>
 </footer>
+
+<aside class="cookie" id="cookieBar" hidden aria-label="Уведомление о cookie">
+  <div class="cookie__text">
+    <p>Мы используем cookie и локальное хранилище: запоминаем тему оформления и вашу
+      отметку о согласии. Рекламных трекеров и аналитики нет.</p>
+    <a href="cookies.html">Политика cookie</a>
+  </div>
+  <button class="btn btn-primary" type="button" id="cookieOk">Хорошо, принимаю</button>
+</aside>
 
 <script>
   // Тема: по умолчанию — как в системе, клик переключает и запоминает выбор,
@@ -1203,6 +1249,23 @@
   // Анкета: проверка, отправка на бэкенд или уход заявки в WhatsApp.
   // Если data-endpoint пуст — собираем сообщение и открываем чат;
   // текст дублируем в буфер, на случай если всплывающее окно заблокировано.
+  // Cookie-баннер: показываем, пока не нажали «принимаю»
+  const cookieBar = document.getElementById('cookieBar')
+  try {
+    if (cookieBar && !localStorage.getItem('dg_cookie_ok')) {
+      cookieBar.hidden = false
+      document.body.classList.add('cookie-open')
+    }
+  } catch (err) {}
+  const cookieOk = document.getElementById('cookieOk')
+  if (cookieOk) {
+    cookieOk.addEventListener('click', () => {
+      try { localStorage.setItem('dg_cookie_ok', '1') } catch (err) {}
+      cookieBar.hidden = true
+      document.body.classList.remove('cookie-open')
+    })
+  }
+
   const form = document.getElementById('leadForm')
   const submitBtn = document.getElementById('leadSubmit')
   const submitLabel = submitBtn.textContent
@@ -1225,7 +1288,7 @@
   }
 
   function showOk(title, text, waUrl) {
-    form.querySelectorAll('.field-row, .field, .btn:not(#leadCopy), .lead-note').forEach((el) => (el.style.display = 'none'))
+    form.querySelectorAll('.field-row, .field, .btn:not(#leadCopy), .lead-note, #fConsent').forEach((el) => (el.style.display = 'none'))
     leadOkTitle.textContent = title
     leadOkText.textContent = text
     if (waUrl) {
@@ -1245,14 +1308,21 @@
     const phone = document.getElementById('inPhone')
     const dir = document.getElementById('inDir')
     leadError.style.display = 'none'
+    const consent = document.getElementById('inConsent')
+    const consentWrap = document.getElementById('fConsent')
     const nameOk = name.value.trim().length >= 2
     const phoneOk = phone.value.replace(/\D/g, '').length === 11
+    const consentOk = !consent || consent.checked
+    if (consentWrap) {
+      consentWrap.classList.toggle('consent-error', !consentOk)
+      consent.setAttribute('aria-invalid', String(!consentOk))
+    }
     document.getElementById('fName').classList.toggle('error', !nameOk)
     document.getElementById('fPhone').classList.toggle('error', !phoneOk)
     name.setAttribute('aria-invalid', String(!nameOk))
     phone.setAttribute('aria-invalid', String(!phoneOk))
-    if (!nameOk || !phoneOk) {
-      ;(!nameOk ? name : phone).focus()
+    if (!nameOk || !phoneOk || !consentOk) {
+      ;(!nameOk ? name : (!phoneOk ? phone : consent)).focus()
       return
     }
     if (document.getElementById('inCompany').value) return
@@ -1261,7 +1331,8 @@
     const ENDPOINT = (form.dataset.endpoint || '').trim()
 
     lastText = 'Заявка с сайта «Динамит»\nИмя: ' + name.value.trim() +
-      '\nТелефон: ' + phone.value.trim() + '\nНаправление: ' + dir.value
+      '\nТелефон: ' + phone.value.trim() + '\nНаправление: ' + dir.value +
+      '\nСогласие на обработку персональных данных: да'
 
     if (!ENDPOINT) {
       const waUrl = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(lastText)

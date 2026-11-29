@@ -1192,6 +1192,225 @@ def read_page(name):
         return f.read()
 
 
+# ---------- юридические страницы ----------
+
+LEGAL_BASE = 'https://karpovai9696-spec.github.io/dinamit-gym'
+DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+
+
+def legal_ctx(site):
+    """Реквизиты оператора и контакты для политик. Проверяет формат даты."""
+    L = site.get('legal') or {}
+    operator = str(L.get('operator') or '').strip() or 'Dynamite Gym'
+    email = str(L.get('email') or '').strip()
+    inn = str(L.get('inn') or '').strip()
+    ogrn = str(L.get('ogrn') or '').strip()
+    updated = str(L.get('updated') or '').strip()
+    if not DATE_RE.match(updated):
+        raise SystemExit('legal.updated: нужна дата вида 2026-11-29, получили %r' % updated)
+    year, month, day = updated.split('-')
+    updated_human = '%s.%s.%s' % (day, month, year)
+    if email and '@' not in email:
+        raise SystemExit('legal.email: не похоже на адрес — %r' % email)
+    x = contact_ctx(site)
+    digits = x['digits']
+    phone = '+%s (%s) %s-%s-%s' % (digits[0], digits[1:4], digits[4:7], digits[7:9], digits[9:11])
+    parts = ['Оператор: <b>%s</b>' % esc(operator)]
+    if inn:
+        parts.append('ИНН %s' % esc(inn))
+    if ogrn:
+        parts.append('ОГРН %s' % esc(ogrn))
+    parts.append('адрес: г. %s, %s' % (esc(x['city']), esc(x['address'])))
+    contacts = [phone]
+    if email:
+        contacts.append(esc(email))
+    return {
+        'operator': esc(operator),
+        'operatorPlain': operator,
+        'email': esc(email),
+        'emailPlain': email,
+        'inn': esc(inn),
+        'ogrn': esc(ogrn),
+        'updated': updated_human,
+        'operatorLine': ', '.join(parts),
+        'contactsLine': 'Связаться: ' + ' · '.join(contacts) + ' · ' + esc(x['hoursShort'].lower()),
+        'phone': phone,
+        'phoneHref': 'tel:+%s' % digits,
+        'whatsapp': x['wa'],
+        'city': esc(x['city']),
+        'address': esc(x['address']),
+        'addressFull': '%s, %s' % (esc(x['city']), esc(x['address'])),
+    }
+
+
+def privacy_body(ctx):
+    return f"""
+    <p>Эта Политика объясняет, какие персональные данные собирает сайт фитнес-центра
+      «Dynamite Gym», зачем они нужны, кому передаются и как их удалить. Мы обрабатываем
+      данные в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».</p>
+
+    <h2>1. Кто обрабатывает данные</h2>
+    <p>Оператор: <b>{ctx['operatorPlain']}</b>, адрес: {ctx['addressFull']}.
+      Телефон: <a href="{ctx['phoneHref']}">{ctx['phone']}</a>.
+      {' Почта: <a href="mailto:' + ctx['emailPlain'] + '">' + ctx['emailPlain'] + '</a>.' if ctx['emailPlain'] else ''}</p>
+
+    <h2>2. Какие данные мы получаем</h2>
+    <ul>
+      <li><b>Из формы записи:</b> имя, телефон, выбранное направление, отметка о согласии
+        и время отправки. Без имени и телефона мы не сможем записать вас на тренировку.</li>
+      <li><b>Из переписки в WhatsApp:</b> данные, которые вы сами сообщаете (имя, телефон,
+        удобное время, вопросы).</li>
+      <li><b>Технические данные:</b> IP-адрес, тип браузера, время обращения — в журналах
+        сервера, чтобы сайт работал и был защищён от атак.</li>
+      <li><b>Cookie и локальное хранилище браузера:</b> выбранная тема оформления и отметка
+        о согласии с этим уведомлением. Подробнее — в <a href="cookies.html">политике cookie</a>.</li>
+    </ul>
+
+    <h2>3. Зачем мы обрабатываем данные</h2>
+    <ul>
+      <li>записать вас на тренировку и перезвонить, чтобы подтвердить время;</li>
+      <li>ответить на вопрос, который вы задали через форму, телефон или WhatsApp;</li>
+      <li>обеспечить работу сайта: запомнить тему оформления, защитить от спама и атак;</li>
+      <li>выполнить требования закона, если они к нам применятся.</li>
+    </ul>
+    <p>Мы не используем данные для рекламных рассылок без отдельного согласия, не продаём
+      их и не передаём третьим лицам для их собственных целей.</p>
+
+    <h2>4. На каком основании</h2>
+    <p>Основание обработки — ваше согласие (п. 1 ч. 1 ст. 6 152-ФЗ), которое вы даёте,
+      отправляя форму с отметкой «Согласен с политикой», и обращение к нам по телефону
+      или в WhatsApp. Согласие можно отозвать в любой момент — контакты в разделе 7.</p>
+
+    <h2>5. Кому и куда передаются данные</h2>
+    <ul>
+      <li><b>WhatsApp (Meta):</b> если вы отправляете заявку через WhatsApp, данные идут
+        через этот сервис и подчиняются его правилам.</li>
+      <li><b>Хостинг сайта (GitHub Pages):</b> страницы сайта размещены там; при открытии
+        страницы сервис видит обычные технические данные запроса.</li>
+      <li><b>Собственный сервер:</b> заявка с сайта попадает на наш сервер, доступ к ней
+        есть только у администратора.</li>
+    </ul>
+    <p>За пределы России данные могут передаваться только в объёме, необходимом для работы
+      этих сервисов; мы не размещаем базы клиентов за рубежом.</p>
+
+    <h2>6. Сколько храним</h2>
+    <ul>
+      <li>заявки — пока они нужны для записи и не дольше 12 месяцев с последнего контакта;</li>
+      <li>технические журналы — не дольше 3 месяцев;</li>
+      <li>cookie и локальное хранилище — до очистки в браузере или до отзыва согласия.</li>
+    </ul>
+
+    <h2>7. Ваши права</h2>
+    <p>Вы можете узнать, какие данные о вас есть, потребовать их уточнить, заблокировать
+      или удалить, отозвать согласие. Напишите{' на почту <a href="mailto:' + ctx['emailPlain'] + '">' + ctx['emailPlain'] + '</a> или' if ctx['emailPlain'] else ''}
+      позвоните по номеру <a href="{ctx['phoneHref']}">{ctx['phone']}</a>, либо напишите
+      в <a href="{ctx['whatsapp']}" target="_blank" rel="noopener">WhatsApp</a>.
+      Ответим в течение 10 рабочих дней. После отзыва согласия мы удаляем данные, если
+      нет законных оснований их хранить.</p>
+
+    <h2>8. Как защищаем</h2>
+    <p>Сайт работает по HTTPS, панель управления закрыта паролем и токеном, сервер не
+      кэширует ответы с данными. Доступ к заявкам есть только у сотрудника, который
+      записывает на тренировки.</p>
+
+    <h2>9. Изменения политики</h2>
+    <p>Если меняется состав данных или сервисы, обновляем эту страницу и дату в начале.
+      Новая редакция действует с момента публикации.</p>"""
+
+
+def cookies_body(ctx):
+    return f"""
+    <p>Здесь — что сайт «Dynamite Gym» хранит в вашем браузере и зачем. Мы не ставим
+      рекламные трекеры и не используем системы веб-аналитики.</p>
+
+    <h2>1. Что такое cookie и localStorage</h2>
+    <p>Cookie — небольшие файлы, которые сайт сохраняет в браузере. LocalStorage — похожее
+      хранилище внутри браузера. Они нужны, чтобы сайт помнил ваши настройки.</p>
+
+    <h2>2. Что сохраняет этот сайт</h2>
+    <table>
+      <tr><th>Имя</th><th>Где</th><th>Зачем</th><th>Срок</th></tr>
+      <tr><td><code>dinamit-theme</code></td><td>localStorage</td>
+          <td>Запоминает тёмную или светлую тему</td><td>до очистки браузера</td></tr>
+      <tr><td><code>dg_cookie_ok</code></td><td>localStorage</td>
+          <td>Отметка, что вы согласились с уведомлением о cookie</td><td>до очистки браузера</td></tr>
+    </table>
+    <p>В админке сайта есть технические записи (<code>dg_token</code>, <code>dg_api</code>) —
+      они нужны только сотрудникам для входа и на страницах сайта не используются.</p>
+
+    <h2>3. Сторонние сервисы</h2>
+    <ul>
+      <li><b>Карта на странице контактов</b> — встроена рамкой, сервис карт может ставить
+        свои cookie. Если не хотите, заблокируйте сторонние фреймы или откройте адрес
+        отдельно.</li>
+      <li><b>WhatsApp</b> — открывается по ссылке в новой вкладке, свои cookie ставит уже
+        сам сервис WhatsApp.</li>
+    </ul>
+    <p>Других внешних сервисов (аналитика, реклама, соцсети) на сайте нет. Шрифты и все
+      файлы загружаются с нашего же сайта.</p>
+
+    <h2>4. Как отказаться</h2>
+    <p>Cookie можно удалить и запретить в настройках браузера (раздел «Конфиденциальность»).
+      Сайт продолжит работать, но перестанет запоминать тему оформления и вашу отметку о
+      согласии — уведомление появится снова.</p>
+
+    <h2>5. Вопросы</h2>
+    <p>Напишите{' на почту <a href="mailto:' + ctx['emailPlain'] + '">' + ctx['emailPlain'] + '</a> или' if ctx['emailPlain'] else ''}
+      позвоните: <a href="{ctx['phoneHref']}">{ctx['phone']}</a>.</p>"""
+
+
+def render_legal_pages(site):
+    """privacy.html и cookies.html из одного шаблона."""
+    ctx = legal_ctx(site)
+    with open(os.path.join(ROOT, 'content', 'legal-page.tpl'), encoding='utf-8') as f:
+        tpl = string.Template(f.read())
+    pages = {}
+    for slug, title, description, body in (
+        ('privacy.html', 'Политика обработки персональных данных',
+         'Какие данные собирает сайт Dynamite Gym, зачем, кому передаются и как отозвать согласие.',
+         privacy_body(ctx)),
+        ('cookies.html', 'Политика cookie',
+         'Какие cookie и данные браузера использует сайт Dynamite Gym и как от них отказаться.',
+         cookies_body(ctx)),
+    ):
+        pages[slug] = tpl.substitute({
+            'title': title,
+            'description': description,
+            'canonical': LEGAL_BASE + '/' + slug,
+            'updated': ctx['updated'],
+            'body': body,
+            'operatorLine': ctx['operatorLine'],
+            'contactsLine': ctx['contactsLine'],
+        })
+    return pages
+
+
+def render_sitemap(site, trainers):
+    """sitemap.xml: главная, страницы тренеров, юридические."""
+    ctx = legal_ctx(site)
+    legal_date = '-'.join(reversed(ctx['updated'].split('.')))
+    urls = [(LEGAL_BASE + '/', '')]
+    for t in trainers:
+        if t.get('published', True):
+            urls.append((LEGAL_BASE + '/trainer-%s.html' % t['slug'], ''))
+    urls.append((LEGAL_BASE + '/privacy.html', legal_date))
+    urls.append((LEGAL_BASE + '/cookies.html', legal_date))
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, lastmod in urls:
+        lines.append('  <url>')
+        lines.append('    <loc>%s</loc>' % loc)
+        if lastmod:
+            lines.append('    <lastmod>%s</lastmod>' % lastmod)
+        lines.append('  </url>')
+    lines.append('</urlset>')
+    return '\n'.join(lines) + '\n'
+
+
+def render_robots():
+    return ('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % LEGAL_BASE)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--apply', action='store_true')
@@ -1224,16 +1443,28 @@ def main():
     page_diff = sorted(n for n, text in pages.items() if read_page(n) != text)
     stale = sorted(n for n in trainer_files_on_disk() if n not in pages)
 
+    legal_pages = render_legal_pages(site)
+    legal_diff = sorted(n for n, text in legal_pages.items() if read_page(n) != text)
+    sitemap = render_sitemap(site, trainers)
+    sitemap_diff = read_page('sitemap.xml') != sitemap
+    robots = render_robots()
+    robots_diff = read_page('robots.txt') != robots
+
     print(f'тренеров: {len(trainers)}, страниц тренеров: {len(pages)}, '
           f'тарифов: {len(site.get("prices", []))}, вопросов: {len(site.get("faq", []))}')
     print(f'index.html: {"расходится с JSON" if index_changed else "совпадает с JSON"}')
+    print('юридические страницы: ' + ('расходятся: ' + ', '.join(legal_diff) if legal_diff
+                                     else 'совпадают'))
+    print('sitemap.xml/robots.txt: ' + ('расходятся' if (sitemap_diff or robots_diff)
+                                        else 'совпадают'))
     for name in page_diff:
         print('  страница изменится:', name)
     for name in stale:
         print('  лишняя страница (тренер снят с публикации?):', name)
 
     if args.check:
-        return 1 if (index_changed or page_diff or stale) else 0
+        return 1 if (index_changed or page_diff or stale or legal_diff
+                     or sitemap_diff or robots_diff) else 0
 
     wrote = 0
     if args.apply:
@@ -1249,6 +1480,18 @@ def main():
         for name in stale:
             os.remove(os.path.join(ROOT, name))
             print('удалена страница:', name)
+        for name in legal_diff:
+            with open(os.path.join(ROOT, name), 'w', encoding='utf-8') as f:
+                f.write(legal_pages[name])
+            print('записана страница:', name)
+        if sitemap_diff:
+            with open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+                f.write(sitemap)
+            print('sitemap.xml записан')
+        if robots_diff:
+            with open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8') as f:
+                f.write(robots)
+            print('robots.txt записан')
     else:
         print('dry run. Для записи добавь --apply')
     if args.apply:

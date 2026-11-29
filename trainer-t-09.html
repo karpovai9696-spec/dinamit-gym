@@ -80,6 +80,16 @@
   .btn-outline { background: none; border-color: var(--hairline); color: var(--text); }
   .btn-outline:hover { border-color: var(--muted); background: none; }
   footer { border-top: 1px solid var(--hairline); padding: 24px 0; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+  .foot-legal { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .cookie { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    padding: 12px 20px; background: var(--surface); border-top: 1px solid var(--hairline); }
+  .cookie p { margin: 0; font-size: 13px; color: var(--text-soft); max-width: 720px; }
+  .cookie a { color: var(--accent); font-size: 13px; }
+  @media (max-width: 720px) { .cookie { flex-direction: column; align-items: flex-start; }
+    .cookie .btn { width: 100%; } }
   @media (max-width: 760px) {
     .card { grid-template-columns: 1fr; gap: 24px; }
     .head { height: 60px; }
@@ -119,6 +129,26 @@
 </main>
 <footer>
   <div class="wrap">Dynamite Gym · Казань, просп. Ямашева, 71А, 3 этаж · ежедневно 7:00–22:00</div>
+  <div class="wrap foot-legal">
+    <a href="privacy.html">Политика обработки персональных данных</a>
+    <a href="cookies.html">Политика cookie</a>
+  </div>
 </footer>
+
+<aside class="cookie" id="cookieBar" hidden aria-label="Уведомление о cookie">
+  <p>Мы используем cookie и локальное хранилище: тему оформления и отметку о согласии.
+    Рекламных трекеров нет. <a href="cookies.html">Политика cookie</a></p>
+  <button class="btn btn-outline" type="button" id="cookieOk">Хорошо, принимаю</button>
+</aside>
+<script>
+  (function () {
+    var bar = document.getElementById('cookieBar');
+    try { if (!localStorage.getItem('dg_cookie_ok')) bar.hidden = false; } catch (e) {}
+    document.getElementById('cookieOk').addEventListener('click', function () {
+      try { localStorage.setItem('dg_cookie_ok', '1'); } catch (e) {}
+      bar.hidden = true;
+    });
+  })();
+</script>
 </body>
 </html>

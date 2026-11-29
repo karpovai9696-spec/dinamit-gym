@@ -25,6 +25,7 @@ const TABS = [
   ['texts', 'Тексты'],
   ['blocks', 'Блоки'],
   ['brand', 'Оформление'],
+  ['legal', 'Документы'],
   ['schedule', 'Расписание'],
   ['prices', 'Цены'],
   ['faq', 'Вопросы'],
@@ -178,6 +179,7 @@ function render() {
     texts: renderTexts,
     blocks: renderBlocks,
     brand: renderBrand,
+    legal: renderLegal,
     schedule: renderSchedule,
     prices: renderPrices,
     faq: renderFaq,
@@ -428,6 +430,70 @@ function renderBlocks(data) {
     <div class="row"><button class="btn accent" data-save="blocks">Сохранить и опубликовать</button></div>
     <div id="out-blocks"></div>
   </div>`;
+}
+
+/* ---------- документы: реквизиты оператора для политик ---------- */
+
+function renderLegal(data) {
+  const l = data.site.legal || {};
+  const updated = l.updated || new Date().toISOString().slice(0, 10);
+  return `<div class="card">
+    <h1>Документы</h1>
+    <p class="hint">Эти данные подставляются в политику обработки персональных данных и
+      политику cookie. Без названия оператора и даты политика выглядит недоделанной —
+      заполни то, что знаешь; ИНН, ОГРН и почту можно оставить пустыми, пока их нет.</p>
+
+    <div class="grid2">
+      <label class="field"><span>Оператор (ИП или ООО)</span>
+        <input type="text" name="legalOperator" data-legal maxlength="120"
+          value="${esc(l.operator || 'Dynamite Gym')}"></label>
+      <label class="field"><span>Дата редакции политики</span>
+        <input type="date" name="legalUpdated" data-legal value="${esc(updated)}"></label>
+      <label class="field"><span>ИНН</span>
+        <input type="text" name="legalInn" data-legal inputmode="numeric" maxlength="15"
+          placeholder="необязательно" value="${esc(l.inn || '')}"></label>
+      <label class="field"><span>ОГРН / ОГРНИП</span>
+        <input type="text" name="legalOgrn" data-legal inputmode="numeric" maxlength="15"
+          placeholder="необязательно" value="${esc(l.ogrn || '')}"></label>
+      <label class="field"><span>E-mail для обращений по данным</span>
+        <input type="email" name="legalEmail" data-legal maxlength="120"
+          placeholder="необязательно" value="${esc(l.email || '')}"></label>
+    </div>
+
+    <p class="hint small">Страницы, куда это попадает:
+      <a href="../privacy.html" target="_blank" rel="noopener">политика обработки данных</a> ·
+      <a href="../cookies.html" target="_blank" rel="noopener">политика cookie</a>.
+      После сохранения сайт пересоберётся и страницы обновятся.</p>
+    <p class="hint small">Адрес и телефон берутся из раздела «Контакты», поэтому
+      менять их здесь не нужно.</p>
+
+    <div class="row"><button class="btn accent" data-save="legal">Сохранить и опубликовать</button></div>
+    <div id="out-legal"></div>
+  </div>`;
+}
+
+function collectLegal() {
+  const card = document.querySelector('#view .card');
+  const get = (name) => (card.querySelector(`[name="${name}"]`) || {}).value || '';
+  return {
+    operator: get('legalOperator').trim(),
+    inn: get('legalInn').trim(),
+    ogrn: get('legalOgrn').trim(),
+    email: get('legalEmail').trim(),
+    updated: get('legalUpdated').trim(),
+  };
+}
+
+async function saveLegal() {
+  const legal = collectLegal();
+  if (!legal.operator) return toast('Укажи оператора: ИП или ООО', true);
+  setBusy(true);
+  try {
+    const res = await apiCall('/api/site', { method: 'POST', body: { legal } });
+    app.data = res.state;
+    render();
+    await publishAfterSave('Документы', '#out-legal', res);
+  } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
 /* ---------- оформление: палитры, шрифты, логотип, предпросмотр ---------- */
@@ -1475,6 +1541,7 @@ function bind() {
       if (kind === 'texts') saveTexts();
       if (kind === 'blocks') saveBlocks();
       if (kind === 'brand') saveBrand();
+      if (kind === 'legal') saveLegal();
       if (kind === 'prices') savePrices();
       if (kind === 'faq') saveFaq();
       if (kind === 'trainers') saveTrainers();

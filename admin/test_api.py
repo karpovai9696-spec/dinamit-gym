@@ -428,6 +428,34 @@ def main():
         check('фото 480x640',
               Image.open(os.path.join(REPO, 'assets', 'trainers', 't-10.webp')).size == (480, 640), None)
 
+        legal_state = state['site'].get('legal') or {}
+        code, payload, _ = request('POST', '/api/site', {'legal': {
+            'operator': 'ИП Тестов', 'inn': '165000000000',
+            'email': 'test@example.com', 'updated': '2026-11-29'}}, headers=auth)
+        privacy = open(os.path.join(REPO, 'privacy.html'), encoding='utf-8').read()
+        cookies_page = open(os.path.join(REPO, 'cookies.html'), encoding='utf-8').read()
+        check('документы: реквизиты попадают в политику',
+              payload['ok'] and 'ИП Тестов' in privacy and '165000000000' in privacy
+              and 'test@example.com' in privacy, payload.get('errors'))
+        check('документы: cookie-политика собрана',
+              'dg_cookie_ok' in cookies_page and 'dinamit-theme' in cookies_page)
+        sitemap = open(os.path.join(REPO, 'sitemap.xml'), encoding='utf-8').read()
+        check('документы: sitemap знает про страницы политик',
+              'privacy.html' in sitemap and 'cookies.html' in sitemap)
+        code, bad, _ = request('POST', '/api/site',
+                               {'legal': {'operator': 'ИП', 'updated': '29.11.2026'}},
+                               headers=auth)
+        check('документы: не-ISO дата — 400', code == 400, bad.get('errors'))
+        code, bad, _ = request('POST', '/api/site',
+                               {'legal': {'operator': 'ИП', 'updated': '2026-11-29',
+                                          'email': 'не-почта'}}, headers=auth)
+        check('документы: плохой e-mail — 400', code == 400, bad.get('errors'))
+        code, bad, _ = request('POST', '/api/site',
+                               {'legal': {'operator': '', 'updated': '2026-11-29'}},
+                               headers=auth)
+        check('документы: без оператора — 400', code == 400, bad.get('errors'))
+        request('POST', '/api/site', {'legal': legal_state}, headers=auth)
+
         code, payload = multipart('/api/photo', {'slug': '../hack'}, 'p.jpg', buf.getvalue(), auth)
         check('фото: неизвестный тренер — 400', code == 400, code)
     finally:

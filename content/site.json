@@ -293,5 +293,12 @@
     "logoH": 113,
     "logoHeight": 44,
     "showName": true
+  },
+  "legal": {
+    "operator": "Dynamite Gym",
+    "inn": "",
+    "ogrn": "",
+    "email": "",
+    "updated": "2026-11-29"
   }
 }

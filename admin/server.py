@@ -634,6 +634,31 @@ def validate_brand(brand):
     return errors
 
 
+def validate_legal(legal):
+    errors = []
+    if not isinstance(legal, dict):
+        return ['Нет юридических данных']
+    operator = str(legal.get('operator') or '').strip()
+    if not operator:
+        errors.append('Оператор: укажи название (ИП или ООО)')
+    updated = str(legal.get('updated') or '').strip()
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', updated):
+        errors.append('Дата редакции: нужен формат 2026-11-29')
+    else:
+        try:
+            time.strptime(updated, '%Y-%m-%d')
+        except ValueError:
+            errors.append('Дата редакции: такой даты нет')
+    email = str(legal.get('email') or '').strip()
+    if email and not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email):
+        errors.append('E-mail: не похоже на адрес')
+    for key, label in (('inn', 'ИНН'), ('ogrn', 'ОГРН')):
+        value = str(legal.get(key) or '').strip()
+        if value and not re.match(r'^\d{10,15}$', value):
+            errors.append('%s: только цифры (10–15 знаков)' % label)
+    return errors
+
+
 def validate_texts(texts):
     errors = []
     if not isinstance(texts, dict) or not texts:
@@ -1148,6 +1173,7 @@ class Handler(BaseHTTPRequestHandler):
                 'contacts': site.get('contacts') or {},
                 'texts': site.get('texts') or {},
                 'brand': site.get('brand') or {},
+                'legal': site.get('legal') or {},
                 'blocks': site.get('blocks') or {},
                 'schedule': site.get('schedule') or {},
                 'prices': site.get('prices') or [],
@@ -1435,6 +1461,13 @@ class Handler(BaseHTTPRequestHandler):
             errors += validate_prices(prices)
             if not errors:
                 site['prices'] = prices
+        if 'legal' in body:
+            legal = dict(site.get('legal') or {})
+            for key, value in (body.get('legal') or {}).items():
+                legal[key] = str(value) if value is not None else ''
+            errors += validate_legal(legal)
+            if not errors:
+                site['legal'] = legal
         if 'brand' in body:
             # brand приходит целиком из админки: заменяем, чтобы не оставались
             # хвосты прошлых настроек (custom-цвета, выбранные шрифты и т.п.)

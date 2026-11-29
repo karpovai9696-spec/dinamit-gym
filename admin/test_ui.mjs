@@ -209,7 +209,7 @@ try {
     (await evalJs(`document.getElementById('loginPassword').value`)) === '');
 
   const tabs = await evalJs(`Array.from(document.querySelectorAll('#tabs [data-tab]')).map(b => b.dataset.tab)`);
-  check('девять вкладок', Array.isArray(tabs) && tabs.length === 9, tabs);
+  check('десять вкладок', Array.isArray(tabs) && tabs.length === 10, tabs);
   check('есть вкладка расписания', Array.isArray(tabs) && tabs.includes('schedule'), tabs);
 
   check('админка в светлой теме (фон #F6F4F0)',
@@ -464,6 +464,32 @@ try {
     (await evalJs(`String(app.data.site.brand.paletteDark || app.data.site.brand.palette)`))
       === (JSON.parse(original).paletteDark || JSON.parse(original).palette),
     await evalJs(`String(app.data.site.brand.paletteDark)`));
+
+  // документы
+  await evalJs(`document.querySelector('#tabs [data-tab="legal"]').click()`);
+  await sleep(700);
+  check('документы: поля реквизитов на месте',
+    (await evalJs(`document.querySelectorAll('#view [data-legal]').length`)) === 5,
+    await evalJs(`document.querySelectorAll('#view [data-legal]').length`));
+  check('документы: ссылки на страницы политик',
+    (await evalJs(`document.querySelectorAll('#view a[href*="privacy.html"]').length`)) >= 1);
+  const legalBefore = await evalJs(`JSON.stringify(app.data.site.legal || {})`);
+  await evalJs(`(() => {
+    const el = document.querySelector('#view [name="legalOperator"]');
+    el.value = 'ИП Тест';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('[data-save="legal"]').click();
+  })()`);
+  const toastLegal = await waitToast(/Документы/i);
+  check('документы сохраняются',
+    (await evalJs(`app.data.site.legal.operator`)) === 'ИП Тест', toastLegal);
+  await evalJs(`(async () => {
+    await apiCall('/api/site', { method: 'POST', body: { legal: ${legalBefore} } });
+    await apiCall('/api/publish', { method: 'POST', body: {} });
+    app.data = await apiCall('/api/state', { method: 'GET' });
+    render();
+  })()`);
+  await sleep(2000);
 
   // тексты
   await evalJs(`document.querySelector('#tabs [data-tab="texts"]').click()`);
