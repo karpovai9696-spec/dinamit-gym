@@ -1340,8 +1340,10 @@ class Handler(BaseHTTPRequestHandler):
         for cmd in cmds:
             code, out = run(cmd)
             log.append('$ ' + ' '.join(cmd) + '\n' + out.strip())
-            if code != 0 and cmd[1] != 'commit':
-                return self.api_send(500, {'ok': False, 'errors': ['git push не прошёл'],
+            # commit/pull могут ничего не сделать (нечего коммитить, нет новых
+            # коммитов) — это не ошибка публикации. Важен только push.
+            if code != 0 and cmd[1] not in ('commit', 'pull'):
+                return self.api_send(500, {'ok': False, 'errors': ['публикация не прошла'],
                                            'output': '\n'.join(log)})
         if not PUSH:
             log.append('PUSH=0 — в origin не отправляли')
@@ -1605,8 +1607,12 @@ def publish_commands():
     """
     if not PUSH:
         return []
-    return [['git', 'add', '-A'], ['git', 'commit', '-m', 'Контент из админки'],
-            ['git', 'push', 'origin', 'HEAD']]
+    # Перед push подтягиваем origin: пока кнопка нажималась, туда могли прилететь
+    # коммиты разработчика, и прямой push был бы отклонён («not fast-forward»).
+    return [['git', 'add', '-A'],
+            ['git', 'commit', '-m', 'Контент из админки'],
+            ['git', 'pull', '--rebase', '--autostash', '-q', 'origin', 'main'],
+            ['git', 'push', 'origin', 'HEAD:main']]
 
 
 def action_is_save(form):
