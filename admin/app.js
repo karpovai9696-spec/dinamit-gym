@@ -450,104 +450,82 @@ function contrastRatio(a, b) {
 function renderBrand(data) {
   const b = data.site.brand || {};
   const options = app.options || { palettes: [], fonts: [], catalog: [] };
-  const custom = b.custom || { bg: '#171718', surface: '#212124', text: '#F3F1EF', accent: '#FF5C4B' };
-  const isCustomPalette = b.palette === 'custom';
-  const isCustomFonts = b.fonts === 'custom';
   const catalog = options.catalog || [];
+  const presets = b.presets || [];
 
-  const mock = (dark, light) => `
-    <span class="palette-mock" style="background:${esc(dark.bg)};border-color:${esc(dark.hairline)}">
-      <span class="palette-mock__card" style="background:${esc(dark.surface)};border-color:${esc(dark.hairline)}">
-        <span class="palette-mock__line" style="background:${esc(dark.text)}"></span>
-        <span class="palette-mock__line palette-mock__line--short" style="background:${esc(dark.muted)}"></span>
-        <span class="palette-mock__btn" style="background:${esc(dark.accent)};color:${esc(dark['on-accent'])}">Записаться</span>
+  const custom = b.custom || { bg: '#171718', surface: '#212124', text: '#F3F1EF', accent: '#FF5C4B' };
+  const LIGHT_DEFAULTS = { bg: '#F4F2EF', surface: '#FFFFFF', text: '#1A1A1B', accent: '#B8241C' };
+  const customLight = b.customLight || LIGHT_DEFAULTS;
+
+  // Палитры тем выбираются отдельно; старый единый ключ читаем как обе темы
+  const darkKey = b.paletteDark || b.palette || 'bone';
+  const lightKey = b.paletteLight || darkKey;
+  const isCustomFonts = b.fonts === 'custom';
+
+  const accentInk = (accent) => (contrastRatio('#17130F', accent) >=
+    contrastRatio('#FFFFFF', accent) ? '#17130F' : '#FFFFFF');
+
+  // Приблизительные токены из четырёх цветов — только для карточек-превью
+  const approx = (base, light) => {
+    const bg = (base && base.bg) || (light ? '#F4F2EF' : '#171718');
+    const surface = (base && base.surface) || bg;
+    const text = (base && base.text) || (light ? '#1A1A1B' : '#F3F1EF');
+    const accent = (base && base.accent) || '#E8432E';
+    return { bg, surface, text, accent, hairline: surface,
+             muted: light ? surface : surface, 'on-accent': accentInk(accent) };
+  };
+
+  const themeMock = (tokens) => `
+    <span class="palette-mock" style="background:${esc(tokens.bg)};border-color:${esc(tokens.hairline)}">
+      <span class="palette-mock__card" style="background:${esc(tokens.surface)};border-color:${esc(tokens.hairline)}">
+        <span class="palette-mock__line" style="background:${esc(tokens.text)}"></span>
+        <span class="palette-mock__line palette-mock__line--short" style="background:${esc(tokens.muted)}"></span>
+        <span class="palette-mock__btn" style="background:${esc(tokens.accent)};color:${esc(tokens['on-accent'])}">Записаться</span>
       </span>
-      <span class="palette-mock__light" style="background:${esc(light.bg)};border-color:${esc(light.hairline)}"
-        title="так палитра выглядит в светлой теме"></span>
     </span>`;
 
-  const presets = (data.site.brand && data.site.brand.presets) || [];
-  const presetCards = presets.map((preset) => {
-    const c = preset.custom || {};
-    const onAccent = contrastRatio('#17130F', c.accent || '#000') >=
-      contrastRatio('#FFFFFF', c.accent || '#000') ? '#17130F' : '#FFFFFF';
-    const value = 'preset:' + preset.id;
-    return `
-    <label class="brand-card brand-card--preset${b.palette === value ? ' is-on' : ''}">
-      <input type="radio" name="palette" value="${esc(value)}" data-brand
-        ${b.palette === value ? 'checked' : ''}>
-      <button class="preset-remove" type="button" data-preset-delete="${esc(preset.id)}"
-        title="Удалить палитру" aria-label="Удалить палитру">×</button>
-      ${mock({ bg: c.bg, surface: c.surface, text: c.text, muted: c.surface,
-               accent: c.accent, hairline: c.surface, 'on-accent': onAccent },
-             { bg: '#F4F2EF', hairline: '#DAD5CE' })}
-      <b>${esc(preset.title)}</b>
-      <span class="hint small">Своя палитра${preset.customLight ? ' · своя светлая тема' : ''}</span>
-      <span class="palette-hex">${esc(c.bg || '')} · ${esc(c.accent || '')}</span>
-    </label>`;
-  }).join('');
+  const cardsFor = (target, current, isLight) => {
+    const card = (value, title, note, tokens, removable, id) => `
+      <label class="brand-card${current === value ? ' is-on' : ''}${removable ? ' brand-card--preset' : ''}">
+        <input type="radio" name="${target}" value="${esc(value)}" data-brand
+          ${current === value ? 'checked' : ''}>
+        ${removable ? `<button class="preset-remove" type="button" data-preset-delete="${esc(id)}"
+          title="Удалить палитру" aria-label="Удалить палитру">×</button>` : ''}
+        ${themeMock(tokens)}
+        <b>${esc(title)}</b>
+        <span class="hint small">${esc(note)}</span>
+        <span class="palette-hex">${esc(tokens.bg)} · ${esc(tokens.accent)}</span>
+      </label>`;
 
-  const paletteCards = options.palettes.map((p) => `
-    <label class="brand-card${b.palette === p.key ? ' is-on' : ''}">
-      <input type="radio" name="palette" value="${esc(p.key)}" data-brand
-        ${b.palette === p.key ? 'checked' : ''}>
-      ${mock(p.dark || {}, p.light || {})}
-      <b>${esc(p.title)}</b>
-      <span class="hint small">${esc(p.note)}</span>
-      <span class="palette-hex">${esc((p.dark || {}).bg || '')} · ${esc((p.dark || {}).accent || '')}</span>
-    </label>`).join('');
+    const builtins = options.palettes.map((p) => card(
+      p.key, p.title, p.note,
+      isLight ? (p.light || {}) : (p.dark || {}))).join('');
+    const saved = presets.map((preset) => {
+      const tokens = isLight
+        ? (preset.light || approx(preset.customLight || preset.custom, true))
+        : approx(preset.custom, false);
+      return card('preset:' + preset.id, preset.title,
+        'Своя палитра' + (preset.customLight ? ' · своя светлая тема' : ''),
+        tokens, true, preset.id);
+    }).join('');
+    const customTokens = isLight ? approx(customLight, true) : approx(custom, false);
+    const own = card('custom', 'Своя палитра',
+      isLight ? 'Четыре цвета светлой темы' : 'Четыре цвета тёмной темы',
+      customTokens);
+    return builtins + saved + own;
+  };
 
-  const customOnAccent = contrastRatio('#17130F', custom.accent || '#000') >=
-    contrastRatio('#FFFFFF', custom.accent || '#000') ? '#17130F' : '#FFFFFF';
-  const customMock = mock({
-    bg: custom.bg, surface: custom.surface, text: custom.text, muted: custom.surface,
-    accent: custom.accent, hairline: custom.surface, 'on-accent': customOnAccent,
-  }, { bg: '#F4F2EF', hairline: '#DAD5CE' });
-
-  const customPaletteCard = `
-    <label class="brand-card${isCustomPalette ? ' is-on' : ''}">
-      <input type="radio" name="palette" value="custom" data-brand
-        ${isCustomPalette ? 'checked' : ''}>
-      ${customMock}
-      <b>Своя палитра</b>
-      <span class="hint small">Четыре цвета, остальные оттенки считаются сами</span>
-      <span class="palette-hex">${esc(custom.bg || '')} · ${esc(custom.accent || '')}</span>
-    </label>`;
-
-  const LIGHT_DEFAULTS = { bg: '#F4F2EF', surface: '#FFFFFF', text: '#1A1A1B' };
-  const customLight = b.customLight || {};
-  const hasCustomLight = !!b.customLight;
-
-  const customPalette = `
-    <div class="custom-panel" id="customPalette" ${isCustomPalette ? '' : 'hidden'}>
-      <p class="hint small"><b>Тёмная тема</b></p>
+  const customPanel = (id, hintId, target) => `
+    <div class="custom-panel" id="${id}" ${(target === 'custom') ? '' : 'hidden'}>
       <div class="grid2">
         ${CUSTOM_KEYS.map((key) => `
           <label class="field"><span>${esc({ bg: 'Фон', surface: 'Поверхность', text: 'Текст', accent: 'Акцент' }[key])}</span>
-            <input type="color" name="custom_${key}" data-brand value="${esc(custom[key] || '#000000')}">
+            <input type="color" name="${id === 'customDark' ? 'custom_' : 'light_'}${key}" data-brand
+              value="${esc(id === 'customDark' ? (custom[key] || '#000000')
+                                            : (customLight[key] || LIGHT_DEFAULTS[key] || '#000000'))}">
           </label>`).join('')}
       </div>
-      <p class="hint small" id="contrastHint"></p>
-
-      <label class="check" style="margin-top:6px">
-        <input type="checkbox" name="customLightOn" data-brand ${hasCustomLight ? 'checked' : ''}>
-        Своя светлая тема (иначе считается из тёмной)</label>
-      <div id="customLightPanel" ${hasCustomLight ? '' : 'hidden'}>
-        <div class="grid2" style="margin-top:10px">
-          ${CUSTOM_KEYS.map((key) => `
-            <label class="field"><span>${esc({ bg: 'Фон', surface: 'Поверхность', text: 'Текст', accent: 'Акцент' }[key])} (светлая)</span>
-              <input type="color" name="light_${key}" data-brand
-                value="${esc(customLight[key] || LIGHT_DEFAULTS[key] || custom[key] || '#000000')}">
-            </label>`).join('')}
-        </div>
-        <p class="hint small" id="lightHint"></p>
-      </div>
-      <div class="row">
-        <input type="text" name="presetTitle" maxlength="40" placeholder="Название, например «Ночь и красный»">
-        <button class="btn" data-preset-save>Сохранить как палитру</button>
-      </div>
-      <p class="hint small">Сохранённая палитра появится рядом со встроенными —
-        выбрать её можно одним кликом.</p>
+      <p class="hint small" id="${hintId}"></p>
     </div>`;
 
   const fontCards = options.fonts.map((f) => `
@@ -597,7 +575,7 @@ function renderBrand(data) {
     <h1>Оформление</h1>
     <p class="hint">Справа — живой предпросмотр настоящей страницы: меняешь цвета или
       шрифты, видно сразу, но на сайте ничего не меняется, пока не нажмёшь
-      «Применить оформление».</p>
+      «Сохранить и опубликовать».</p>
 
     <div class="brand-layout">
       <div class="brand-controls">
@@ -623,9 +601,27 @@ function renderBrand(data) {
             Показывать название</label>
         </div>
 
-        <h2>Цветовая схема</h2>
-        <div class="brand-grid">${paletteCards}${presetCards}${customPaletteCard}</div>
-        ${customPalette}
+        <h2>Цветовые схемы</h2>
+        <p class="hint small">Тёмная и светлая темы выбираются отдельно: можно взять
+          «Графит» для тёмной и «Сталь» для светлой — или свои цвета для каждой.</p>
+        <div class="theme-split">
+          <div class="theme-col">
+            <h3>Тёмная тема</h3>
+            <div class="brand-grid">${cardsFor('paletteDark', darkKey, false)}</div>
+            ${customPanel('customDark', 'contrastHint', darkKey)}
+          </div>
+          <div class="theme-col">
+            <h3>Светлая тема</h3>
+            <div class="brand-grid">${cardsFor('paletteLight', lightKey, true)}</div>
+            ${customPanel('customLight', 'lightHint', lightKey)}
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <input type="text" name="presetTitle" maxlength="40" placeholder="Название, например «Ночь и красный»">
+          <button class="btn" data-preset-save>Сохранить палитру</button>
+        </div>
+        <p class="hint small">Сохранит цвета обеих тем как отдельную палитру: потом
+          выбирается одним кликом в любой колонке.</p>
 
         <h2>Шрифты</h2>
         <div class="brand-grid brand-grid--fonts">${fontCards}${customFonts}</div>
@@ -666,17 +662,15 @@ function collectBrand() {
     const el = card.querySelector(`[name="custom_${key}"]`);
     custom[key] = el ? el.value : (brand.custom || {})[key];
   });
-  let customLight = null;
-  const lightToggle = card.querySelector('[name="customLightOn"]');
-  if (lightToggle && lightToggle.checked) {
-    customLight = {};
-    CUSTOM_KEYS.forEach((key) => {
-      const el = card.querySelector(`[name="light_${key}"]`);
-      customLight[key] = el ? el.value : (brand.customLight || {})[key];
-    });
-  }
+  const customLight = {};
+  CUSTOM_KEYS.forEach((key) => {
+    const el = card.querySelector(`[name="light_${key}"]`);
+    customLight[key] = el ? el.value : (brand.customLight || {})[key];
+  });
+  const paletteDark = checked('paletteDark') || brand.paletteDark || brand.palette || 'bone';
   return {
-    palette: checked('palette'),
+    paletteDark,
+    paletteLight: checked('paletteLight') || brand.paletteLight || paletteDark,
     custom,
     customLight,
     fonts: checked('fonts'),
@@ -790,18 +784,18 @@ function bindPreview() {
     if (!target.matches('[data-brand], [data-preview-theme], [data-preview-size]')) return;
     if (target.dataset.previewTheme) return setPreviewTheme(target.dataset.previewTheme);
     if (target.dataset.previewSize) return setPreviewSize(target.dataset.previewSize);
-    if (target.name === 'customLightOn') {
-      const panel = document.getElementById('customLightPanel');
-      if (panel) panel.hidden = !target.checked;
-    }
-    if (target.name === 'palette' || target.name === 'fonts') {
-      const isCustomPalette = card.querySelector('input[name="palette"][value="custom"]').checked;
-      const isCustomFonts = card.querySelector('input[name="fonts"][value="custom"]').checked;
-      card.querySelector('#customPalette').hidden = !isCustomPalette;
-      card.querySelector('#customFonts').hidden = !isCustomFonts;
-      card.querySelectorAll('input[name="palette"]').forEach((el) => {
+    if (target.name === 'paletteDark' || target.name === 'paletteLight') {
+      const isDark = target.name === 'paletteDark';
+      const panel = card.querySelector(isDark ? '#customDark' : '#customLight');
+      const own = card.querySelector(`input[name="${target.name}"][value="custom"]`);
+      if (panel && own) panel.hidden = !own.checked;
+      card.querySelectorAll(`input[name="${target.name}"]`).forEach((el) => {
         el.closest('.brand-card').classList.toggle('is-on', el.checked);
       });
+    }
+    if (target.name === 'fonts') {
+      const isCustomFonts = card.querySelector('input[name="fonts"][value="custom"]').checked;
+      card.querySelector('#customFonts').hidden = !isCustomFonts;
       card.querySelectorAll('input[name="fonts"]').forEach((el) => {
         el.closest('.brand-card').classList.toggle('is-on', el.checked);
       });
@@ -863,24 +857,6 @@ function updateContrastHint() {
           ? ' Сайт подтянет контраст автоматически.' : ' Всё в норме.');
     }
   }
-  const customCard = card.querySelector('input[name="palette"][value="custom"]');
-  if (customCard) {
-    const mockEl = customCard.closest('.brand-card').querySelector('.palette-mock');
-    if (mockEl && bg && text && accent) {
-      const onAccent = contrastRatio('#17130F', accent) >= contrastRatio('#FFFFFF', accent)
-        ? '#17130F' : '#FFFFFF';
-      mockEl.style.background = bg;
-      const inner = mockEl.querySelector('.palette-mock__card');
-      inner.style.background = get('custom_surface') || '#222';
-      inner.querySelector('.palette-mock__line').style.background = text;
-      const btn = inner.querySelector('.palette-mock__btn');
-      btn.style.background = accent;
-      btn.style.color = onAccent;
-      const hex = customCard.closest('.brand-card').querySelector('.palette-hex');
-      if (hex) hex.textContent = `${bg} · ${accent}`;
-    }
-  }
-
   const lightHint = card.querySelector('#lightHint');
   if (lightHint) {
     const lb = get('light_bg');
@@ -890,7 +866,9 @@ function updateContrastHint() {
       const rt = contrastRatio(lt, lb).toFixed(1);
       const ra = contrastRatio(la, lb).toFixed(1);
       lightHint.textContent = `Светлая: текст/фон ${rt}:1 (нужно ≥ 4.5), `
-        + `акцент/фон ${ra}:1 (нужно ≥ 3).`;
+        + `акцент/фон ${ra}:1 (нужно ≥ 3).`
+        + (Number(rt) < 4.5 || Number(ra) < 3
+          ? ' Сайт подтянет контраст автоматически.' : '');
     }
   }
 
@@ -918,19 +896,10 @@ async function savePreset() {
     const el = card.querySelector(`[name="custom_${key}"]`);
     custom[key] = el ? el.value : '';
   });
-  const lightToggle = card.querySelector('[name="customLightOn"]');
-  let customLight = null;
-  if (lightToggle && lightToggle.checked) {
-    customLight = {};
-    CUSTOM_KEYS.forEach((key) => {
-      const el = card.querySelector(`[name="light_${key}"]`);
-      customLight[key] = el ? el.value : '';
-    });
-  }
   setBusy(true);
   try {
     const res = await apiCall('/api/presets', {
-      method: 'POST', body: { action: 'add', title, custom, customLight },
+      method: 'POST', body: { action: 'add', title, brand: collectBrand() },
     });
     app.data = res.state;
     toast(`Палитра «${title}» сохранена — выбирается одним кликом`);

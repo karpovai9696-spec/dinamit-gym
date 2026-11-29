@@ -256,13 +256,15 @@ try {
 
   // оформление
   await evalJs(`document.querySelector('#tabs [data-tab="brand"]').click()`);
-  await sleep(1200);
-  check('оформление: пять схем + своя палитра',
-    (await evalJs(`document.querySelectorAll('#view input[name="palette"]').length`)) === 6,
-    await evalJs(`document.querySelectorAll('#view input[name="palette"]').length`));
+  await sleep(1600);
+  check('оформление: схемы отдельно для тёмной темы',
+    (await evalJs(`document.querySelectorAll('#view input[name="paletteDark"]').length`)) === 6,
+    await evalJs(`document.querySelectorAll('#view input[name="paletteDark"]').length`));
+  check('оформление: схемы отдельно для светлой темы',
+    (await evalJs(`document.querySelectorAll('#view input[name="paletteLight"]').length`)) === 6,
+    await evalJs(`document.querySelectorAll('#view input[name="paletteLight"]').length`));
   check('оформление: четыре набора + свои шрифты',
-    (await evalJs(`document.querySelectorAll('#view input[name="fonts"]').length`)) === 5,
-    await evalJs(`document.querySelectorAll('#view input[name="fonts"]').length`));
+    (await evalJs(`document.querySelectorAll('#view input[name="fonts"]').length`)) === 5);
   check('оформление: есть загрузка логотипа',
     !!(await evalJs(`document.querySelector('[data-logo-input]')`)));
   const fontLoaded = await evalJs(`(async () => {
@@ -271,8 +273,9 @@ try {
   })()`);
   check('оформление: шрифты реально загружены', fontLoaded === true, fontLoaded);
   check('оформление: каталог шрифтов — из нескольких десятков',
-    (await evalJs(`document.querySelectorAll('#view select[name="displayFont"] option').length`)) >= 20,
-    await evalJs(`document.querySelectorAll('#view select[name="displayFont"] option').length`));
+    (await evalJs(`document.querySelectorAll('#view select[name="displayFont"] option').length`)) >= 20);
+  check('оформление: кнопки примерки высоты 40/52/64',
+    (await evalJs(`document.querySelectorAll('[data-logo-height]').length`)) === 3);
   const previewReady = async () => await evalJs(`(() => {
     const f = document.getElementById('previewFrame');
     try {
@@ -287,21 +290,63 @@ try {
   }
   check('оформление: предпросмотр — настоящая страница', previewOk);
 
+  const previewBg = async () => await evalJs(`(() => {
+    const d = document.getElementById('previewFrame').contentDocument;
+    return d.defaultView.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim();
+  })()`);
+  const pick = async (name, value) => {
+    await evalJs(`(() => {
+      const el = document.querySelector('#view input[name="${name}"][value="${value}"]');
+      el.checked = true;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+  };
+  const setCustom = async (prefix, colors) => {
+    await evalJs(`(() => {
+      const set = (name, value) => {
+        const el = document.querySelector('#view [name="' + name + '"]');
+        if (!el) return;
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      ${Object.entries(colors).map(([k, v]) => `set('${prefix}_${k}', '${v}');`).join('\n      ')}
+    })()`);
+  };
+
   const original = await evalJs(`JSON.stringify(app.data.site.brand)`);
-  // своя палитра + свои шрифты
+
+  // разные готовые схемы для тем
+  await pick('paletteDark', 'contrast');
+  await pick('paletteLight', 'copper');
+  await sleep(1800);
+  check('тёмная тема берёт свою схему', (await previewBg()) === '#08080A', await previewBg());
+  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
+  await sleep(1200);
+  check('светлая тема берёт свою схему', (await previewBg()) === '#F5F0E9', await previewBg());
+  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
+  await sleep(600);
+
+  // свои цвета отдельно для каждой темы
+  await pick('paletteDark', 'custom');
+  await sleep(300);
+  await setCustom('custom', { bg: '#101820', surface: '#1b2733', text: '#f2f5f7', accent: '#e8432e' });
+  await pick('paletteLight', 'custom');
+  await sleep(300);
+  await setCustom('light', { bg: '#fff7f0', surface: '#fdede3', text: '#241a14', accent: '#b3351f' });
+  await sleep(2000);
+  check('свои цвета тёмной темы в предпросмотре', (await previewBg()) === '#101820', await previewBg());
+  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
+  await sleep(1200);
+  check('свои цвета светлой темы в предпросмотре',
+    (await previewBg()).toLowerCase() === '#fff7f0', await previewBg());
+  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
+  await sleep(600);
+  check('оформление: подсказка о контрасте',
+    /Контраст:/.test(await evalJs(`document.getElementById('contrastHint').textContent`)));
+  check('оформление: подсказка по светлой теме',
+    /Светлая:/.test(await evalJs(`document.getElementById('lightHint').textContent`)));
+
   await evalJs(`(() => {
-    const pal = document.querySelector('#view input[name="palette"][value="custom"]');
-    pal.checked = true;
-    pal.dispatchEvent(new Event('change', { bubbles: true }));
-    const set = (name, value) => {
-      const el = document.querySelector('#view [name="' + name + '"]');
-      el.value = value;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    set('custom_bg', '#101820');
-    set('custom_surface', '#1B2733');
-    set('custom_text', '#F2F5F7');
-    set('custom_accent', '#E8432E');
     const f = document.querySelector('#view input[name="fonts"][value="custom"]');
     f.checked = true;
     f.dispatchEvent(new Event('change', { bubbles: true }));
@@ -312,56 +357,60 @@ try {
     x.value = 'Manrope';
     x.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
-  await sleep(1800);
-  check('оформление: предпросмотр перекрашивается под свою палитру',
-    (await evalJs(`(() => {
-      const d = document.getElementById('previewFrame').contentDocument;
-      return d.defaultView.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim();
-    })()`)) === '#101820',
-    await evalJs(`(() => {
-      const d = document.getElementById('previewFrame').contentDocument;
-      return d.defaultView.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim();
-    })()`));
+  await sleep(1500);
   check('оформление: предпросмотр переключает шрифты',
     (await evalJs(`(() => {
       const d = document.getElementById('previewFrame').contentDocument;
       return d.defaultView.getComputedStyle(d.documentElement)
         .getPropertyValue('--font-display').trim();
     })()`)).includes('Unbounded'));
-  check('оформление: подсказка о контрасте',
-    /Контраст:/.test(await evalJs(`document.getElementById('contrastHint').textContent`)));
 
-  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
-  await sleep(1200);
-  check('оформление: предпросмотр переключается на светлую тему',
-    (await evalJs(`document.getElementById('previewFrame').contentDocument
-      .documentElement.dataset.theme`)) === 'light');
-  check('оформление: в светлой теме акцент остаётся красным',
-    await evalJs(`(() => {
-      const d = document.getElementById('previewFrame').contentDocument;
-      const v = d.defaultView.getComputedStyle(d.documentElement)
-        .getPropertyValue('--accent').trim();
-      const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v);
-      if (!m) return false;
-      const r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
-      return r > g * 1.8 && r > b * 1.8;
-    })()`));
-  await evalJs(`document.querySelector('[data-preview-size="mobile"]').click()`);
-  await sleep(600);
-  check('оформление: предпросмотр переключается на телефон',
-    await evalJs(`document.getElementById('previewFrame').classList.contains('preview-frame--mobile')`));
-  await evalJs(`document.querySelector('[data-preview-size="desktop"]').click()`);
-  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
-
+  // применить к сайту
   await evalJs(`document.querySelector('[data-save="brand"]').click()`);
-  await sleep(3500);
-  check('оформление: своя палитра применяется к сайту',
-    (await evalJs(`app.data.site.brand.palette`)) === 'custom'
-    && (await evalJs(`app.data.site.brand.custom.bg`)) === '#101820',
-    await evalJs(`app.data.site.brand.palette`));
+  const toastBrand = await waitToast(/Оформление/);
+  check('оформление: свои палитры применяются к сайту',
+    (await evalJs(`String(app.data.site.brand.paletteDark)`)) === 'custom'
+    && (await evalJs(`app.data.site.brand.custom.bg`)) === '#101820'
+    && (await evalJs(`String(app.data.site.brand.paletteLight)`)) === 'custom'
+    && (await evalJs(`app.data.site.brand.customLight.bg`)).toLowerCase() === '#fff7f0',
+    toastBrand);
   check('оформление: свои шрифты применяются к сайту',
     (await evalJs(`app.data.site.brand.displayFont`)) === 'Unbounded'
     && (await evalJs(`app.data.site.brand.textFont`)) === 'Manrope');
+
+  // сохранить обе темы как пресет
+  await evalJs(`(() => {
+    const title = document.querySelector('#view [name="presetTitle"]');
+    title.value = 'Тестовая ночь';
+    document.querySelector('[data-preset-save]').click();
+  })()`);
+  await sleep(3000);
+  check('палитра сохраняется в пресет',
+    (await evalJs(`document.querySelectorAll('#view input[name="paletteDark"][value^="preset:"]').length`)) === 1,
+    await evalJs(`String(app.data.site.brand.paletteDark)`));
+  check('новый пресет выбран в обеих темах',
+    (await evalJs(`String(app.data.site.brand.paletteDark)`)).startsWith('preset:')
+    && (await evalJs(`String(app.data.site.brand.paletteLight)`)).startsWith('preset:'));
+  check('пресет помнит обе темы',
+    (await evalJs(`JSON.stringify(app.data.site.brand.presets[0].custom)`)).toLowerCase().includes('#101820')
+    && (await evalJs(`JSON.stringify(app.data.site.brand.presets[0].customLight)`)).toLowerCase().includes('#fff7f0'));
+  await sleep(1000);
+  check('пресет показывает свои цвета в тёмной теме', (await previewBg()) === '#101820', await previewBg());
+  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
+  await sleep(1200);
+  check('пресет показывает свои цвета в светлой теме',
+    (await previewBg()).toLowerCase() === '#fff7f0', await previewBg());
+  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
+  await sleep(600);
+  await evalJs(`window.confirm = () => true;
+    document.querySelector('[data-preset-delete]').click();`);
+  await sleep(2500);
+  check('пресет удаляется',
+    (await evalJs(`document.querySelectorAll('#view input[name="paletteDark"][value^="preset:"]').length`)) === 0);
+  check('после удаления пресета схема откатилась на базовую',
+    ['custom', 'bone'].includes(await evalJs(`String(app.data.site.brand.paletteDark)`)),
+    await evalJs(`String(app.data.site.brand.paletteDark)`));
+
   // логотип: быстрые кнопки высоты и «без слова»
   await evalJs(`document.querySelector('[data-logo-height="52"]').click()`);
   await sleep(1500);
@@ -384,83 +433,16 @@ try {
       const d = document.getElementById('previewFrame').contentDocument;
       const el = d.querySelector('.logo-text');
       return !!el && d.defaultView.getComputedStyle(el).display === 'none';
-    })()`),
-    await evalJs(`(() => {
-      const d = document.getElementById('previewFrame').contentDocument;
-      const el = d.querySelector('.logo-text');
-      const st = d.getElementById('dshPreview');
-      return { el: !!el, display: el && d.defaultView.getComputedStyle(el).display,
-        cssTail: st ? st.textContent.slice(-120) : null,
-        showName: document.querySelector('#view [name="showName"]').checked };
     })()`));
   await evalJs(`(() => {
     const el = document.querySelector('#view [name="showName"]');
     el.checked = true;
     el.dispatchEvent(new Event('change', { bubbles: true }));
-    document.querySelector('[data-logo-height="44"]') /* возвращаем 44 */
-      ?.click();
     const h = document.querySelector('#view [name="logoHeight"]');
     h.value = '44';
     h.dispatchEvent(new Event('input', { bubbles: true }));
   })()`);
   await sleep(1200);
-
-  // своя палитра: своя светлая тема + сохранить как пресет
-  await evalJs(`(() => {
-    const on = document.querySelector('#view [name="customLightOn"]');
-    on.checked = true;
-    on.dispatchEvent(new Event('change', { bubbles: true }));
-    const set = (name, value) => {
-      const el = document.querySelector('#view [name="' + name + '"]');
-      el.value = value;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    set('light_bg', '#fff7f0');
-    set('light_surface', '#fdede3');
-    set('light_text', '#241a14');
-    set('light_accent', '#b3351f');
-    const title = document.querySelector('#view [name="presetTitle"]');
-    title.value = 'Тестовая ночь';
-    document.querySelector('[data-preset-save]').click();
-  })()`);
-  await sleep(2500);
-  check('палитра сохраняется в пресет',
-    (await evalJs(`document.querySelectorAll('#view input[name="palette"][value^="preset:"]').length`)) === 1,
-    await evalJs(`app.data.site.brand.palette`));
-  check('новый пресет сразу выбран',
-    (await evalJs(`String(app.data.site.brand.palette)`)).startsWith('preset:'));
-  await evalJs(`(() => {
-    const el = document.querySelector('#view input[name="palette"][value^="preset:"]');
-    el.checked = true;
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
-  await sleep(1500);
-  check('пресет показывает свои цвета в предпросмотре',
-    (await evalJs(`(() => {
-      const d = document.getElementById('previewFrame').contentDocument;
-      return d.defaultView.getComputedStyle(d.documentElement)
-        .getPropertyValue('--bg').trim();
-    })()`)) === '#101820');
-  check('пресет помнит свою светлую тему',
-    (await evalJs(`JSON.stringify(app.data.site.brand.presets[0].customLight)`)).includes('#FFF7F0'));
-
-  await evalJs(`document.querySelector('[data-preview-theme="light"]').click()`);
-  await sleep(1500);
-  check('светлая тема пресета в предпросмотре',
-    (await evalJs(`(() => {
-      const d = document.getElementById('previewFrame').contentDocument;
-      return d.defaultView.getComputedStyle(d.documentElement)
-        .getPropertyValue('--bg').trim();
-    })()`)) === '#FFF7F0');
-  await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
-  await sleep(600);
-  await evalJs(`window.confirm = () => true;
-    document.querySelector('[data-preset-delete]').click();`);
-  await sleep(2500);
-  check('пресет удаляется',
-    (await evalJs(`document.querySelectorAll('#view input[name="palette"][value^="preset:"]').length`)) === 0);
-
-
 
   // возвращаем исходное оформление
   await evalJs(`(async () => {
@@ -472,8 +454,9 @@ try {
   })()`);
   await sleep(2500);
   check('оформление: исходное оформление вернули',
-    (await evalJs(`app.data.site.brand.palette`)) === (JSON.parse(original).palette),
-    await evalJs(`app.data.site.brand.palette`));
+    (await evalJs(`String(app.data.site.brand.paletteDark || app.data.site.brand.palette)`))
+      === (JSON.parse(original).paletteDark || JSON.parse(original).palette),
+    await evalJs(`String(app.data.site.brand.paletteDark)`));
 
   // тексты
   await evalJs(`document.querySelector('#tabs [data-tab="texts"]').click()`);

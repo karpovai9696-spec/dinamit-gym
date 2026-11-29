@@ -222,15 +222,19 @@ def main():
               all(p['dark'].get('bg') and p['light'].get('bg') for p in options['palettes']))
 
         brand = state['site'].get('brand') or {}
-        check('оформление: brand в state', brand.get('palette') and brand.get('fonts'), brand)
-        code, payload, _ = request('POST', '/api/site', {'brand': dict(brand, palette='graphite')},
+        check('оформление: brand в state',
+              (brand.get('paletteDark') or brand.get('palette')) and brand.get('fonts'), brand)
+        code, payload, _ = request('POST', '/api/site',
+                                   {'brand': dict(brand, paletteDark='graphite',
+                                                  paletteLight='contrast')},
                                    headers=auth)
         index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
         check('оформление: смена палитры пересобирает CSS',
               code == 200 and payload['ok'] and '#171718' in index_html
               and "font-family: 'Russo One'" in index_html, payload.get('errors'))
         custom_brand = {
-            'palette': 'custom',
+            'paletteDark': 'custom',
+            'paletteLight': 'custom',
             'custom': {'bg': '#101820', 'surface': '#1B2733', 'text': '#F2F5F7',
                        'accent': '#E8432E'},
             'fonts': 'custom', 'displayFont': 'Unbounded', 'textFont': 'Manrope',
@@ -239,9 +243,17 @@ def main():
         }
         code, theme, _ = request('POST', '/api/theme', {'brand': custom_brand}, headers=auth)
         check('предпросмотр: своя палитра и шрифты считаются',
-              code == 200 and theme['palette'] == 'custom'
+              code == 200 and theme['palette']['dark'] == 'custom'
+              and theme['palette']['light'] == 'custom'
               and theme['fonts']['display'] == 'Unbounded' and '#101820' in theme['css'],
               theme.get('errors'))
+        code, split, _ = request('POST', '/api/theme',
+                                 {'brand': {'paletteDark': 'contrast', 'paletteLight': 'copper'}},
+                                 headers=auth)
+        check('темы берут разные схемы',
+              code == 200 and split['colors']['dark']['bg'] == '#08080A'
+              and split['colors']['light']['bg'] == '#F5F0E9',
+              [split['colors']['dark']['bg'], split['colors']['light']['bg']])
         check('предпросмотр: светлая тема выводится автоматически',
               theme['colors']['light']['bg'].upper().startswith('#F'),
               theme['colors']['light']['bg'])
@@ -272,27 +284,33 @@ def main():
         check('своя светлая тема: мусор в цвете — 400', code == 400, bad.get('errors'))
         code, pres, _ = request('POST', '/api/presets',
                                 {'action': 'add', 'title': 'Тест палитра',
-                                 'custom': preset_custom,
-                                 'customLight': preset_light}, headers=auth)
+                                 'brand': {'paletteDark': 'graphite',
+                                           'paletteLight': 'copper'}}, headers=auth)
         presets = (pres['state']['site']['brand'].get('presets') or []) if code == 200 else []
-        check('своя палитра: добавляется и выбирается',
+        saved_brand = pres['state']['site']['brand'] if code == 200 else {}
+        check('своя палитра: добавляется и выбирается в обеих темах',
               code == 200 and len(presets) == 1
-              and pres['state']['site']['brand']['palette'] == 'preset:' + presets[0]['id'],
-              pres.get('errors'))
+              and saved_brand.get('paletteDark') == 'preset:' + presets[0]['id']
+              and saved_brand.get('paletteLight') == 'preset:' + presets[0]['id'],
+              [saved_brand.get('paletteDark'), saved_brand.get('paletteLight')])
         pid = presets[0]['id'] if presets else 'p0'
-        code, theme, _ = request('POST', '/api/theme', {'brand': {'palette': 'preset:' + pid}},
+        code, theme, _ = request('POST', '/api/theme',
+                                 {'brand': {'paletteDark': 'preset:' + pid,
+                                            'paletteLight': 'preset:' + pid}},
                                  headers=auth)
         check('своя палитра: предпросмотр считает её цвета',
-              code == 200 and theme['colors']['dark']['bg'] == '#0A0F1A',
-              theme.get('errors'))
+              code == 200 and theme['colors']['dark']['bg'] == (presets[0]['custom']['bg']
+                                                                if presets else '#0A0F1A'),
+              [theme['colors']['dark']['bg'], presets[0].get('custom') if presets else None])
         preset_row = presets[0] if presets else {}
-        check('пресет хранит свою светлую тему',
-              (preset_row.get('light') or {}).get('bg') == '#FFF7F0'
-              and preset_row.get('customLight', {}).get('bg') == '#FFF7F0',
-              preset_row.get('customLight'))
+        check('пресет снимает цвета обеих тем',
+              (preset_row.get('custom') or {}).get('bg') == '#141416'
+              and (preset_row.get('customLight') or {}).get('bg') == '#F5F0E9',
+              [preset_row.get('custom'), preset_row.get('customLight')])
         check('пресет отдаёт светлую тему как есть',
-              theme['colors']['light']['bg'] == '#FFF7F0',
-              theme['colors']['light']['bg'])
+              theme['colors']['dark']['bg'] == '#141416'
+              and theme['colors']['light']['bg'] == '#F5F0E9',
+              [theme['colors']['dark']['bg'], theme['colors']['light']['bg']])
         code, bad, _ = request('POST', '/api/presets',
                                {'action': 'add', 'title': '', 'custom': preset_custom},
                                headers=auth)
@@ -301,19 +319,21 @@ def main():
                                {'action': 'add', 'title': 'Плохая',
                                 'custom': dict(preset_custom, bg='красный')}, headers=auth)
         check('своя палитра: мусор в цвете — 400', code == 400, bad.get('errors'))
-        brand_preset = dict(custom_brand, presets=[{'id': pid, 'title': 'Тест палитра',
-                                                    'custom': preset_custom}],
-                            palette='preset:' + pid)
+        brand_preset = dict(custom_brand, presets=[presets[0]] if presets else [],
+                            paletteDark='preset:' + pid, paletteLight='preset:' + pid)
         code, payload, _ = request('POST', '/api/site', {'brand': brand_preset}, headers=auth)
         index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
-        check('своя палитра собирается в сайт', payload['ok'] and '#0A0F1A' in index_html,
-              payload.get('errors'))
+        preset_bg = presets[0]['custom']['bg'] if presets else '#0A0F1A'
+        check('своя палитра собирается в сайт',
+              payload['ok'] and preset_bg in index_html, payload.get('errors'))
         code, deleted, _ = request('POST', '/api/presets', {'action': 'delete', 'id': pid},
                                    headers=auth)
+        deleted_brand = deleted['state']['site']['brand'] if code == 200 else {}
         check('своя палитра удаляется и схема откатывается',
-              code == 200 and not deleted['state']['site']['brand'].get('presets')
-              and not str(deleted['state']['site']['brand']['palette']).startswith('preset:'),
-              deleted.get('errors'))
+              code == 200 and not deleted_brand.get('presets')
+              and not str(deleted_brand.get('paletteDark', '')).startswith('preset:')
+              and not str(deleted_brand.get('paletteLight', '')).startswith('preset:'),
+              [deleted_brand.get('paletteDark'), deleted_brand.get('paletteLight')])
         code, bad, _ = request('POST', '/api/presets', {'action': 'delete', 'id': 'нет'},
                                headers=auth)
         check('удаление несуществующей палитры — 400', code == 400, bad.get('errors'))
@@ -327,7 +347,9 @@ def main():
         state = request('GET', '/api/state', headers=auth)[1]
         saved = state['site']['brand']
         check('после возврата не липнут хвосты прошлой палитры',
-              'custom' not in saved and saved['palette'] == brand['palette'], saved)
+              'custom' not in saved
+              and (saved.get('paletteDark') or saved.get('palette'))
+                  == (brand.get('paletteDark') or brand.get('palette')), saved)
 
         code, payload, _ = request('POST', '/api/site', {'brand': dict(brand, logoHeight=200)},
                                    headers=auth)

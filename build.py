@@ -388,6 +388,7 @@ def tokens_from_base(base, scheme='dark'):
     surface = str(base.get('surface') or mix(bg, '#FFFFFF', 0.07))
     text = str(base.get('text') or ('#F3F1EF' if scheme == 'dark' else '#1A1A1B'))
     accent = str(base.get('accent') or '#FF5C4B')
+    bg, surface, text, accent = (str(v).upper() for v in (bg, surface, text, accent))
     for value in (bg, surface, text, accent):
         hex_to_rgb(value)
 
@@ -474,26 +475,85 @@ def find_preset(site, preset_id):
     return None
 
 
-def resolve_palette(site):
-    b = site.get('brand') or {}
-    key = b.get('palette') or 'bone'
+def palette_key_valid(key):
+    return key == 'custom' or key in PALETTES or str(key).startswith('preset:')
+
+
+def tokens_for(site, key, scheme):
+    """Токены темы `scheme` по ключу палитры: встроенная, своя или пресет."""
+    brand = site.get('brand') or {}
+    key = str(key or '').strip()
     if key == 'custom':
-        return 'custom', palette_from_custom(b.get('custom') or {}, b.get('customLight'))
+        if scheme == 'dark':
+            return tokens_from_base(brand.get('custom') or {}, 'dark')
+        if brand.get('customLight'):
+            return tokens_from_base(brand.get('customLight'), 'light')
+        return derive_light_from_custom(brand.get('custom') or {})
     if key.startswith('preset:'):
         preset = find_preset(site, key.split(':', 1)[1])
         if not preset:
-            raise SystemExit('brand.palette: пресет %r не найден в brand.presets' % key)
-        palette = palette_from_custom(preset.get('custom') or {},
-                                      preset.get('customLight'))
+            raise SystemExit('brand: палитра %r не найдена в brand.presets' % key)
+        if scheme == 'dark':
+            return tokens_from_base(preset.get('custom') or {}, 'dark')
         light_tokens = preset.get('light')
         if isinstance(light_tokens, dict) and all(light_tokens.get(k) for k in TOKEN_ORDER):
-            # пресет помнит свою светлую тему — берём её как есть
-            palette['light'] = {k: str(light_tokens[k]) for k in TOKEN_ORDER}
-        return key, palette
+            return {k: str(light_tokens[k]) for k in TOKEN_ORDER}
+        if preset.get('customLight'):
+            return tokens_from_base(preset['customLight'], 'light')
+        return palette_from_custom(preset.get('custom') or {})['light']
     if key not in PALETTES:
-        raise SystemExit('brand.palette: неизвестная палитра %r (есть: %s, custom)'
+        raise SystemExit('brand: неизвестная палитра %r (есть: %s, custom, preset:<id>)'
                          % (key, ', '.join(PALETTES)))
-    return key, {'dark': PALETTES[key]['dark'], 'light': PALETTES[key]['light']}
+    return {k: PALETTES[key][scheme][k] for k in TOKEN_ORDER}
+
+
+def resolve_palette(site):
+    """Тёмная и светлая темы выбираются отдельно.
+
+    brand.paletteDark / brand.paletteLight — ключи (bone, graphite, …, custom,
+    preset:<id>). Для старых данных без новых полей работает brand.palette,
+    а если светлая не задана — считается из тёмной, как раньше.
+    """
+    b = site.get('brand') or {}
+    legacy = b.get('palette') or 'bone'
+    dark_key = b.get('paletteDark') or legacy
+    light_key = b.get('paletteLight') or ''
+    dark = tokens_for(site, dark_key, 'dark')
+    if light_key:
+        light = tokens_for(site, light_key, 'light')
+    else:
+        light = tokens_for(site, dark_key, 'light')
+    return {'dark': dark, 'light': light}
+
+
+def resolve_palette_keys(site):
+    b = site.get('brand') or {}
+    legacy = b.get('palette') or 'bone'
+    return (b.get('paletteDark') or legacy), (b.get('paletteLight') or '')
+
+
+def brand_ctx(site):
+    b = site.get('brand') or {}
+    validate_presets(b)
+    palette = resolve_palette(site)
+    dark_key, light_key = resolve_palette_keys(site)
+    fonts = resolve_fonts(site)
+    try:
+        height = int(b.get('logoHeight') or 40)
+    except (TypeError, ValueError):
+        raise SystemExit('brand.logoHeight: нужно число')
+    height = max(24, min(96, height))
+    return {
+        'palette': {'dark': dark_key, 'light': light_key or dark_key},
+        'palette_data': palette,
+        'fonts': fonts,
+        'logo_light': str(b.get('logoLight') or ''),
+        'logo_dark': str(b.get('logoDark') or ''),
+        'logo_w': int(b.get('logoW') or 0),
+        'logo_h': int(b.get('logoH') or 0),
+        'logo_height': height,
+        'show_name': bool(b.get('showName', True)),
+    }
 
 
 def resolve_fonts(site):
@@ -549,33 +609,20 @@ def validate_presets(brand):
                     raise SystemExit('brand.presets: у %s в light нет %s' % (pid, key))
 
 
-def brand_ctx(site):
-    b = site.get('brand') or {}
-    validate_presets(b)
-    custom_light = b.get('customLight')
-    if custom_light is not None:
-        if not isinstance(custom_light, dict):
-            raise SystemExit('brand.customLight: нужен объект с четырьмя цветами')
+def validate_brand_colors(brand):
+    """Цвета своих палитр: обе темы — по четыре hex."""
+    for field, label in (('custom', 'своя палитра'), ('customLight', 'своя светлая тема')):
+        value = brand.get(field)
+        if value is None:
+            continue
+        if not isinstance(value, dict):
+            raise SystemExit('brand.%s: нужен объект из четырёх цветов' % field)
         for key in ('bg', 'surface', 'text', 'accent'):
-            hex_to_rgb(custom_light.get(key))
-    palette_key, palette = resolve_palette(site)
-    fonts = resolve_fonts(site)
-    try:
-        height = int(b.get('logoHeight') or 40)
-    except (TypeError, ValueError):
-        raise SystemExit('brand.logoHeight: нужно число')
-    height = max(24, min(96, height))
-    return {
-        'palette': palette_key,
-        'palette_data': palette,
-        'fonts': fonts,
-        'logo_light': str(b.get('logoLight') or ''),
-        'logo_dark': str(b.get('logoDark') or ''),
-        'logo_w': int(b.get('logoW') or 0),
-        'logo_h': int(b.get('logoH') or 0),
-        'logo_height': height,
-        'show_name': bool(b.get('showName', True)),
-    }
+            hex_to_rgb(value.get(key))
+    for field, label in (('paletteDark', 'тёмная тема'), ('paletteLight', 'светлая тема')):
+        value = brand.get(field)
+        if value and not palette_key_valid(value):
+            raise SystemExit('brand.%s: неизвестная палитра %r' % (field, value))
 
 
 def rgba(hex_color, alpha):
