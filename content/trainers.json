@@ -186,5 +186,317 @@
     "instagram": "dimycom",
     "order": 15,
     "published": true
+  },
+  {
+    "slug": "t-16",
+    "name": "Александр Хайкин",
+    "role": "Тренер",
+    "published": true,
+    "order": 16,
+    "source_file": "Александр Хайкин1.jpg"
+  },
+  {
+    "slug": "t-17",
+    "name": "Александр Эбель",
+    "role": "Тренер",
+    "published": true,
+    "order": 17,
+    "source_file": "Александр Эбель1.jpg"
+  },
+  {
+    "slug": "t-18",
+    "name": "Алексей Мичков",
+    "role": "Тренер",
+    "published": true,
+    "order": 18,
+    "source_file": "Алексей Мичков_11.jpg"
+  },
+  {
+    "slug": "t-19",
+    "name": "Алмаз Калимуллин",
+    "role": "Тренер",
+    "published": true,
+    "order": 19,
+    "source_file": "Алмаз Калимуллин1.jpg"
+  },
+  {
+    "slug": "t-20",
+    "name": "Альфия",
+    "role": "Тренер",
+    "published": true,
+    "order": 20,
+    "source_file": "Альфия.jpg"
+  },
+  {
+    "slug": "t-21",
+    "name": "Анастасия Гаптрахманова",
+    "role": "Тренер",
+    "published": true,
+    "order": 21,
+    "source_file": "Анастасия Гаптрахманова.jpg"
+  },
+  {
+    "slug": "t-22",
+    "name": "Анастасия",
+    "role": "Тренер",
+    "published": true,
+    "order": 22,
+    "source_file": "Анастасия1.jpg"
+  },
+  {
+    "slug": "t-23",
+    "name": "Анастасия Михайлова",
+    "role": "Тренер",
+    "published": true,
+    "order": 23,
+    "source_file": "Анастасмя Михайлова1.jpg"
+  },
+  {
+    "slug": "t-24",
+    "name": "Артем Глухов",
+    "role": "Тренер",
+    "published": true,
+    "order": 24,
+    "source_file": "Артем_Глухов1.jpg"
+  },
+  {
+    "slug": "t-25",
+    "name": "Артур Макаров",
+    "role": "Тренер",
+    "published": true,
+    "order": 25,
+    "source_file": "Артур Макаров.jpg"
+  },
+  {
+    "slug": "t-26",
+    "name": "Валерий Ясинский",
+    "role": "Тренер",
+    "published": true,
+    "order": 26,
+    "source_file": "Валерий Ясинский1.jpg"
+  },
+  {
+    "slug": "t-27",
+    "name": "Валерия Кузь",
+    "role": "Тренер",
+    "published": true,
+    "order": 27,
+    "source_file": "Валерия Кузь.jpg"
+  },
+  {
+    "slug": "t-28",
+    "name": "Виктория Михайлова",
+    "role": "Тренер",
+    "published": true,
+    "order": 28,
+    "source_file": "Виктория Михайлова1.jpg"
+  },
+  {
+    "slug": "t-29",
+    "name": "Влад Карпов",
+    "role": "Тренер",
+    "published": true,
+    "order": 29,
+    "source_file": "Влад карпов.jpg"
+  },
+  {
+    "slug": "t-30",
+    "name": "Диана Татарская",
+    "role": "Тренер",
+    "published": true,
+    "order": 30,
+    "source_file": "Диана Татарская1.jpg"
+  },
+  {
+    "slug": "t-31",
+    "name": "Дмитрий Вискер",
+    "role": "Тренер",
+    "published": true,
+    "order": 31,
+    "source_file": "Дмитрий Вискер.jpg"
+  },
+  {
+    "slug": "t-32",
+    "name": "Евгений Еставьев",
+    "role": "Тренер",
+    "published": true,
+    "order": 32,
+    "source_file": "Евгений Еставьев1.jpg"
+  },
+  {
+    "slug": "t-33",
+    "name": "Екатерина Абрамова",
+    "role": "Тренер",
+    "published": true,
+    "order": 33,
+    "source_file": "Екатерина Абрамова1.jpg"
+  },
+  {
+    "slug": "t-34",
+    "name": "Екатерина Дубынина",
+    "role": "Тренер",
+    "published": true,
+    "order": 34,
+    "source_file": "Екатерина Дубынина.jpg"
+  },
+  {
+    "slug": "t-35",
+    "name": "Зиля Хусаинова",
+    "role": "Тренер",
+    "published": true,
+    "order": 35,
+    "source_file": "Зиля Хусаинова1.jpg"
+  },
+  {
+    "slug": "t-36",
+    "name": "Игорь Кучерин",
+    "role": "Тренер",
+    "published": true,
+    "order": 36,
+    "source_file": "Игорь Кучерин.jpg"
+  },
+  {
+    "slug": "t-38",
+    "name": "Ирина Фадеева",
+    "role": "Тренер",
+    "published": true,
+    "order": 38,
+    "source_file": "Ирина Фадеева1.jpg"
+  },
+  {
+    "slug": "t-39",
+    "name": "Лариса Князева",
+    "role": "Тренер",
+    "published": true,
+    "order": 39,
+    "source_file": "Лариса Князева.jpg"
+  },
+  {
+    "slug": "t-40",
+    "name": "Наталья Бараулина",
+    "role": "Тренер",
+    "published": true,
+    "order": 40,
+    "source_file": "Наталья Бараулина1.jpg"
+  },
+  {
+    "slug": "t-41",
+    "name": "Натальяыстрова",
+    "role": "Тренер",
+    "published": true,
+    "order": 41,
+    "source_file": "Натальяыстрова1.jpg"
+  },
+  {
+    "slug": "t-42",
+    "name": "Николай Сергеев",
+    "role": "Тренер",
+    "published": true,
+    "order": 42,
+    "source_file": "Николай Сергее1в.jpg"
+  },
+  {
+    "slug": "t-43",
+    "name": "Олег Добронецкий",
+    "role": "Тренер",
+    "published": true,
+    "order": 43,
+    "source_file": "Олег добронецкий1.jpg"
+  },
+  {
+    "slug": "t-44",
+    "name": "Олеся",
+    "role": "Тренер",
+    "published": true,
+    "order": 44,
+    "source_file": "Олеся1.jpg"
+  },
+  {
+    "slug": "t-45",
+    "name": "Регина Нурмиева",
+    "role": "Тренер",
+    "published": true,
+    "order": 45,
+    "source_file": "Регина Нурмиева1.jpg"
+  },
+  {
+    "slug": "t-46",
+    "name": "Роман Гимранов",
+    "role": "Тренер",
+    "published": true,
+    "order": 46,
+    "source_file": "Роман Гимранов1.jpg"
+  },
+  {
+    "slug": "t-47",
+    "name": "Роман Иванов",
+    "role": "Тренер",
+    "published": true,
+    "order": 47,
+    "source_file": "Роман Иванов.jpg"
+  },
+  {
+    "slug": "t-48",
+    "name": "Руслан Ахметзянов",
+    "role": "Тренер",
+    "published": true,
+    "order": 48,
+    "source_file": "Руслан Ахметзянов.jpg"
+  },
+  {
+    "slug": "t-49",
+    "name": "Руслан Хакимзянов",
+    "role": "Тренер",
+    "published": true,
+    "order": 49,
+    "source_file": "Руслан Хакимзянов1.jpg"
+  },
+  {
+    "slug": "t-50",
+    "name": "Самир Гасанов",
+    "role": "Тренер",
+    "published": true,
+    "order": 50,
+    "source_file": "Самир Гасанов1.jpg"
+  },
+  {
+    "slug": "t-51",
+    "name": "Сергей Файзуллин",
+    "role": "Тренер",
+    "published": true,
+    "order": 51,
+    "source_file": "Сергей Файзуллин.jpg"
+  },
+  {
+    "slug": "t-52",
+    "name": "Тимур Халиков",
+    "role": "Тренер",
+    "published": true,
+    "order": 52,
+    "source_file": "Тимур Халиков.jpg"
+  },
+  {
+    "slug": "t-53",
+    "name": "Тимур Шакиров",
+    "role": "Тренер",
+    "published": true,
+    "order": 53,
+    "source_file": "Тимур Шакиров.jpg"
+  },
+  {
+    "slug": "t-54",
+    "name": "Юля Коль",
+    "role": "Тренер",
+    "published": true,
+    "order": 54,
+    "source_file": "Юля коль.jpg"
+  },
+  {
+    "slug": "t-55",
+    "name": "Дмитрий Козенков",
+    "role": "Тренер",
+    "published": true,
+    "order": 55,
+    "source_file": "дмитрий Козенков1.jpg"
   }
 ]
