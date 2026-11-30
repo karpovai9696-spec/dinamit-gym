@@ -41,7 +41,7 @@ SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
 CARD = '''      <article class="coach-card" data-slug="{slug}" data-profile="{profile}">
         <a class="coach-link" href="trainer-{slug}.html">
-        <div class="coach-photo"><img src="assets/trainers/{slug}.webp" alt="{name} — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/{slug}.jpg'"></div>
+        {photo}
         <div class="coach-body">
           <h3 class="coach-name">{name}</h3>
           <p class="coach-tag">{role}</p>
@@ -99,6 +99,22 @@ def esc(value):
     return html.escape(str(value if value is not None else ''), quote=True)
 
 
+def trainer_photo(t, eager=False):
+    """Фото тренера: если файла нет — аккуратная заглушка с инициалами."""
+    slug = str(t.get('slug') or '')
+    webp = os.path.join(ROOT, 'assets', 'trainers', slug + '.webp')
+    if os.path.isfile(webp):
+        loading = 'eager' if eager else 'lazy'
+        priority = ' fetchpriority="high"' if eager else ''
+        return ('<img src="assets/trainers/%s.webp" alt="%s — тренер зала «Динамит»" '
+                'loading="%s"%s decoding="async" width="480" height="640" '
+                'onerror="this.onerror=null;this.src=\'assets/trainers/%s.jpg\'">'
+                % (slug, esc(t.get('name') or ''), loading, priority, slug))
+    initials = ''.join(part[0] for part in str(t.get('name') or '').split()[:2]).upper() or 'DG'
+    return ('<div class="coach-photo coach-photo--empty" aria-hidden="true">'
+            '<span class="coach-initials">%s</span></div>' % esc(initials))
+
+
 def render_cards(trainers):
     items = [t for t in trainers if t.get('published', True)]
     items.sort(key=lambda t: (t.get('order', 999), t.get('name', '')))
@@ -108,6 +124,7 @@ def render_cards(trainers):
             name=html.escape(t['name']),
             role=html.escape(t.get('role', 'Тренер')),
             profile=html.escape(', '.join(str(p).strip() for p in (t.get('profile') or [])), quote=True),
+            photo=trainer_photo(t),
         )
         for t in items
     )
@@ -1164,6 +1181,19 @@ def trainer_extra(t):
     bio = str(t.get('bio') or '').strip()
     if len(bio) > 4000:
         raise SystemExit('trainers.json: bio у %r длиннее 4000 символов' % t.get('slug'))
+    def handle(value, label):
+        text = str(value or '').strip()
+        if not text:
+            return ''
+        text = re.sub(r'^https?://(www\.)?(t\.me|instagram\.com|inst\.)/?', '', text)
+        text = text.strip().lstrip('@').strip('/')
+        if not re.match(r'^[A-Za-z0-9_.]{2,40}$', text):
+            raise SystemExit('trainers.json: %s у %r — только латиница, цифры, точка и _'
+                             % (label, t.get('slug')))
+        return text
+
+    telegram = handle(t.get('telegram'), 'telegram')
+    instagram = handle(t.get('instagram'), 'instagram')
     reviews = []
     for item in t.get('reviews') or []:
         if not isinstance(item, dict):
@@ -1190,8 +1220,10 @@ def trainer_extra(t):
         'bio': bio,
         'tier': str(t.get('tier') or '').strip()[:80],
         'experience': str(t.get('experience') or '').strip()[:60],
-        'education': str(t.get('education') or '').strip()[:200],
+        'education': str(t.get('education') or '').strip()[:600],
         'reviews': reviews,
+        'telegram': telegram,
+        'instagram': instagram,
     }
 
 
@@ -1202,7 +1234,7 @@ def trainer_sections(t, x):
     if extra['experience']:
         facts.append(('Опыт работы', esc(extra['experience'])))
     if extra['education']:
-        facts.append(('Образование', esc(extra['education'])))
+        facts.append(('Образование', esc(extra['education']).replace('\n', '<br />')))
     if extra['profile']:
         facts.append(('Направление', ', '.join(esc(p) for p in extra['profile'])))
     facts.append(('Клуб', '%s · %s' % (esc(x['city']), esc(x['address']))))
@@ -1228,6 +1260,18 @@ def trainer_sections(t, x):
                      + ''.join('<li>%s</li>' % esc(s) for s in extra['specs'])
                      + '</ul></section>')
 
+    socials_html = ''
+    links = []
+    if extra.get('telegram'):
+        links.append('<a class="btn btn-outline" href="https://t.me/%s" target="_blank" '
+                     'rel="noopener">Telegram</a>' % extra['telegram'])
+    if extra.get('instagram'):
+        links.append('<a class="btn btn-outline" href="https://www.instagram.com/%s/" '
+                     'target="_blank" rel="noopener">Instagram</a>' % extra['instagram'])
+    if links:
+        socials_html = ('<section class="socials"><h2>Связаться с тренером</h2>'
+                        '<div class="actions">' + ''.join(links) + '</div></section>')
+
     reviews_html = ''
     if extra['reviews']:
         cards = []
@@ -1246,6 +1290,7 @@ def trainer_sections(t, x):
         'profileSection': profile_html,
         'specSection': spec_html,
         'reviewsSection': reviews_html,
+        'socialsSection': socials_html,
     }
 
 
@@ -1291,6 +1336,8 @@ def trainer_values(t, x, site):
         ],
     }
     values = {
+        'photoHtml': '<div class="photo">%s</div>' % trainer_photo(t, eager=True),
+        'socialsSection': sections.get('socialsSection', ''),
         'name': esc(t['name']),
         'slug': html.escape(t['slug'], quote=True),
         'tierLine': esc(role),

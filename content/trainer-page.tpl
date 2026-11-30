@@ -56,6 +56,9 @@ ${fontpreload}
   .hero { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: start; }
   .photo { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--hairline); background: var(--surface); }
   .photo img { display: block; width: 100%; height: auto; }
+  .photo .coach-photo--empty { aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; }
+  .photo .coach-initials { font-family: var(--font-display); font-size: 64px; letter-spacing: .04em;
+    color: var(--muted); text-transform: uppercase; }
   .role { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
   h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 4vw, 44px); line-height: 1.05; text-transform: uppercase; margin: 10px 0 18px; }
   .facts { display: grid; gap: 0; border-top: 1px solid var(--hairline); margin: 0 0 22px; }
@@ -125,11 +128,7 @@ ${fontpreload}
     </nav>
 
     <div class="hero">
-      <div class="photo">
-        <img src="assets/trainers/${slug}.webp" alt="${name} — тренер Dynamite Gym" width="480" height="640"
-             loading="eager" fetchpriority="high" decoding="async"
-             onerror="this.onerror=null;this.src='assets/trainers/${slug}.jpg'">
-      </div>
+      ${photoHtml}
       <div class="intro">
         <p class="role">${tierLine}</p>
         <h1>${name}</h1>
@@ -147,6 +146,7 @@ ${fontpreload}
       ${profileSection}
       ${specSection}
       ${reviewsSection}
+      ${socialsSection}
       <section class="contacts">
         <a href="tel:${phoneHref}">${phoneDisplay}</a>
         <a href="${whatsapp}" target="_blank" rel="noopener">Написать в WhatsApp</a>

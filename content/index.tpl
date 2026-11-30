@@ -406,6 +406,9 @@
   }
   .coach-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
   .coach-photo { aspect-ratio: 3 / 4; background: var(--raised); overflow: hidden; }
+  .coach-photo--empty { display: flex; align-items: center; justify-content: center; }
+  .coach-initials { font-family: var(--font-display); font-size: 44px; letter-spacing: .04em;
+    color: var(--muted); text-transform: uppercase; }
   .coach-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
   .coach-link { display: block; color: inherit; text-decoration: none; }
   .coach-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

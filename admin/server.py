@@ -738,7 +738,7 @@ def validate_trainers(items):
             value = t.get(key)
             if value is not None and not isinstance(value, str):
                 errors.append('Тренер %d: «%s» должен быть строкой' % (i, label))
-            elif isinstance(value, str) and len(value) > 200:
+            elif isinstance(value, str) and len(value) > 600:
                 errors.append('Тренер %d: «%s» длиннее 200 символов' % (i, label))
         for key, label in (('profile', 'Направления'), ('specializations', 'Специализации')):
             value = t.get(key)

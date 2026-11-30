@@ -146,7 +146,7 @@ def main():
         auth = {'Authorization': 'Bearer ' + payload['token']}
 
         code, state, headers = request('GET', '/api/state', headers=auth)
-        check('state с токеном', code == 200 and len(state['trainers']) == 10 and state['site']['faq'], code)
+        check('state с токеном', code == 200 and len(state['trainers']) >= 10 and state['site']['faq'], code)
         check('state: CORS на ответе', headers.get('Access-Control-Allow-Origin') == ORIGIN,
               headers.get('Access-Control-Allow-Origin'))
         check('state: фото видны', 't-10' in state['photos'] and state['photos']['t-10'],

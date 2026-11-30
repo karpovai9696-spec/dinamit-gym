@@ -565,7 +565,10 @@ try {
     (await evalJs(`document.querySelectorAll('#view [name="experience"], #view [name="education"], #view [name="bio"], #view [name="profile"], #view [name="specializations"], #view [name="reviews"]').length`)) >= 6,
     await evalJs(`document.querySelectorAll('#view [name="experience"]').length`));
   await sleep(400);
-  check('тренеры: десять карточек', (await evalJs(`document.querySelectorAll('[data-trainer]').length`)) === 10);
+  const trainerCardsUi = await evalJs(`document.querySelectorAll('[data-trainer]').length`);
+  const trainersInState = await evalJs(`(app.data.trainers || []).length`);
+  check('тренеры: карточек столько же, сколько в базе',
+    trainerCardsUi === trainersInState && trainerCardsUi >= 10, { trainerCardsUi, trainersInState });
   check('тренеры: галочка «на сайте» стоит',
     await evalJs(`document.querySelector('[data-trainer] [name="published"]').checked`));
 
@@ -579,7 +582,7 @@ try {
   }
   const imgs = await evalJs(`Array.from(document.querySelectorAll('[data-photo] img')).map(i => ({src: i.getAttribute('src'), w: i.naturalWidth}))`);
   check('фото: картинки грузятся с сервера API',
-    Array.isArray(imgs) && imgs.length === 10 && imgs.every((i) => i.w > 0),
+    Array.isArray(imgs) && imgs.length >= 10 && imgs.every((i) => i.w > 0),
     Array.isArray(imgs) ? imgs.filter((i) => !i.w).slice(0, 3) : imgs);
   check('фото: адрес картинки смотрит на API',
     Array.isArray(imgs) && imgs.every((i) => (i.src || '').startsWith(expectedApi)), Array.isArray(imgs) ? imgs[0] : imgs);
