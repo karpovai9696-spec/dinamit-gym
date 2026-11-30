@@ -99,11 +99,15 @@ def esc(value):
     return html.escape(str(value if value is not None else ''), quote=True)
 
 
-def trainer_photo(t, eager=False):
-    """Фото тренера: если файла нет — аккуратная заглушка с инициалами."""
+def trainer_has_photo(t):
     slug = str(t.get('slug') or '')
-    webp = os.path.join(ROOT, 'assets', 'trainers', slug + '.webp')
-    if os.path.isfile(webp):
+    return os.path.isfile(os.path.join(ROOT, 'assets', 'trainers', slug + '.webp'))
+
+
+def trainer_photo_inner(t, eager=False):
+    """Внутренность фото: картинка или инициалы заглушки."""
+    slug = str(t.get('slug') or '')
+    if trainer_has_photo(t):
         loading = 'eager' if eager else 'lazy'
         priority = ' fetchpriority="high"' if eager else ''
         return ('<img src="assets/trainers/%s.webp" alt="%s — тренер зала «Динамит»" '
@@ -111,8 +115,18 @@ def trainer_photo(t, eager=False):
                 'onerror="this.onerror=null;this.src=\'assets/trainers/%s.jpg\'">'
                 % (slug, esc(t.get('name') or ''), loading, priority, slug))
     initials = ''.join(part[0] for part in str(t.get('name') or '').split()[:2]).upper() or 'DG'
-    return ('<div class="coach-photo coach-photo--empty" aria-hidden="true">'
-            '<span class="coach-initials">%s</span></div>' % esc(initials))
+    return '<span class="coach-initials" aria-hidden="true">%s</span>' % esc(initials)
+
+
+def trainer_photo_card(t):
+    """Фото для карточки на главной — всегда в обёртке .coach-photo."""
+    extra = '' if trainer_has_photo(t) else ' coach-photo--empty'
+    return '<div class="coach-photo%s">%s</div>' % (extra, trainer_photo_inner(t))
+
+
+def trainer_photo(t, eager=False):
+    """Совместимость: фото без обёртки (для страниц, где обёртка своя)."""
+    return trainer_photo_inner(t, eager)
 
 
 def render_cards(trainers):
@@ -124,7 +138,7 @@ def render_cards(trainers):
             name=html.escape(t['name']),
             role=html.escape(t.get('role', 'Тренер')),
             profile=html.escape(', '.join(str(p).strip() for p in (t.get('profile') or [])), quote=True),
-            photo=trainer_photo(t),
+            photo=trainer_photo_card(t),
         )
         for t in items
     )
@@ -1335,8 +1349,10 @@ def trainer_values(t, x, site):
              'item': 'https://karpovai9696-spec.github.io/dinamit-gym/trainer-%s.html' % t['slug']},
         ],
     }
+    photo_extra = '' if trainer_has_photo(t) else ' photo--empty'
     values = {
-        'photoHtml': '<div class="photo">%s</div>' % trainer_photo(t, eager=True),
+        'photoHtml': '<div class="photo%s">%s</div>' % (
+            photo_extra, trainer_photo_inner(t, eager=True)),
         'socialsSection': sections.get('socialsSection', ''),
         'name': esc(t['name']),
         'slug': html.escape(t['slug'], quote=True),
