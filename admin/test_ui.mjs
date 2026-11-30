@@ -571,6 +571,9 @@ try {
   check('тренеры: карточки в админке и статусы',
     trainerCardsUi === trainersInState && trainerCardsUi >= 10 && statusBadges === trainerCardsUi,
     { trainerCardsUi, trainersInState, statusBadges });
+  const quickButtons = await evalJs(`document.querySelectorAll('[data-trainer-toggle]').length`);
+  check('тренеры: быстрые кнопки «Скрыть/Показать»',
+    quickButtons === trainerCardsUi, { quickButtons, trainerCardsUi });
   check('тренеры: галочка «на сайте» стоит',
     await evalJs(`document.querySelector('[data-trainer] [name="published"]').checked`));
 

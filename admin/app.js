@@ -1154,6 +1154,7 @@ function renderTrainers(data) {
     return `<div class="item" data-trainer>
     <div class="item-head"><h3>${esc(t.name || 'Новый тренер')}</h3>
       <span class="badge badge--${st.cls}">${esc(st.text)}</span>
+      <button class="btn small ghost" data-trainer-toggle="${i}">${t.published === false ? 'Показать' : 'Скрыть'}</button>
       <button class="btn small danger del" data-remove="trainer" data-index="${i}">Удалить</button></div>
     <div class="grid2">
       ${field('Имя', 'name', t.name, 'text', '', true)}
@@ -1678,6 +1679,16 @@ function bind() {
       app.preview = { theme: 'dark', size: 'desktop', css: '' };
       render();
       toast('Предпросмотр сброшен, на сайте ничего не менялось');
+      return;
+    }
+    const trainerToggle = event.target.closest('[data-trainer-toggle]');
+    if (trainerToggle) {
+      const item = trainerToggle.closest('[data-trainer]');
+      const box = item && item.querySelector('[name="published"]');
+      if (box) {
+        box.checked = !box.checked;
+        saveTrainers();
+      }
       return;
     }
     const logoUpload = event.target.closest('[data-logo-upload]');
