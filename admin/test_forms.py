@@ -335,7 +335,10 @@ def main():
             restore()
             check('site.json восстановлен', read('content/site.json') == site_before)
             check('trainers.json восстановлен', read('content/trainers.json') == trainers_before)
-            check('страница t-02 вернулась', os.path.exists(os.path.join(REPO, 'trainer-t-02.html')))
+            check('страница t-02 скрыта: нет описания',
+          not os.path.exists(os.path.join(REPO, 'trainer-t-02.html')))
+    check('страница с описанием на месте',
+          os.path.exists(os.path.join(REPO, 'trainer-t-11.html')))
 
     print('\nИТОГО: %d/%d' % (passed, passed + failed))
     return 1 if failed else 0
