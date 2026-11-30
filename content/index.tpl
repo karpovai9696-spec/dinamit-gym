@@ -148,6 +148,7 @@
   /*c:themecss:end*/
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     background: var(--bg);
@@ -401,9 +402,13 @@
   .lead-trainer { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent);
     background: var(--surface); color: var(--text-soft); font-size: 14px; }
   .coach-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 14px; margin-top: 44px;
+    display: flex; flex-wrap: nowrap; gap: 14px; margin-top: 26px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-behavior: smooth;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
+    padding-bottom: 12px; scrollbar-width: none;
   }
+  .coach-grid::-webkit-scrollbar { display: none; }
+  .coach-grid > * { flex: 0 0 248px; scroll-snap-align: start; }
   .coach-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
   .coach-photo { aspect-ratio: 3 / 4; background: var(--raised); overflow: hidden; }
   .coach-photo--empty { display: flex; align-items: center; justify-content: center; }
@@ -551,13 +556,22 @@
     .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * { flex-basis: 84%; }
   }
 
-  /* ---------- Счётчик ленты тренеров ---------- */
-  .rail-count { display: none; }
+  /* ---------- Навигация ленты тренеров ---------- */
+  .coach-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .rail-count {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em;
+    color: var(--muted); margin: 0; font-variant-numeric: tabular-nums;
+  }
+  .coach-arrows { display: flex; gap: 8px; }
+  .coach-arrow {
+    width: 44px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: none;
+    color: var(--text); font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .coach-arrow:hover { border-color: var(--accent); color: var(--accent); }
+  .coach-arrow:disabled { opacity: .35; cursor: default; }
   @media (max-width: 720px) {
-    .rail-count {
-      display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em;
-      color: var(--muted); margin: -6px 0 8px; text-align: right; font-variant-numeric: tabular-nums;
-    }
+    .coach-arrows { display: none; }
   }
 
   /* ---------- Нижняя панель записи (только телефон) ---------- */
@@ -899,7 +913,13 @@
   <div class="container">
     <p class="sec-label">{{coaches.label}}</p>
     <h2 class="sec-title">{{coaches.title}}</h2>
-    <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
+    <div class="coach-nav">
+      <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
+      <div class="coach-arrows">
+        <button class="coach-arrow" type="button" data-coach-prev aria-label="Предыдущие тренеры">‹</button>
+        <button class="coach-arrow" type="button" data-coach-next aria-label="Следующие тренеры">›</button>
+      </div>
+    </div>
     <p class="sec-sub">{{coaches.sub}}</p>
     <div class="coach-filters" id="coachFilters" role="group"
       aria-label="Фильтр тренеров по направлению" hidden></div>
@@ -1282,6 +1302,26 @@
     }, { passive: true })
     update()
     document.addEventListener('coachfilter', update)
+
+    const navPrev = document.querySelector('[data-coach-prev]')
+    const navNext = document.querySelector('[data-coach-next]')
+    const stepWidth = () => {
+      const card = rail.querySelector(':scope > *')
+      return card ? card.getBoundingClientRect().width + 14 : rail.clientWidth * 0.8
+    }
+    const syncArrows = () => {
+      if (!navPrev || !navNext) return
+      const max = rail.scrollWidth - rail.clientWidth - 2
+      navPrev.disabled = rail.scrollLeft <= 2
+      navNext.disabled = rail.scrollLeft >= max
+    }
+    if (navPrev && navNext) {
+      navPrev.addEventListener('click', () => rail.scrollBy({ left: -stepWidth(), behavior: 'smooth' }))
+      navNext.addEventListener('click', () => rail.scrollBy({ left: stepWidth(), behavior: 'smooth' }))
+      rail.addEventListener('scroll', syncArrows, { passive: true })
+      document.addEventListener('coachfilter', syncArrows)
+      syncArrows()
+    }
   }
 
   // Нижняя панель: видна, пока «Записаться» из первого экрана не в кадре

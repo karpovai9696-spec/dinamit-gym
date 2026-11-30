@@ -32,6 +32,7 @@ ${fontpreload}
   ${fontfaces}
   ${themecss}
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     background: var(--bg); color: var(--text); font-family: var(--font-text);
     font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased;

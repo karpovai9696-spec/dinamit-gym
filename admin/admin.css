@@ -181,3 +181,11 @@ details.output pre { max-height: 220px; overflow: auto; background: var(--raised
   flex: 1 1 180px; min-height: 40px; padding: 0 12px; font-size: 14px;
   border: 1px solid var(--field-border); border-radius: var(--radius-sm); background: #fff;
 }
+
+
+/* ---------- статусы в списке тренеров ---------- */
+.badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px;
+  letter-spacing: .02em; border: 1px solid var(--hairline); color: var(--muted); }
+.badge--on { color: #1B6B2E; border-color: #B9D8C1; background: #EEF7F0; }
+.badge--warn { color: #8A5A00; border-color: #E8D3A8; background: #FFF7E6; }
+.badge--off { color: #7A2A24; border-color: #E8C4C0; background: #FDF0EE; }

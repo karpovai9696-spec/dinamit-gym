@@ -567,8 +567,10 @@ try {
   await sleep(400);
   const trainerCardsUi = await evalJs(`document.querySelectorAll('[data-trainer]').length`);
   const trainersInState = await evalJs(`(app.data.trainers || []).length`);
-  check('тренеры: карточек столько же, сколько в базе',
-    trainerCardsUi === trainersInState && trainerCardsUi >= 10, { trainerCardsUi, trainersInState });
+  const statusBadges = await evalJs(`document.querySelectorAll('#view .badge').length`);
+  check('тренеры: карточки в админке и статусы',
+    trainerCardsUi === trainersInState && trainerCardsUi >= 10 && statusBadges === trainerCardsUi,
+    { trainerCardsUi, trainersInState, statusBadges });
   check('тренеры: галочка «на сайте» стоит',
     await evalJs(`document.querySelector('[data-trainer] [name="published"]').checked`));
 

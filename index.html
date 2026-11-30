@@ -263,6 +263,7 @@
 /*c:themecss:end*/
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     background: var(--bg);
@@ -516,9 +517,13 @@
   .lead-trainer { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent);
     background: var(--surface); color: var(--text-soft); font-size: 14px; }
   .coach-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 14px; margin-top: 44px;
+    display: flex; flex-wrap: nowrap; gap: 14px; margin-top: 26px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-behavior: smooth;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
+    padding-bottom: 12px; scrollbar-width: none;
   }
+  .coach-grid::-webkit-scrollbar { display: none; }
+  .coach-grid > * { flex: 0 0 248px; scroll-snap-align: start; }
   .coach-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
   .coach-photo { aspect-ratio: 3 / 4; background: var(--raised); overflow: hidden; }
   .coach-photo--empty { display: flex; align-items: center; justify-content: center; }
@@ -666,13 +671,22 @@
     .about-photos > *, .dir-grid > *, .coach-grid > *, .price-grid > * { flex-basis: 84%; }
   }
 
-  /* ---------- Счётчик ленты тренеров ---------- */
-  .rail-count { display: none; }
+  /* ---------- Навигация ленты тренеров ---------- */
+  .coach-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .rail-count {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em;
+    color: var(--muted); margin: 0; font-variant-numeric: tabular-nums;
+  }
+  .coach-arrows { display: flex; gap: 8px; }
+  .coach-arrow {
+    width: 44px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: none;
+    color: var(--text); font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .coach-arrow:hover { border-color: var(--accent); color: var(--accent); }
+  .coach-arrow:disabled { opacity: .35; cursor: default; }
   @media (max-width: 720px) {
-    .rail-count {
-      display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: .12em;
-      color: var(--muted); margin: -6px 0 8px; text-align: right; font-variant-numeric: tabular-nums;
-    }
+    .coach-arrows { display: none; }
   }
 
   /* ---------- Нижняя панель записи (только телефон) ---------- */
@@ -1021,102 +1035,18 @@
   <div class="container">
     <p class="sec-label">03 — Команда</p>
     <h2 class="sec-title">Тренеры</h2>
-    <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
+    <div class="coach-nav">
+      <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
+      <div class="coach-arrows">
+        <button class="coach-arrow" type="button" data-coach-prev aria-label="Предыдущие тренеры">‹</button>
+        <button class="coach-arrow" type="button" data-coach-next aria-label="Следующие тренеры">›</button>
+      </div>
+    </div>
     <p class="sec-sub">Тренерский состав зала на Ямашева: бокс, кикбоксинг, ММА и тренажёрный зал. Первая тренировка — бесплатно.</p>
     <div class="coach-filters" id="coachFilters" role="group"
       aria-label="Фильтр тренеров по направлению" hidden></div>
     <div class="coach-grid" data-stagger>
       <!--c:coaches:start-->
-      <article class="coach-card" data-slug="t-01" data-profile="">
-        <a class="coach-link" href="trainer-t-01.html">
-        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="Айрат Самерханов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Айрат Самерханов</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-02" data-profile="">
-        <a class="coach-link" href="trainer-t-02.html">
-        <div class="coach-photo"><img src="assets/trainers/t-02.webp" alt="Александр Садовников — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-02.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Александр Садовников</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-03" data-profile="">
-        <a class="coach-link" href="trainer-t-03.html">
-        <div class="coach-photo"><img src="assets/trainers/t-03.webp" alt="Александр Семенов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-03.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Александр Семенов</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-04" data-profile="">
-        <a class="coach-link" href="trainer-t-04.html">
-        <div class="coach-photo"><img src="assets/trainers/t-04.webp" alt="Алексей Сунейкин — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-04.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Алексей Сунейкин</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-05" data-profile="">
-        <a class="coach-link" href="trainer-t-05.html">
-        <div class="coach-photo"><img src="assets/trainers/t-05.webp" alt="Антон Никонов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-05.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Антон Никонов</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-06" data-profile="">
-        <a class="coach-link" href="trainer-t-06.html">
-        <div class="coach-photo"><img src="assets/trainers/t-06.webp" alt="Алена Ганина — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-06.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Алена Ганина</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-07" data-profile="">
-        <a class="coach-link" href="trainer-t-07.html">
-        <div class="coach-photo"><img src="assets/trainers/t-07.webp" alt="Алена Лисовец — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-07.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Алена Лисовец</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-08" data-profile="">
-        <a class="coach-link" href="trainer-t-08.html">
-        <div class="coach-photo"><img src="assets/trainers/t-08.webp" alt="Валерия Кабулова — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-08.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Валерия Кабулова</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-09" data-profile="">
-        <a class="coach-link" href="trainer-t-09.html">
-        <div class="coach-photo"><img src="assets/trainers/t-09.webp" alt="Виктория Ермакова — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-09.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Виктория Ермакова</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-10" data-profile="">
-        <a class="coach-link" href="trainer-t-10.html">
-        <div class="coach-photo"><img src="assets/trainers/t-10.webp" alt="Дмитрий Титов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-10.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Дмитрий Титов</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
       <article class="coach-card" data-slug="t-11" data-profile="Тренажёрный зал, Питание и нутрициология">
         <a class="coach-link" href="trainer-t-11.html">
         <div class="coach-photo"><img src="assets/trainers/t-11.webp" alt="Анастасия Молькова — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-11.jpg'"></div>
@@ -1558,6 +1488,26 @@
     }, { passive: true })
     update()
     document.addEventListener('coachfilter', update)
+
+    const navPrev = document.querySelector('[data-coach-prev]')
+    const navNext = document.querySelector('[data-coach-next]')
+    const stepWidth = () => {
+      const card = rail.querySelector(':scope > *')
+      return card ? card.getBoundingClientRect().width + 14 : rail.clientWidth * 0.8
+    }
+    const syncArrows = () => {
+      if (!navPrev || !navNext) return
+      const max = rail.scrollWidth - rail.clientWidth - 2
+      navPrev.disabled = rail.scrollLeft <= 2
+      navNext.disabled = rail.scrollLeft >= max
+    }
+    if (navPrev && navNext) {
+      navPrev.addEventListener('click', () => rail.scrollBy({ left: -stepWidth(), behavior: 'smooth' }))
+      navNext.addEventListener('click', () => rail.scrollBy({ left: stepWidth(), behavior: 'smooth' }))
+      rail.addEventListener('scroll', syncArrows, { passive: true })
+      document.addEventListener('coachfilter', syncArrows)
+      syncArrows()
+    }
   }
 
   // Нижняя панель: видна, пока «Записаться» из первого экрана не в кадре

@@ -118,6 +118,18 @@ def trainer_photo_inner(t, eager=False):
     return '<span class="coach-initials" aria-hidden="true">%s</span>' % esc(initials)
 
 
+def trainer_has_description(t):
+    """Описание — биография, специализации или образование. Без него карточка пустая."""
+    return bool(str(t.get('bio') or '').strip()
+                or (t.get('specializations') or [])
+                or str(t.get('education') or '').strip())
+
+
+def trainer_visible(t):
+    """На сайте: галочка «на сайте» + есть фото + есть описание."""
+    return bool(t.get('published', True)) and trainer_has_photo(t) and trainer_has_description(t)
+
+
 def trainer_photo_card(t):
     """Фото для карточки на главной — всегда в обёртке .coach-photo."""
     extra = '' if trainer_has_photo(t) else ' coach-photo--empty'
@@ -130,7 +142,7 @@ def trainer_photo(t, eager=False):
 
 
 def render_cards(trainers):
-    items = [t for t in trainers if t.get('published', True)]
+    items = [t for t in trainers if trainer_visible(t)]
     items.sort(key=lambda t: (t.get('order', 999), t.get('name', '')))
     return '\n'.join(
         CARD.format(
@@ -1383,7 +1395,7 @@ def render_trainer_pages(trainers, site):
         tpl = string.Template(f.read())
     pages = {}
     for t in trainers:
-        if not t.get('published', True):
+        if not trainer_visible(t):
             continue
         slug = str(t.get('slug', '')).strip()
         if not SLUG_RE.match(slug):
@@ -1611,7 +1623,7 @@ def render_sitemap(site, trainers):
     legal_date = '-'.join(reversed(ctx['updated'].split('.')))
     urls = [(LEGAL_BASE + '/', '')]
     for t in trainers:
-        if t.get('published', True):
+        if trainer_visible(t):
             urls.append((LEGAL_BASE + '/trainer-%s.html' % t['slug'], ''))
     urls.append((LEGAL_BASE + '/privacy.html', legal_date))
     urls.append((LEGAL_BASE + '/cookies.html', legal_date))
@@ -1670,7 +1682,9 @@ def main():
     robots = render_robots()
     robots_diff = read_page('robots.txt') != robots
 
-    print(f'тренеров: {len(trainers)}, страниц тренеров: {len(pages)}, '
+    visible = [t for t in trainers if trainer_visible(t)]
+    print(f'тренеров: {len(visible)} на сайте из {len(trainers)}, '
+          f'страниц тренеров: {len(pages)}, '
           f'тарифов: {len(site.get("prices", []))}, вопросов: {len(site.get("faq", []))}')
     print(f'index.html: {"расходится с JSON" if index_changed else "совпадает с JSON"}')
     print('юридические страницы: ' + ('расходятся: ' + ', '.join(legal_diff) if legal_diff

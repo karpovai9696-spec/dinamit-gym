@@ -1136,9 +1136,24 @@ function renderFaq(data) {
 
 function renderTrainers(data) {
   const trainers = data.trainers || [];
-  const published = trainers.filter((t) => t.published !== false).length;
-  const items = trainers.map((t, i) => `<div class="item" data-trainer>
+  const photos = data.photos || {};
+  const hasDesc = (t) => !!String(t.bio || '').trim()
+    || (t.specializations || []).length > 0
+    || String(t.education || '').trim().length > 0;
+  const hasPhoto = (t) => !!(photos[t.slug] && photos[t.slug].webp);
+  const statusOf = (t) => {
+    if (t.published === false) return { cls: 'off', text: 'скрыт вручную' };
+    if (!hasPhoto(t)) return { cls: 'warn', text: 'нет фото — не показывается' };
+    if (!hasDesc(t)) return { cls: 'warn', text: 'нет описания — не показывается' };
+    return { cls: 'on', text: 'на сайте' };
+  };
+  const published = trainers.filter((t) => t.published !== false
+    && hasPhoto(t) && hasDesc(t)).length;
+  const items = trainers.map((t, i) => {
+    const st = statusOf(t);
+    return `<div class="item" data-trainer>
     <div class="item-head"><h3>${esc(t.name || 'Новый тренер')}</h3>
+      <span class="badge badge--${st.cls}">${esc(st.text)}</span>
       <button class="btn small danger del" data-remove="trainer" data-index="${i}">Удалить</button></div>
     <div class="grid2">
       ${field('Имя', 'name', t.name, 'text', '', true)}
@@ -1167,12 +1182,15 @@ function renderTrainers(data) {
       [r.name, r.date, r.rating, r.text].filter((x) => x !== undefined && x !== '').join(' | ')).join('\n'),
       'area', 'Имя | 12.11.2026 | 5 | Тренировки дают результат')}
     <label class="check"><input type="checkbox" name="published" data-item${t.published === false ? '' : ' checked'}>
-      На сайте</label>
-  </div>`).join('');
+      Показывать на сайте</label>
+  </div>`;
+  }).join('');
   return `<div class="card">
     <h1>Тренеры</h1>
-    <p class="hint">На сайте ${published} из ${trainers.length}. Снятая галочка убирает карточку
-      и страницу тренера. Фото меняется на вкладке «Фото».</p>
+    <p class="hint">На сайте ${published} из ${trainers.length}. Тренер попадает на сайт,
+      когда стоит галочка «Показывать на сайте», есть фото (вкладка «Фото») и хотя бы
+      один блок описания: биография, специализации или образование. Сними галочку,
+      чтобы скрыть совсем — карточка и страница исчезнут.</p>
     ${items}
     <div class="row"><button class="btn ghost" data-add="trainer">+ Добавить тренера</button>
       <button class="btn accent" data-save="trainers">Сохранить и опубликовать</button></div>
