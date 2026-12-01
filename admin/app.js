@@ -500,7 +500,43 @@ async function saveLegal() {
 
 /* ---------- оформление: палитры, шрифты, логотип, предпросмотр ---------- */
 
-const CUSTOM_KEYS = ['bg', 'surface', 'text', 'accent'];
+const CUSTOM_KEYS = ['bg', 'surface', 'raised', 'text', 'muted', 'accent',
+  'accent-ink', 'hairline'];
+const CUSTOM_LABELS = {
+  bg: 'Фон страницы', surface: 'Карточки', raised: 'Выступающие блоки',
+  text: 'Текст', muted: 'Приглушённый текст', accent: 'Акцент и кнопки',
+  'accent-ink': 'Акцент на светлом', hairline: 'Линии и рамки',
+};
+
+function hexToRgb(hex) {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6) return [0, 0, 0];
+  return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16));
+}
+
+function mixHex(a, b, amount) {
+  const ca = hexToRgb(a);
+  const cb = hexToRgb(b);
+  const t = Math.max(0, Math.min(1, Number(amount) || 0));
+  return '#' + ca.map((v, i) => Math.round(v + (cb[i] - v) * t)
+    .toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function customWithExtras(base, light) {
+  const c = base || {};
+  const bg = c.bg || (light ? '#F4F2EF' : '#171718');
+  const surface = c.surface || (light ? '#FFFFFF' : '#212124');
+  const text = c.text || (light ? '#1A1A1B' : '#F3F1EF');
+  const accent = c.accent || (light ? '#B8241C' : '#FF5C4B');
+  return {
+    bg, surface, text, accent,
+    raised: c.raised || mixHex(surface, text, light ? 0.06 : 0.10),
+    muted: c.muted || mixHex(text, bg, 0.42),
+    'accent-ink': c['accent-ink'] || accent,
+    hairline: c.hairline || mixHex(bg, text, light ? 0.14 : 0.20),
+    ...c,
+  };
+}
 
 function contrastRatio(a, b) {
   const lum = (hex) => {
@@ -521,9 +557,11 @@ function renderBrand(data) {
   const catalog = options.catalog || [];
   const presets = b.presets || [];
 
-  const custom = b.custom || { bg: '#171718', surface: '#212124', text: '#F3F1EF', accent: '#FF5C4B' };
-  const LIGHT_DEFAULTS = { bg: '#F4F2EF', surface: '#FFFFFF', text: '#1A1A1B', accent: '#B8241C' };
-  const customLight = b.customLight || LIGHT_DEFAULTS;
+  const custom = customWithExtras(b.custom, false);
+  const LIGHT_DEFAULTS = customWithExtras({
+    bg: '#F4F2EF', surface: '#FFFFFF', text: '#1A1A1B', accent: '#B8241C',
+  }, true);
+  const customLight = customWithExtras(b.customLight || LIGHT_DEFAULTS, true);
 
   const darkKey = b.paletteDark || b.palette || 'bone';
   const lightKey = b.paletteLight || darkKey;
@@ -537,8 +575,13 @@ function renderBrand(data) {
     const surface = (base && base.surface) || bg;
     const text = (base && base.text) || (light ? '#1A1A1B' : '#F3F1EF');
     const accent = (base && base.accent) || '#E8432E';
-    return { bg, surface, text, accent, hairline: surface,
-             muted: light ? surface : surface, 'on-accent': accentInk(accent) };
+    return {
+      bg, surface, text, accent,
+      raised: (base && base.raised) || surface,
+      hairline: (base && base.hairline) || surface,
+      muted: (base && base.muted) || surface,
+      'on-accent': accentInk(accent),
+    };
   };
 
   const themeMock = (tokens) => `
@@ -588,13 +631,15 @@ function renderBrand(data) {
     <div class="custom-panel" id="${id}" ${(key === 'custom') ? '' : 'hidden'}>
       <div class="grid2">
         ${CUSTOM_KEYS.map((k) => `
-          <label class="field"><span>${esc({ bg: 'Фон страницы', surface: 'Карточки', text: 'Текст', accent: 'Кнопки и ссылки' }[k])}</span>
+          <label class="field"><span>${esc(CUSTOM_LABELS[k] || k)}</span>
             <input type="color" name="${id === 'customDark' ? 'custom_' : 'light_'}${k}" data-brand
               value="${esc(id === 'customDark' ? (custom[k] || '#000000')
                                             : (customLight[k] || LIGHT_DEFAULTS[k] || '#000000'))}">
           </label>`).join('')}
       </div>
       <p class="hint small" id="${hintId}"></p>
+      <p class="hint small">Четыре верхних цвета задают тему, остальные оттенки
+        можно не трогать — они считаются из них.</p>
     </div>`;
 
   const fontCards = options.fonts.map((f) => `
@@ -686,6 +731,10 @@ function renderBrand(data) {
             <button type="button" class="theme-pill" data-theme-col="light">Светлая тема</button>
           </div>
           <p class="hint small" id="paletteSummary">${summary}</p>
+          <div class="row" style="margin:6px 0 12px">
+            <button class="btn small ghost" type="button" data-custom-open="dark">Перекрасить тёмную</button>
+            <button class="btn small ghost" type="button" data-custom-open="light">Перекрасить светлую</button>
+          </div>
 
           <div data-palette-grid="dark">
             <div class="brand-grid brand-grid--compact">${cardsFor('paletteDark', darkKey, false)}</div>
@@ -940,8 +989,10 @@ function brandChanges() {
     (k) => String(a[k] || '').toLowerCase() === String(b[k] || '').toLowerCase());
   if (cur.paletteDark !== (orig.paletteDark || orig.palette || 'bone')) list.push('тёмная палитра');
   if (cur.paletteLight !== (orig.paletteLight || orig.paletteDark || orig.palette || 'bone')) list.push('светлая палитра');
-  if (!sameColors(cur.custom, orig.custom || DEF)
-      || !sameColors(cur.customLight, orig.customLight || DEFL)) list.push('свои цвета');
+  if (!sameColors(cur.custom, customWithExtras(orig.custom || DEF, false))
+      || !sameColors(cur.customLight, customWithExtras(orig.customLight || DEFL, true))) {
+    list.push('свои цвета');
+  }
   if (cur.fonts !== orig.fonts) list.push('шрифты');
   if (cur.fonts === 'custom'
     && (cur.displayFont !== (orig.displayFont || '') || cur.textFont !== (orig.textFont || ''))) {
@@ -1164,6 +1215,18 @@ function bindPreview() {
     const openSite = event.target.closest('#brandOpenSite');
     if (openSite) {
       openSite.setAttribute('href', '../?v=' + Date.now());
+      return;
+    }
+    const customOpen = event.target.closest('[data-custom-open]');
+    if (customOpen) {
+      const dark = customOpen.dataset.customOpen === 'dark';
+      const radio = card.querySelector(`input[name="${dark ? 'paletteDark' : 'paletteLight'}"][value="custom"]`);
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change', { bubbles: true }));
+        const panel = card.querySelector(dark ? '#customDark' : '#customLight');
+        if (panel) panel.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
       return;
     }
     const modeBtn = event.target.closest('[data-preview-mode]');
@@ -1491,8 +1554,11 @@ function renderTrainers(data) {
     <p class="hint small">Ниже — то, что видно на странице тренера. Пустые поля
       просто не показываются: можно заполнять постепенно.</p>
     <div class="grid2">
-      ${field('Подпись над именем', 'tier', t.tier, 'text', 'например «Эксперт тренажёрного зала»')}
+      ${field('Телефон', 'phone', t.phone, 'text', 'например 79872132255 — покажется на странице')}
       ${field('Опыт работы', 'experience', t.experience, 'text', 'например «7 лет»')}
+    </div>
+    <div class="grid2">
+      ${field('Подпись над именем', 'tier', t.tier, 'text', 'например «Эксперт тренажёрного зала»')}
     </div>
     ${field('Образование', 'education', t.education, 'text', 'например «Высшее, КФУ»')}
     ${field('Направления', 'profile', (t.profile || []).join(', '), 'text',
@@ -1696,6 +1762,7 @@ function collectTrainers() {
       slug: v.slug || '',
       name: v.name || '',
       role: v.role || 'Тренер',
+      phone: String(v.phone || '').replace(/\D/g, ''),
       tier: String(v.tier || '').trim(),
       experience: String(v.experience || '').trim(),
       education: String(v.education || '').trim(),

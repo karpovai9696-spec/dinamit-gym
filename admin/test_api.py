@@ -461,6 +461,7 @@ def main():
             'education': 'Высшее, тестовый вуз',
             'profile': ['Тренажёрный зал'], 'specializations': ['Набор массы', 'Жиросжигание'],
             'bio': 'Первый абзац биографии.\n\nВторой абзац биографии.',
+            'phone': '79172728896',
         }
         trainers_now = request('GET', '/api/state', headers=auth)[1]['trainers']
         patched = []
@@ -477,6 +478,7 @@ def main():
               and 'Набор массы' in page, payload.get('errors'))
         check('тренер: кнопка записи к нему',
               'index.html?trainer=t-01#lead' in page)
+        check('тренер: телефон публикуется', 'tel:+79172728896' in page)
         check('тренер: страница следует палитре сайта', '--bg:' in page and '#17130F' in page)
         broken = [dict(x) for x in patched]
         for item in broken:

@@ -367,6 +367,9 @@ try {
     && (await previewBg()).toLowerCase() === '#fff7f0', await previewBg());
   await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
   await sleep(600);
+  check('оформление: своя палитра — 8 цветов',
+    (await evalJs(`document.querySelectorAll('#customDark input[type="color"]').length`)) === 8,
+    await evalJs(`document.querySelectorAll('#customDark input[type="color"]').length`));
   check('оформление: подсказка о контрасте',
     (await evalJs(`document.querySelectorAll('#contrastHint .ratio-badge').length`)) >= 2,
     await evalJs(`document.getElementById('contrastHint').innerHTML`));

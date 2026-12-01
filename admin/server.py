@@ -781,6 +781,11 @@ def validate_trainers(items):
                     errors.append('Тренер %d: «%s» — непустые строки' % (i, label))
                 elif len(item) > 120:
                     errors.append('Тренер %d: «%s» — строка длиннее 120 символов' % (i, label))
+        phone = t.get('phone')
+        if phone:
+            digits = re.sub(r'\D', '', str(phone))
+            if len(digits) not in (10, 11):
+                errors.append('Тренер %d: телефон — 10 или 11 цифр' % i)
         bio = t.get('bio')
         if bio is not None:
             if not isinstance(bio, str):
@@ -1365,13 +1370,15 @@ class Handler(BaseHTTPRequestHandler):
                     resolved = build.brand_ctx(probe)['palette_data']
                     dark_base = {k: resolved['dark'][k] for k in ('bg', 'surface', 'text', 'accent')}
                     light_base = {k: resolved['light'][k] for k in ('bg', 'surface', 'text', 'accent')}
+                    dark_snapshot = {k: resolved['dark'][k] for k in build.TOKEN_ORDER}
                     light_snapshot = {k: resolved['light'][k] for k in build.TOKEN_ORDER}
                 except Exception as e:  # noqa: BLE001
                     return self.api_send(400, {'ok': False,
                                                'errors': ['не посчитать палитру: %s' % e]})
                 pid = 'p%d' % int(time.time())
                 presets.append({'id': pid, 'title': title, 'custom': dark_base,
-                                'customLight': light_base, 'light': light_snapshot})
+                                'customLight': light_base, 'tokens': dark_snapshot,
+                                'light': light_snapshot})
                 brand['palette'] = 'preset:' + pid
                 brand['paletteDark'] = 'preset:' + pid
                 brand['paletteLight'] = 'preset:' + pid

@@ -493,7 +493,7 @@ def tokens_from_base(base, scheme='dark', min_accent=4.5):
     on_accent = best_on(accent)
     accent_ink = ensure_contrast(accent, surface, 4.5)
     muted = mix(text, bg, 0.42)
-    return {
+    tokens = {
         'bg': bg,
         'surface': surface,
         'raised': mix(surface, text, 0.10 if is_dark else 0.06),
@@ -511,6 +511,14 @@ def tokens_from_base(base, scheme='dark', min_accent=4.5):
         'field-border': mix(bg, text, 0.38 if is_dark else 0.35),
         'focus-ring': 'rgba(%d, %d, %d, %s)' % (hex_to_rgb(accent) + (0.22 if is_dark else 0.16,)),
     }
+    # Необязательные тонкие оттенки: если владелец задал их вручную —
+    # используем как есть, иначе оставляем вычисленные.
+    for key in ('raised', 'hairline', 'muted', 'text-soft', 'accent-ink',
+                'on-accent', 'field-border'):
+        raw = base.get(key)
+        if isinstance(raw, str) and re.match(r'^#[0-9A-Fa-f]{6}$', raw.strip()):
+            tokens[key] = raw.strip().upper()
+    return tokens
 
 
 def derive_light_from_custom(custom):
@@ -589,7 +597,12 @@ def tokens_for(site, key, scheme):
         if not preset:
             raise SystemExit('brand: палитра %r не найдена в brand.presets' % key)
         if scheme == 'dark':
-            return tokens_from_base(preset.get('custom') or {}, 'dark')
+            dark_tokens = tokens_from_base(preset.get('custom') or {}, 'dark')
+            snapshot = preset.get('tokens')
+            if isinstance(snapshot, dict):
+                dark_tokens.update({k: str(snapshot[k]) for k in TOKEN_ORDER
+                                    if snapshot.get(k)})
+            return dark_tokens
         light_tokens = preset.get('light')
         if isinstance(light_tokens, dict) and all(light_tokens.get(k) for k in TOKEN_ORDER):
             return {k: str(light_tokens[k]) for k in TOKEN_ORDER}
@@ -1222,6 +1235,15 @@ def trainer_extra(t):
 
     telegram = handle(t.get('telegram'), 'telegram')
     instagram = handle(t.get('instagram'), 'instagram')
+    phone = re.sub(r'\D', '', str(t.get('phone') or ''))
+    if phone:
+        if len(phone) == 11 and phone[0] in '78':
+            phone = '7' + phone[1:]
+        elif len(phone) == 10:
+            phone = '7' + phone
+        if len(phone) != 11 or not phone.startswith('7'):
+            raise SystemExit('trainers.json: телефон у %r — 10 или 11 цифр'
+                             % t.get('slug'))
     reviews = []
     for item in t.get('reviews') or []:
         if not isinstance(item, dict):
@@ -1252,6 +1274,7 @@ def trainer_extra(t):
         'reviews': reviews,
         'telegram': telegram,
         'instagram': instagram,
+        'phone': phone,
     }
 
 
@@ -1296,6 +1319,10 @@ def trainer_sections(t, x):
     if extra.get('instagram'):
         links.append('<a class="btn btn-outline" href="https://www.instagram.com/%s/" '
                      'target="_blank" rel="noopener">Instagram</a>' % extra['instagram'])
+    phone = extra.get('phone') or ''
+    if phone:
+        shown = '+7 (%s) %s-%s-%s' % (phone[1:4], phone[4:7], phone[7:9], phone[9:11])
+        links.insert(0, '<a class="btn btn-outline" href="tel:+%s">%s</a>' % (phone, shown))
     if links:
         socials_html = ('<section class="socials"><h2>Связаться с тренером</h2>'
                         '<div class="actions">' + ''.join(links) + '</div></section>')

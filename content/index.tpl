@@ -438,6 +438,14 @@
   .coach-name { font-family: var(--font-text); font-weight: 700; font-size: 18px;
     letter-spacing: -0.01em; line-height: 1.25; }
   .coach-spec { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  /* Карточки тренеров статичные: без подъёма, масштаба и смены фильтра */
+  .coach-grid .coach-card, .coach-grid .coach-card:hover {
+    transform: none !important; transition: none !important; opacity: 1 !important;
+  }
+  .coach-grid .coach-photo img { transition: none !important; }
+  .coach-grid .coach-card:hover .coach-photo img {
+    transform: none !important; filter: grayscale(1) !important;
+  }
 
   /* ---------- Расписание ---------- */
   .table-wrap { overflow-x: auto; margin-top: 44px; border: 1px solid var(--hairline); border-radius: var(--radius); }
