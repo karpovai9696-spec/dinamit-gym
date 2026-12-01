@@ -285,28 +285,14 @@
     ]
   },
   "brand": {
-    "paletteDark": "graphite",
-    "paletteLight": "graphite-scarlet",
-    "custom": {
-      "bg": "#171718",
-      "surface": "#212124",
-      "text": "#f3f1ef",
-      "accent": "#ff5c4b"
-    },
-    "customLight": {
-      "bg": "#f4f2ef",
-      "surface": "#ffffff",
-      "text": "#1a1a1b",
-      "accent": "#b8241c"
-    },
+    "palette": "bone",
     "fonts": "sport",
-    "displayFont": "Russo One",
-    "textFont": "Golos Text",
-    "logoHeight": 44,
-    "showName": true,
     "logoLight": "assets/brand/logo-on-light.png",
     "logoDark": "assets/brand/logo-on-dark.png",
-    "presets": []
+    "logoW": 128,
+    "logoH": 113,
+    "logoHeight": 44,
+    "showName": true
   },
   "legal": {
     "operator": "ИП Тест",

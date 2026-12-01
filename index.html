@@ -212,42 +212,42 @@
   /*c:themecss:start*/
   :root {
     color-scheme: dark;
-    --bg: #141416;
-    --surface: #1E1E21;
-    --raised: #2C2C31;
-    --hairline: #3A3A40;
-    --text: #F3F1EF;
-    --muted: #A9A6A3;
-    --accent: #FF5C4B;
-    --accent-ink: #FF5C4B;
-    --accent-hover: #FF7A6C;
-    --accent-active: #FF9A8E;
-    --on-accent: #171718;
+    --bg: #17130F;
+    --surface: #241E1A;
+    --raised: #3A322C;
+    --hairline: #453C35;
+    --text: #F6F4F0;
+    --muted: #B3ABA4;
+    --accent: #FF6A58;
+    --accent-ink: #FF6A58;
+    --accent-hover: #FF8676;
+    --accent-active: #FFA396;
+    --on-accent: #17130F;
     --error: #FF8A7A;
-    --text-soft: #D5D1CD;
-    --placeholder: #8A8784;
-    --field-border: #6E6B68;
-    --focus-ring: rgba(255, 92, 75, 0.22);
+    --text-soft: #D8D1C9;
+    --placeholder: #8A8580;
+    --field-border: #7A736C;
+    --focus-ring: rgba(255, 106, 88, 0.22);
   }
 
   [data-theme="light"] {
     color-scheme: light;
-    --bg: #F2F2F0;
-    --surface: #FFFFFF;
-    --raised: #F1F1F1;
-    --hairline: #D3D3D2;
-    --text: #16181A;
-    --muted: #727474;
-    --accent: #A8251B;
-    --accent-ink: #A8251B;
-    --accent-hover: #92231B;
-    --accent-active: #7C211B;
+    --bg: #F6F4F0;
+    --surface: #E2DED7;
+    --raised: #D3CDC4;
+    --hairline: #D3CDC4;
+    --text: #17130F;
+    --muted: #5A5652;
+    --accent: #B01F18;
+    --accent-ink: #A81F18;
+    --accent-hover: #8E1B14;
+    --accent-active: #74140F;
     --on-accent: #FFFFFF;
-    --error: #84221B;
-    --text-soft: #353738;
-    --placeholder: #989A99;
-    --field-border: #A5A6A5;
-    --focus-ring: rgba(168, 37, 27, 0.16);
+    --error: #A81F18;
+    --text-soft: #3A322C;
+    --placeholder: #5A5652;
+    --field-border: #7A736C;
+    --focus-ring: rgba(192, 36, 28, 0.16);
   }
 
   :root {
@@ -258,7 +258,7 @@
     --radius-sm: 2px; --radius: 12px; --radius-pill: 2px;
     --logo-height: 44px;
   }
-  [data-theme="light"] .header { background: rgba(242, 242, 240, 0.92); }
+  [data-theme="light"] .header { background: rgba(246, 244, 240, 0.92); }
 /*c:themecss:end*/
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -893,8 +893,8 @@
   <div class="container header-in">
     <a class="logo" href="#top">
       <!--c:logo:start-->
-      <img class="logo-img logo-img--on-dark" src="assets/brand/logo-on-dark.png" alt="DYNAMITE GYM">
-      <img class="logo-img logo-img--on-light" src="assets/brand/logo-on-light.png" alt="DYNAMITE GYM" aria-hidden="true">
+      <img class="logo-img logo-img--on-dark" src="assets/brand/logo-on-dark.png" alt="DYNAMITE GYM" width="128" height="113">
+      <img class="logo-img logo-img--on-light" src="assets/brand/logo-on-light.png" alt="DYNAMITE GYM" width="128" height="113" aria-hidden="true">
       <span class="logo-text">DYNAMITE GYM</span>
 <!--c:logo:end-->
     </a>
@@ -1064,6 +1064,15 @@
       aria-label="Фильтр тренеров по направлению" hidden></div>
     <div class="coach-grid" data-stagger>
       <!--c:coaches:start-->
+      <article class="coach-card" data-slug="t-06" data-profile="Тренажёрный зал, Функциональный тренинг, ЛФК и реабилитация">
+        <a class="coach-link" href="trainer-t-06.html">
+        <div class="coach-photo"><img src="assets/trainers/t-06.webp" alt="Алёна Ганина — тренер зала «Динамит»" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-06.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Алёна Ганина</h3>
+          <p class="coach-spec">Тренер тренажёрного зала</p>
+        </div>
+        </a>
+      </article>
       <article class="coach-card" data-slug="t-11" data-profile="Тренажёрный зал, Питание и нутрициология">
         <a class="coach-link" href="trainer-t-11.html">
         <div class="coach-photo"><img src="assets/trainers/t-11.webp" alt="Анастасия Молькова — тренер зала «Динамит»" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-11.jpg'"></div>
@@ -1105,6 +1114,42 @@
         <div class="coach-photo"><img src="assets/trainers/t-15.webp" alt="Дмитрий Томаев — тренер зала «Динамит»" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-15.jpg'"></div>
         <div class="coach-body">
           <h3 class="coach-name">Дмитрий Томаев</h3>
+          <p class="coach-spec">Тренер тренажёрного зала</p>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-16" data-profile="Тренажёрный зал">
+        <a class="coach-link" href="trainer-t-16.html">
+        <div class="coach-photo"><img src="assets/trainers/t-16.webp" alt="Александр Хайкин — тренер зала «Динамит»" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-16.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Александр Хайкин</h3>
+          <p class="coach-spec">Чемпион мира 2006, Mr. Вселенная 2007</p>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-31" data-profile="Тренажёрный зал, Питание и нутрициология">
+        <a class="coach-link" href="trainer-t-31.html">
+        <div class="coach-photo"><img src="assets/trainers/t-31.webp" alt="Дмитрий Вискер — тренер зала «Динамит»" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-31.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Дмитрий Вискер</h3>
+          <p class="coach-spec">Тренер-методист</p>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-38" data-profile="Тренажёрный зал, Функциональный тренинг">
+        <a class="coach-link" href="trainer-t-38.html">
+        <div class="coach-photo"><img src="assets/trainers/t-38.webp" alt="Ирина Фадеева — тренер зала «Динамит»" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-38.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Ирина Фадеева</h3>
+          <p class="coach-spec">Персональный тренер</p>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-44" data-profile="Тренажёрный зал, Групповые программы">
+        <a class="coach-link" href="trainer-t-44.html">
+        <div class="coach-photo"><img src="assets/trainers/t-44.webp" alt="Олеся Балабанова — тренер зала «Динамит»" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-44.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Олеся Балабанова</h3>
           <p class="coach-spec">Тренер тренажёрного зала</p>
         </div>
         </a>
@@ -1354,8 +1399,8 @@
   <div class="container">
     <div class="footer-logo">
       <!--c:footerlogo:start-->
-      <img class="logo-img logo-img--on-dark" src="assets/brand/logo-on-dark.png" alt="DYNAMITE GYM">
-      <img class="logo-img logo-img--on-light" src="assets/brand/logo-on-light.png" alt="DYNAMITE GYM" aria-hidden="true">
+      <img class="logo-img logo-img--on-dark" src="assets/brand/logo-on-dark.png" alt="DYNAMITE GYM" width="128" height="113">
+      <img class="logo-img logo-img--on-light" src="assets/brand/logo-on-light.png" alt="DYNAMITE GYM" width="128" height="113" aria-hidden="true">
 <!--c:footerlogo:end-->
     </div>
     <p class="footer-note">Тренажёрный зал • Казань • © 2026</p>
