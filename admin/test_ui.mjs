@@ -400,6 +400,14 @@ try {
     await evalJs(`!!document.querySelector('.modal-back [data-ok]')`));
   await evalJs(`document.querySelector('.modal-back [data-ok]').click()`);
   const toastBrand = await waitToast(/Оформление/);
+  let publishedStatus = '';
+  for (let i = 0; i < 15; i += 1) {
+    publishedStatus = await evalJs(`(document.getElementById('brandStatus') || {}).textContent || ''`);
+    if (/Опубликовано/.test(publishedStatus)) break;
+    await sleep(1000);
+  }
+  check('оформление: после публикации видно состояние сайта',
+    /Опубликовано|публикация отключена/.test(publishedStatus), publishedStatus);
   check('оформление: свои палитры применяются к сайту',
     (await evalJs(`String(app.data.site.brand.paletteDark)`)) === 'custom'
     && (await evalJs(`app.data.site.brand.custom.bg`)) === '#101820'

@@ -874,6 +874,46 @@ function checkLogoBackground() {
   else img.addEventListener('load', probe, { once: true });
 }
 
+function brandExpectedBg(brand) {
+  const key = brand.paletteDark || brand.palette || 'bone';
+  if (key === 'custom') return ((brand.custom || {}).bg || '').toLowerCase();
+  if (key.startsWith('preset:')) {
+    const preset = ((app.data.site.brand.presets) || [])
+      .find((p) => 'preset:' + p.id === key);
+    return preset && preset.custom ? String(preset.custom.bg || '').toLowerCase() : '';
+  }
+  const found = ((app.options && app.options.palettes) || []).find((p) => p.key === key);
+  return found && found.dark ? String(found.dark.bg || '').toLowerCase() : '';
+}
+
+async function waitForSiteUpdate(expectedBg) {
+  const status = document.getElementById('brandStatus');
+  if (!expectedBg) return;
+  if (status) {
+    status.className = 'brand-status is-dirty';
+    status.textContent = 'Опубликовано · сайт обновляется, обычно 30–60 секунд';
+  }
+  for (let i = 0; i < 20; i += 1) {
+    await new Promise((r) => setTimeout(r, 4000));
+    try {
+      const res = await fetch('../index.html?_=' + Date.now(), { cache: 'no-store' });
+      const html = (await res.text()).toLowerCase();
+      if (html.includes(expectedBg)) {
+        if (status) {
+          status.className = 'brand-status is-clean';
+          status.textContent = 'Опубликовано · сайт уже обновился';
+        }
+        toast('Сайт обновился — можно проверять');
+        return true;
+      }
+    } catch (e) { /* сеть мигнула — пробуем ещё */ }
+  }
+  if (status) {
+    status.textContent = 'Опубликовано · если сайт ещё старый, обновите страницу через минуту';
+  }
+  return false;
+}
+
 function brandPaletteTitle(key) {
   if (!key) return '';
   if (key === 'custom') return 'Своя палитра';
@@ -948,7 +988,9 @@ let previewSeq = 0;
 
 function schedulePreview() {
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(refreshPreview, 350);
+  const status = document.getElementById('previewStatus');
+  if (status) status.textContent = 'Обновляю предпросмотр…';
+  previewTimer = setTimeout(refreshPreview, 150);
 }
 
 async function refreshPreview() {
@@ -1272,7 +1314,16 @@ async function saveBrand() {
     const res = await apiCall('/api/site', { method: 'POST', body: { brand } });
     app.data = res.state;
     render();
-    await publishAfterSave('Оформление', '#out-brand', res);
+    const pub = await publishAfterSave('Оформление', '#out-brand', res);
+    if (pub && pub.pushed !== false) {
+      await waitForSiteUpdate(brandExpectedBg(brand));
+    } else {
+      const status = document.getElementById('brandStatus');
+      if (status) {
+        status.className = 'brand-status is-clean';
+        status.textContent = 'Сохранено · публикация отключена на этом сервере';
+      }
+    }
   } catch (e) { toast(e.message, true); } finally { setBusy(false); }
 }
 
