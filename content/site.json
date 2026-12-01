@@ -285,36 +285,14 @@
     ]
   },
   "brand": {
-    "paletteDark": "custom",
-    "paletteLight": "custom",
-    "custom": {
-      "bg": "#101820",
-      "surface": "#1b2733",
-      "raised": "#363638",
-      "text": "#f2f5f7",
-      "muted": "#979595",
-      "accent": "#e8432e",
-      "accent-ink": "#ff5c4b",
-      "hairline": "#434343"
-    },
-    "customLight": {
-      "bg": "#fff7f0",
-      "surface": "#fdede3",
-      "raised": "#f1f1f1",
-      "text": "#241a14",
-      "muted": "#767574",
-      "accent": "#b3351f",
-      "accent-ink": "#b8241c",
-      "hairline": "#d5d4d1"
-    },
-    "fonts": "custom",
-    "displayFont": "Unbounded",
-    "textFont": "Manrope",
-    "logoHeight": 44,
-    "showName": true,
+    "palette": "bone",
+    "fonts": "sport",
     "logoLight": "assets/brand/logo-on-light.png",
     "logoDark": "assets/brand/logo-on-dark.png",
-    "presets": []
+    "logoW": 128,
+    "logoH": 113,
+    "logoHeight": 44,
+    "showName": true
   },
   "legal": {
     "operator": "ИП Тест",
