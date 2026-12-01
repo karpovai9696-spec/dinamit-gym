@@ -442,10 +442,8 @@
     mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   }
   .ticker-in {
-    display: flex; width: max-content; gap: 0;
-    animation: ticker 34s linear infinite;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px;
   }
-  .ticker:hover .ticker-in { animation-play-state: paused; }
   .ticker-in span {
     font-family: var(--font-mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
     color: var(--muted); padding: 14px 24px; white-space: nowrap;
@@ -1174,22 +1172,22 @@
     <div class="why-grid" data-stagger>
 <!--c:whyitems:start-->
       <div class="why-item">
-        <span class="why-num">01</span>
+        <span class="why-num"></span>
         <h3 class="why-title">Работаем с 2004 года</h3>
         <p class="why-desc">Двадцать два года в одном зале на Ямашева. Видели, как люди возвращаются после пауз и приводят детей.</p>
       </div>
       <div class="why-item">
-        <span class="why-num">02</span>
+        <span class="why-num"></span>
         <h3 class="why-title">Тренеры — чемпионы</h3>
         <p class="why-desc">Тренеры — действующие и бывшие спортсмены. Показывают движение сами, а не по картинке, и стоят рядом, пока техника не встанет.</p>
       </div>
       <div class="why-item">
-        <span class="why-num">03</span>
+        <span class="why-num"></span>
         <h3 class="why-title">Первая тренировка бесплатно</h3>
         <p class="why-desc">Приходи, тренируйся с тренером и решай по факту. Абонемент сразу покупать не нужно, перчатки в аренду — 0 ₽.</p>
       </div>
       <div class="why-item">
-        <span class="why-num">04</span>
+        <span class="why-num"></span>
         <h3 class="why-title">10 минут от центра</h3>
         <p class="why-desc">Десять минут от центра на машине, парковка у входа. Третий этаж комбината «Здоровье», вход с торца.</p>
       </div>

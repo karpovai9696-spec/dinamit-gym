@@ -327,10 +327,8 @@
     mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   }
   .ticker-in {
-    display: flex; width: max-content; gap: 0;
-    animation: ticker 34s linear infinite;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px;
   }
-  .ticker:hover .ticker-in { animation-play-state: paused; }
   .ticker-in span {
     font-family: var(--font-mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
     color: var(--muted); padding: 14px 24px; white-space: nowrap;
