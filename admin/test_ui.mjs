@@ -293,6 +293,24 @@ try {
   }
   check('оформление: предпросмотр — настоящая страница', previewOk);
 
+  check('оформление: три вкладки',
+    (await evalJs(`document.querySelectorAll('[data-brand-tab]').length`)) === 3);
+  await evalJs(`document.querySelector('[data-brand-tab="fonts"]').click()`);
+  await sleep(300);
+  check('оформление: вкладка шрифтов открывается',
+    await evalJs(`!document.querySelector('[data-brand-panel="fonts"]').hidden`));
+  await evalJs(`document.querySelector('[data-brand-tab="logo"]').click()`);
+  await sleep(300);
+  check('оформление: вкладка логотипа открывается',
+    await evalJs(`!document.querySelector('[data-brand-panel="logo"]').hidden`));
+  await evalJs(`document.querySelector('[data-brand-tab="colors"]').click()`);
+  await sleep(300);
+  check('оформление: статус «всё сохранено» при открытии',
+    await evalJs(`/Всё сохранено/.test(document.getElementById('brandStatus').textContent)`),
+    await evalJs(`document.getElementById('brandStatus').textContent`));
+  check('оформление: кнопка публикации выключена без изменений',
+    await evalJs(`document.getElementById('brandSave').disabled === true`));
+
   const previewBg = async () => await evalJs(`(() => {
     const d = document.getElementById('previewFrame').contentDocument;
     return d.defaultView.getComputedStyle(d.documentElement).getPropertyValue('--bg').trim();
