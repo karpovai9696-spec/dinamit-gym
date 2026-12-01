@@ -285,23 +285,23 @@
     ]
   },
   "brand": {
-    "paletteDark": "custom",
-    "paletteLight": "custom",
+    "paletteDark": "graphite",
+    "paletteLight": "graphite-scarlet",
     "custom": {
-      "bg": "#101820",
-      "surface": "#1b2733",
-      "text": "#f2f5f7",
-      "accent": "#e8432e"
+      "bg": "#171718",
+      "surface": "#212124",
+      "text": "#f3f1ef",
+      "accent": "#ff5c4b"
     },
     "customLight": {
-      "bg": "#fff7f0",
-      "surface": "#fdede3",
-      "text": "#241a14",
-      "accent": "#b3351f"
+      "bg": "#f4f2ef",
+      "surface": "#ffffff",
+      "text": "#1a1a1b",
+      "accent": "#b8241c"
     },
-    "fonts": "custom",
-    "displayFont": "Unbounded",
-    "textFont": "Manrope",
+    "fonts": "sport",
+    "displayFont": "Russo One",
+    "textFont": "Golos Text",
     "logoHeight": 44,
     "showName": true,
     "logoLight": "assets/brand/logo-on-light.png",
