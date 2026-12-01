@@ -236,3 +236,12 @@ details.output pre { max-height: 220px; overflow: auto; background: var(--raised
 .modal-card li { margin: 4px 0; }
 .modal-card .row { display: flex; gap: 8px; justify-content: flex-end; }
 .brand-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; align-items: center; }
+
+
+/* ---------- Контраст-бейджи и предпросмотр ---------- */
+.ratio-badge { display: inline-block; margin: 0 6px 4px 0; padding: 3px 8px; border-radius: 999px;
+  font-size: 11px; border: 1px solid var(--hairline); white-space: nowrap; }
+.ratio-badge.is-ok { color: #1B6B2E; background: #EEF7F0; border-color: #B9D8C1; }
+.ratio-badge.is-warn { color: #8A5A00; background: #FFF7E6; border-color: #E8D3A8; }
+.preview-bar--jumps { margin-top: -4px; }
+.logo-warn { border-left: 3px solid #E8D3A8; padding-left: 10px; margin: 10px 0 0; }

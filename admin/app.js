@@ -671,6 +671,7 @@ function renderBrand(data) {
             <button class="btn" data-logo-upload>Загрузить логотип</button>
             <button class="btn ghost" data-logo-remove ${hasLogo ? '' : 'disabled'}>Убрать</button>
           </div>
+          <p class="hint small logo-warn" id="logoWarning" hidden></p>
           <label class="field" style="margin-top:16px"><span>Высота в шапке: <b id="logoHeightOut">${esc(b.logoHeight || 44)}</b> px</span>
             <input type="range" name="logoHeight" min="24" max="96" step="4" data-brand
               value="${esc(b.logoHeight || 44)}"></label>
@@ -704,12 +705,23 @@ function renderBrand(data) {
 
         <section class="brand-panel" data-brand-panel="fonts" hidden>
           <h2>Шрифты</h2>
+          <label class="field"><span>Найти шрифт в каталоге</span>
+            <input type="search" data-font-search placeholder="Например, Unbounded или Golos"></label>
           <div class="brand-grid brand-grid--fonts">${fontCards}${customFonts}</div>
           ${customFontsPanel}
         </section>
       </div>
 
       <aside class="brand-preview">
+        <div class="preview-bar">
+          <button class="btn small" data-preview-mode="draft">Черновик</button>
+          <button class="btn small ghost" data-preview-mode="live">Сейчас на сайте</button>
+        </div>
+        <div class="preview-bar preview-bar--jumps">
+          <button class="btn small ghost" data-preview-jump=".header">Шапка</button>
+          <button class="btn small ghost" data-preview-jump=".hero">Первый экран</button>
+          <button class="btn small ghost" data-preview-jump="#lead">Форма</button>
+        </div>
         <div class="preview-bar">
           <button class="btn small" data-preview-theme="dark">Тёмная</button>
           <button class="btn small ghost" data-preview-theme="light">Светлая</button>
@@ -789,6 +801,77 @@ function confirmDialog(title, lines, okText) {
       close(false);
     });
   });
+}
+
+function setPreviewMode(mode) {
+  app.preview = app.preview || {};
+  app.preview.mode = mode;
+  document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
+    btn.className = 'btn small' + (btn.dataset.previewMode === mode ? '' : ' ghost');
+  });
+  const status = document.getElementById('previewStatus');
+  if (mode === 'live') {
+    const frame = document.getElementById('previewFrame');
+    if (frame && frame.contentDocument) {
+      const style = frame.contentDocument.getElementById('dshPreview');
+      if (style) style.textContent = '';
+      frame.contentDocument.documentElement.setAttribute('data-theme', 'dark');
+    }
+    if (status) status.textContent = 'Сейчас на сайте: опубликованная версия.';
+  } else {
+    refreshPreview();
+    if (status) status.textContent = previewStatusText();
+  }
+}
+
+function jumpPreview(selector) {
+  const frame = document.getElementById('previewFrame');
+  if (!frame || !frame.contentDocument) return;
+  const doc = frame.contentDocument;
+  const el = doc.querySelector(selector);
+  if (el) el.scrollIntoView({ block: 'start' });
+}
+
+function filterFontCatalog(query) {
+  const catalog = (app.options && app.options.catalog) || [];
+  const needle = String(query || '').trim().toLowerCase();
+  const list = needle
+    ? catalog.filter((item) => item.family.toLowerCase().includes(needle))
+    : catalog;
+  document.querySelectorAll('#view select[name="displayFont"], #view select[name="textFont"]').forEach((select) => {
+    const current = select.value;
+    select.innerHTML = list.map((item) => `<option value="${esc(item.family)}"${item.family === current ? ' selected' : ''}>`
+      + `${esc(item.family)}${item.role === 'display' ? ' · заголовочный' : ''}</option>`).join('');
+  });
+  updateContrastHint();
+}
+
+function checkLogoBackground() {
+  const warn = document.getElementById('logoWarning');
+  if (!warn) return;
+  const img = document.querySelector('.logo-preview img');
+  if (!img) { warn.hidden = true; return; }
+  const probe = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 24; canvas.height = 24;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, 24, 24);
+      const px = (x, y) => ctx.getImageData(x, y, 1, 1).data;
+      const corners = [[1, 1], [22, 1], [1, 22], [22, 22]].map(([x, y]) => px(x, y));
+      const white = corners.filter((c) => c[3] > 240 && c[0] > 235 && c[1] > 235 && c[2] > 235).length;
+      const transparent = corners.filter((c) => c[3] < 30).length;
+      if (white >= 3 && transparent === 0) {
+        warn.hidden = false;
+        warn.textContent = 'Похоже, у логотипа непрозрачный белый фон. На тёмной теме он будет '
+          + 'белым прямоугольником — лучше загрузить PNG с прозрачностью.';
+      } else {
+        warn.hidden = true;
+      }
+    } catch (e) { warn.hidden = true; }
+  };
+  if (img.complete) probe();
+  else img.addEventListener('load', probe, { once: true });
 }
 
 function brandPaletteTitle(key) {
@@ -889,6 +972,12 @@ async function refreshPreview() {
     + (showName ? '' : '\n  .logo-text { display: none !important; }')
     + (hasLogo ? '' : '\n  .logo-img { display: none !important; }');
   injectPreview(app.preview.css);
+  if (app.preview.mode === 'live') {
+    app.preview.mode = 'draft';
+    document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
+      btn.className = 'btn small' + (btn.dataset.previewMode === 'draft' ? '' : ' ghost');
+    });
+  }
   const status = document.getElementById('previewStatus');
   if (status) status.textContent = previewStatusText();
 }
@@ -993,6 +1082,10 @@ function bindPreview() {
     schedulePreview();
   });
   card.addEventListener('input', (event) => {
+    if (event.target.matches('[data-font-search]')) {
+      filterFontCatalog(event.target.value);
+      return;
+    }
     if (!event.target.matches('[data-brand]')) return;
     const name = event.target.name || '';
     if (name.startsWith('light_')) switchPreviewTheme('light');
@@ -1025,6 +1118,10 @@ function bindPreview() {
       deletePreset(presetDelete.dataset.presetDelete);
       return;
     }
+    const modeBtn = event.target.closest('[data-preview-mode]');
+    if (modeBtn) return setPreviewMode(modeBtn.dataset.previewMode);
+    const jumpBtn = event.target.closest('[data-preview-jump]');
+    if (jumpBtn) return jumpPreview(jumpBtn.dataset.previewJump);
     const cancelBtn = event.target.closest('#brandCancel');
     if (cancelBtn) {
       apiCall('/api/state').then((state) => {
@@ -1090,6 +1187,7 @@ function bindPreview() {
   frame && frame.addEventListener('load', fitPreview);
   updateBrandStatus();
   updateContrastHint();
+  checkLogoBackground();
   fitPreview();
   window.addEventListener('resize', fitPreview);
   window.onbeforeunload = () => (app.tab === 'brand' && brandChanges().length)
@@ -1102,34 +1200,19 @@ function updateContrastHint() {
   const card = document.querySelector('#view .card');
   if (!card) return;
   const get = (name) => (card.querySelector(`[name="${name}"]`) || {}).value;
-  const bg = get('custom_bg');
-  const text = get('custom_text');
-  const accent = get('custom_accent');
-  const hint = card.querySelector('#contrastHint');
-  if (hint) {
-    if (bg && text && accent) {
-      const ratioText = contrastRatio(text, bg).toFixed(1);
-      const ratioAccent = contrastRatio(accent, bg).toFixed(1);
-      hint.textContent = `Контраст: текст/фон ${ratioText}:1 (нужно ≥ 4.5), `
-        + `акцент/фон ${ratioAccent}:1 (нужно ≥ 3).`
-        + (Number(ratioText) < 4.5 || Number(ratioAccent) < 3
-          ? ' Сайт подтянет контраст автоматически.' : ' Всё в норме.');
-    }
-  }
-  const lightHint = card.querySelector('#lightHint');
-  if (lightHint) {
-    const lb = get('light_bg');
-    const lt = get('light_text');
-    const la = get('light_accent');
-    if (lb && lt && la) {
-      const rt = contrastRatio(lt, lb).toFixed(1);
-      const ra = contrastRatio(la, lb).toFixed(1);
-      lightHint.textContent = `Светлая: текст/фон ${rt}:1 (нужно ≥ 4.5), `
-        + `акцент/фон ${ra}:1 (нужно ≥ 3).`
-        + (Number(rt) < 4.5 || Number(ra) < 3
-          ? ' Сайт подтянет контраст автоматически.' : '');
-    }
-  }
+  const badge = (label, ratio, need) => {
+    const ok = ratio >= need;
+    return `<span class="ratio-badge ${ok ? 'is-ok' : 'is-warn'}">`
+      + `${esc(label)} ${ratio.toFixed(1)}:1 ${ok ? '✓' : '< ' + need}</span>`;
+  };
+  const fill = (hint, bg, text, accent) => {
+    if (!hint || !bg || !text || !accent) return;
+    const rText = contrastRatio(text, bg);
+    const rAccent = contrastRatio(accent, bg);
+    hint.innerHTML = badge('Текст на фоне', rText, 4.5) + badge('Кнопки на фоне', rAccent, 3);
+  };
+  fill(card.querySelector('#contrastHint'), get('custom_bg'), get('custom_text'), get('custom_accent'));
+  fill(card.querySelector('#lightHint'), get('light_bg'), get('light_text'), get('light_accent'));
 
   const fontPreview = card.querySelector('#fontPreview');
   if (fontPreview) {

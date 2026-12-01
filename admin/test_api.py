@@ -495,7 +495,7 @@ def main():
         code, payload, _ = request('POST', '/api/site', {'brand': brand}, headers=auth)
         history_after = request('GET', '/api/brand/history', headers=auth)[1]['items']
         check('оформление: сохранение добавляет версию в историю',
-              code == 200 and len(history_after) == len(history_before) + 1,
+              code == 200 and len(history_after) == min(20, len(history_before) + 1),
               (len(history_before), len(history_after)))
         code, payload, _ = request('POST', '/api/brand/restore',
                                    {'id': history_after[0]['id']}, headers=auth)

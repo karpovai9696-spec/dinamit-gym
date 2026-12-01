@@ -368,9 +368,11 @@ try {
   await evalJs(`document.querySelector('[data-preview-theme="dark"]').click()`);
   await sleep(600);
   check('оформление: подсказка о контрасте',
-    /Контраст:/.test(await evalJs(`document.getElementById('contrastHint').textContent`)));
+    (await evalJs(`document.querySelectorAll('#contrastHint .ratio-badge').length`)) >= 2,
+    await evalJs(`document.getElementById('contrastHint').innerHTML`));
   check('оформление: подсказка по светлой теме',
-    /Светлая:/.test(await evalJs(`document.getElementById('lightHint').textContent`)));
+    (await evalJs(`document.querySelectorAll('#lightHint .ratio-badge').length`)) >= 2,
+    await evalJs(`document.getElementById('lightHint').innerHTML`));
 
   await evalJs(`(() => {
     const f = document.querySelector('#view input[name="fonts"][value="custom"]');
@@ -464,6 +466,24 @@ try {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
   await sleep(1500);
+  await evalJs(`document.querySelector('[data-preview-mode="live"]').click()`);
+  await sleep(500);
+  check('оформление: режим «Сейчас на сайте»',
+    (await evalJs(`document.getElementById('previewStatus').textContent`))
+      .startsWith('Сейчас на сайте'));
+  check('оформление: в режиме сайта черновой CSS убран',
+    (await evalJs(`(() => {
+      const d = document.getElementById('previewFrame').contentDocument;
+      const s = d && d.getElementById('dshPreview');
+      return !s || s.textContent === '';
+    })()`)) === true);
+  await evalJs(`document.querySelector('[data-preview-mode="draft"]').click()`);
+  await sleep(1200);
+  await evalJs(`document.querySelector('[data-preview-jump="#lead"]').click()`);
+  await sleep(600);
+  check('оформление: переход к форме прокручивает предпросмотр',
+    (await evalJs(`Math.round(document.getElementById('previewFrame').contentWindow.scrollY)`)) > 200,
+    await evalJs(`Math.round(document.getElementById('previewFrame').contentWindow.scrollY)`));
   check('логотип: «без слова» прячет название в предпросмотре',
     await evalJs(`(() => {
       const d = document.getElementById('previewFrame').contentDocument;
