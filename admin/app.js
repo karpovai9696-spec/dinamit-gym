@@ -187,6 +187,8 @@ function render() {
     photos: renderPhotos,
   };
   $('#view').innerHTML = renderers[app.tab](app.data);
+  $('#workspace').classList.toggle('is-wide', app.tab === 'brand');
+  $('#btnPublish').hidden = app.tab === 'brand';
   if (app.tab === 'brand') bindPreview();
   const repo = app.data.repo || {};
   const info = $('#repoInfo');
@@ -523,7 +525,6 @@ function renderBrand(data) {
   const LIGHT_DEFAULTS = { bg: '#F4F2EF', surface: '#FFFFFF', text: '#1A1A1B', accent: '#B8241C' };
   const customLight = b.customLight || LIGHT_DEFAULTS;
 
-  // Палитры тем выбираются отдельно; старый единый ключ читаем как обе темы
   const darkKey = b.paletteDark || b.palette || 'bone';
   const lightKey = b.paletteLight || darkKey;
   const isCustomFonts = b.fonts === 'custom';
@@ -531,7 +532,6 @@ function renderBrand(data) {
   const accentInk = (accent) => (contrastRatio('#17130F', accent) >=
     contrastRatio('#FFFFFF', accent) ? '#17130F' : '#FFFFFF');
 
-  // Приблизительные токены из четырёх цветов — только для карточек-превью
   const approx = (base, light) => {
     const bg = (base && base.bg) || (light ? '#F4F2EF' : '#171718');
     const surface = (base && base.surface) || bg;
@@ -550,45 +550,48 @@ function renderBrand(data) {
       </span>
     </span>`;
 
+  const titleOf = (key) => {
+    if (key === 'custom') return 'Своя палитра';
+    if (key.startsWith('preset:')) {
+      const found = presets.find((p) => 'preset:' + p.id === key);
+      return found ? found.title : 'Пресет';
+    }
+    const found = options.palettes.find((p) => p.key === key);
+    return found ? found.title : key;
+  };
+
   const cardsFor = (target, current, isLight) => {
-    const card = (value, title, note, tokens, removable, id) => `
+    const card = (value, title, tokens, removable, id) => `
       <label class="brand-card${current === value ? ' is-on' : ''}${removable ? ' brand-card--preset' : ''}">
         <input type="radio" name="${target}" value="${esc(value)}" data-brand
           ${current === value ? 'checked' : ''}>
         ${removable ? `<button class="preset-remove" type="button" data-preset-delete="${esc(id)}"
-          title="Удалить палитру" aria-label="Удалить палитру">×</button>` : ''}
+          title="Удалить набор" aria-label="Удалить набор">×</button>` : ''}
         ${themeMock(tokens)}
         <b>${esc(title)}</b>
-        <span class="hint small">${esc(note)}</span>
-        <span class="palette-hex">${esc(tokens.bg)} · ${esc(tokens.accent)}</span>
       </label>`;
 
     const builtins = options.palettes.map((p) => card(
-      p.key, p.title, p.note,
-      isLight ? (p.light || {}) : (p.dark || {}))).join('');
+      p.key, p.title, isLight ? (p.light || {}) : (p.dark || {}))).join('');
     const saved = presets.map((preset) => {
       const tokens = isLight
         ? (preset.light || approx(preset.customLight || preset.custom, true))
         : approx(preset.custom, false);
-      return card('preset:' + preset.id, preset.title,
-        'Своя палитра' + (preset.customLight ? ' · своя светлая тема' : ''),
-        tokens, true, preset.id);
+      return card('preset:' + preset.id, preset.title, tokens, true, preset.id);
     }).join('');
     const customTokens = isLight ? approx(customLight, true) : approx(custom, false);
-    const own = card('custom', 'Своя палитра',
-      isLight ? 'Четыре цвета светлой темы' : 'Четыре цвета тёмной темы',
-      customTokens);
+    const own = card('custom', 'Своя палитра', customTokens);
     return builtins + saved + own;
   };
 
-  const customPanel = (id, hintId, target) => `
-    <div class="custom-panel" id="${id}" ${(target === 'custom') ? '' : 'hidden'}>
+  const customPanel = (id, hintId, target, key) => `
+    <div class="custom-panel" id="${id}" ${(key === 'custom') ? '' : 'hidden'}>
       <div class="grid2">
-        ${CUSTOM_KEYS.map((key) => `
-          <label class="field"><span>${esc({ bg: 'Фон', surface: 'Поверхность', text: 'Текст', accent: 'Акцент' }[key])}</span>
-            <input type="color" name="${id === 'customDark' ? 'custom_' : 'light_'}${key}" data-brand
-              value="${esc(id === 'customDark' ? (custom[key] || '#000000')
-                                            : (customLight[key] || LIGHT_DEFAULTS[key] || '#000000'))}">
+        ${CUSTOM_KEYS.map((k) => `
+          <label class="field"><span>${esc({ bg: 'Фон страницы', surface: 'Карточки', text: 'Текст', accent: 'Кнопки и ссылки' }[k])}</span>
+            <input type="color" name="${id === 'customDark' ? 'custom_' : 'light_'}${k}" data-brand
+              value="${esc(id === 'customDark' ? (custom[k] || '#000000')
+                                            : (customLight[k] || LIGHT_DEFAULTS[k] || '#000000'))}">
           </label>`).join('')}
       </div>
       <p class="hint small" id="${hintId}"></p>
@@ -602,7 +605,6 @@ function renderBrand(data) {
       <span class="font-sample-text" style="font-family:'${esc(f.text)}',sans-serif">
         Фитнес-центр на Ямашева, 71А — первая тренировка бесплатно</span>
       <b>${esc(f.title)}</b>
-      <span class="hint small">${esc(f.note)}</span>
     </label>`).join('');
 
   const displayFont = b.displayFont || (b.fonts === 'custom' ? '' : (options.fonts.find((f) => f.key === b.fonts) || {}).display || 'Russo One');
@@ -616,7 +618,7 @@ function renderBrand(data) {
       <input type="radio" name="fonts" value="custom" data-brand
         ${isCustomFonts ? 'checked' : ''}>
       <b>Свои шрифты</b>
-      <span class="hint small">Любая пара из каталога (${catalog.length} семейств)</span>
+      <span class="hint small">Пара из каталога, ${catalog.length} семейств</span>
     </label>`;
 
   const customFontsPanel = `
@@ -635,84 +637,91 @@ function renderBrand(data) {
     <div class="logo-preview">
       <figure><img src="../${esc(b.logoDark || b.logoLight)}" alt=""><figcaption>на тёмной теме</figcaption></figure>
       <figure class="on-light"><img src="../${esc(b.logoLight || b.logoDark)}" alt=""><figcaption>на светлой теме</figcaption></figure>
-    </div>` : `<p class="hint">Сейчас в шапке текстовый логотип. Загрузите файл — и появится картинка.</p>`;
+    </div>` : `<p class="hint">Сейчас в шапке текстовое название. Загрузите файл — появится логотип.</p>`;
+
+  const summary = `Тёмная: ${esc(titleOf(darkKey))} · Светлая: ${esc(titleOf(lightKey))}`;
 
   return `<div class="card brand-card-page">
-    <h1>Оформление</h1>
-    <p class="hint">Справа — живой предпросмотр настоящей страницы: меняешь цвета или
-      шрифты, видно сразу, но на сайте ничего не меняется, пока не нажмёшь
-      «Сохранить и опубликовать».</p>
+    <div class="brand-head">
+      <h1>Оформление</h1>
+      <p class="brand-status is-clean" id="brandStatus">Всё сохранено</p>
+      <button class="btn accent" data-save="brand" id="brandSave" disabled>Опубликовать оформление</button>
+    </div>
+    <p class="hint">Меняйте справа видно сразу. На сайте появится только после
+      «Опубликовать оформление».</p>
 
     <div class="brand-layout">
       <div class="brand-controls">
-        <h2>Логотип</h2>
-        ${logoBlock}
-        <label class="field"><span>Загрузить логотип (PNG или JPG)</span>
-          <input type="file" accept="image/png,image/jpeg,image/webp" data-logo-input></label>
-        <div class="row">
-          <button class="btn" data-logo-upload>Загрузить логотип</button>
-          <button class="btn ghost" data-logo-remove ${hasLogo ? '' : 'disabled'}>Убрать логотип</button>
+        <div class="brand-tabs" role="tablist">
+          <button type="button" class="brand-tab" data-brand-tab="logo">Логотип</button>
+          <button type="button" class="brand-tab is-on" data-brand-tab="colors">Цвета</button>
+          <button type="button" class="brand-tab" data-brand-tab="fonts">Шрифты</button>
         </div>
-        <div class="row" style="margin-top:12px">
-          <span class="hint small">Примерь высоту:</span>
-          ${[40, 52, 64].map((h) => `<button class="btn small ghost"
-            data-logo-height="${h}">${h}</button>`).join('')}
-        </div>
-        <div class="grid2" style="margin-top:14px">
-          <label class="field"><span>Высота в шапке, px</span>
-            <input type="number" name="logoHeight" min="24" max="96" data-brand
+
+        <section class="brand-panel" data-brand-panel="logo" hidden>
+          <h2>Логотип</h2>
+          ${logoBlock}
+          <label class="field"><span>Файл логотипа (PNG, JPG или WebP)</span>
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-logo-input></label>
+          <div class="row">
+            <button class="btn" data-logo-upload>Загрузить логотип</button>
+            <button class="btn ghost" data-logo-remove ${hasLogo ? '' : 'disabled'}>Убрать</button>
+          </div>
+          <label class="field" style="margin-top:16px"><span>Высота в шапке: <b id="logoHeightOut">${esc(b.logoHeight || 44)}</b> px</span>
+            <input type="range" name="logoHeight" min="24" max="96" step="4" data-brand
               value="${esc(b.logoHeight || 44)}"></label>
-          <label class="check" style="align-self:end;margin-bottom:14px">
-            <input type="checkbox" name="showName" data-brand ${b.showName === false ? '' : 'checked'}>
-            Показывать название</label>
-        </div>
+          <label class="check"><input type="checkbox" name="showName" data-brand ${b.showName === false ? '' : 'checked'}>
+            Показывать название рядом с логотипом</label>
+        </section>
 
-        <h2>Цветовые схемы</h2>
-        <p class="hint small">Тёмная и светлая темы выбираются отдельно: можно взять
-          «Графит» для тёмной и «Сталь» для светлой — или свои цвета для каждой.</p>
-        <div class="theme-split">
-          <div class="theme-col">
-            <h3>Тёмная тема</h3>
-            <div class="brand-grid">${cardsFor('paletteDark', darkKey, false)}</div>
-            ${customPanel('customDark', 'contrastHint', darkKey)}
+        <section class="brand-panel" data-brand-panel="colors">
+          <div class="theme-switch" role="tablist" aria-label="Тема">
+            <button type="button" class="theme-pill is-on" data-theme-col="dark">Тёмная тема</button>
+            <button type="button" class="theme-pill" data-theme-col="light">Светлая тема</button>
           </div>
-          <div class="theme-col">
-            <h3>Светлая тема</h3>
-            <div class="brand-grid">${cardsFor('paletteLight', lightKey, true)}</div>
-            ${customPanel('customLight', 'lightHint', lightKey)}
-          </div>
-        </div>
-        <div class="row" style="margin-top:12px">
-          <input type="text" name="presetTitle" maxlength="40" placeholder="Название, например «Ночь и красный»">
-          <button class="btn" data-preset-save>Сохранить палитру</button>
-        </div>
-        <p class="hint small">Сохранит цвета обеих тем как отдельную палитру: потом
-          выбирается одним кликом в любой колонке.</p>
+          <p class="hint small" id="paletteSummary">${summary}</p>
 
-        <h2>Шрифты</h2>
-        <div class="brand-grid brand-grid--fonts">${fontCards}${customFonts}</div>
-        ${customFontsPanel}
+          <div data-palette-grid="dark">
+            <div class="brand-grid brand-grid--compact">${cardsFor('paletteDark', darkKey, false)}</div>
+            ${customPanel('customDark', 'contrastHint', 'paletteDark', darkKey)}
+          </div>
+          <div data-palette-grid="light" hidden>
+            <div class="brand-grid brand-grid--compact">${cardsFor('paletteLight', lightKey, true)}</div>
+            ${customPanel('customLight', 'lightHint', 'paletteLight', lightKey)}
+          </div>
+
+          <div class="preset-row">
+            <input type="text" name="presetTitle" maxlength="40" placeholder="Название набора, например «Ночь и красный»">
+            <button class="btn" type="button" data-preset-save>Сохранить как пресет</button>
+          </div>
+          <p class="hint small">Пресет сохраняет обе темы как отдельный набор.
+            Сайт при этом не меняется, пока не нажмёте «Опубликовать оформление».</p>
+        </section>
+
+        <section class="brand-panel" data-brand-panel="fonts" hidden>
+          <h2>Шрифты</h2>
+          <div class="brand-grid brand-grid--fonts">${fontCards}${customFonts}</div>
+          ${customFontsPanel}
+        </section>
       </div>
 
       <aside class="brand-preview">
         <div class="preview-bar">
           <button class="btn small" data-preview-theme="dark">Тёмная</button>
           <button class="btn small ghost" data-preview-theme="light">Светлая</button>
-          <button class="btn small ghost" data-preview-size="desktop">Десктоп</button>
+          <button class="btn small ghost" data-preview-size="desktop">Компьютер</button>
           <button class="btn small ghost" data-preview-size="mobile">Телефон</button>
         </div>
-        <iframe id="previewFrame" class="preview-frame" src="../" title="Предпросмотр сайта"></iframe>
-        <p class="hint small" id="previewStatus">Предпросмотр не применён к сайту</p>
+        <div class="preview-stage">
+          <iframe id="previewFrame" class="preview-frame" src="../?preview=1" title="Предпросмотр сайта"></iframe>
+        </div>
+        <p class="hint small" id="previewStatus">Предпросмотр черновика. На сайте — после «Опубликовать оформление».</p>
       </aside>
-    </div>
-
-    <div class="row">
-      <button class="btn accent" data-save="brand">Сохранить и опубликовать</button>
-      <button class="btn ghost" data-preview-reset>Сбросить предпросмотр</button>
     </div>
     <div id="out-brand"></div>
   </div>`;
 }
+
 
 function collectBrand() {
   const card = document.querySelector('#view .card');
@@ -739,7 +748,7 @@ function collectBrand() {
     paletteLight: checked('paletteLight') || brand.paletteLight || paletteDark,
     custom,
     customLight,
-    fonts: checked('fonts'),
+    fonts: checked('fonts') || brand.fonts || '',
     displayFont: (card.querySelector('[name="displayFont"]') || {}).value || '',
     textFont: (card.querySelector('[name="textFont"]') || {}).value || '',
     logoHeight: Number.isFinite(height) ? height : 44,
@@ -750,6 +759,75 @@ function collectBrand() {
     // свои палитры, сохранённые в админке
     presets: brand.presets || [],
   };
+}
+
+function brandPaletteTitle(key) {
+  if (!key) return '';
+  if (key === 'custom') return 'Своя палитра';
+  if (key.startsWith('preset:')) {
+    const found = ((app.data && app.data.site.brand.presets) || [])
+      .find((p) => 'preset:' + p.id === key);
+    return found ? found.title : 'Пресет';
+  }
+  const found = ((app.options && app.options.palettes) || []).find((p) => p.key === key);
+  return found ? found.title : key;
+}
+
+function brandChanges() {
+  const card = document.querySelector('#view .card');
+  if (!card || !app.data) return [];
+  const cur = collectBrand();
+  const orig = app.data.site.brand || {};
+  const list = [];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const DEF = { bg: '#171718', surface: '#212124', text: '#F3F1EF', accent: '#FF5C4B' };
+  const DEFL = { bg: '#F4F2EF', surface: '#FFFFFF', text: '#1A1A1B', accent: '#B8241C' };
+  const sameColors = (a, b) => CUSTOM_KEYS.every(
+    (k) => String(a[k] || '').toLowerCase() === String(b[k] || '').toLowerCase());
+  if (cur.paletteDark !== (orig.paletteDark || orig.palette || 'bone')) list.push('тёмная палитра');
+  if (cur.paletteLight !== (orig.paletteLight || orig.paletteDark || orig.palette || 'bone')) list.push('светлая палитра');
+  if (!sameColors(cur.custom, orig.custom || DEF)
+      || !sameColors(cur.customLight, orig.customLight || DEFL)) list.push('свои цвета');
+  if (cur.fonts !== orig.fonts) list.push('шрифты');
+  if (cur.fonts === 'custom'
+    && (cur.displayFont !== (orig.displayFont || '') || cur.textFont !== (orig.textFont || ''))) {
+    list.push('свои шрифты');
+  }
+  if (cur.logoHeight !== (orig.logoHeight || 44)) list.push('высота логотипа');
+  if (!!cur.showName !== (orig.showName !== false)) list.push('название в шапке');
+  return list;
+}
+
+function updateBrandStatus() {
+  const status = document.getElementById('brandStatus');
+  const save = document.getElementById('brandSave');
+  const summary = document.getElementById('paletteSummary');
+  if (!status || !app.data) return;
+  const changes = brandChanges();
+  status.textContent = changes.length
+    ? 'Не опубликовано: ' + changes.join(', ')
+    : 'Всё сохранено, сайт не менялся';
+  status.className = 'brand-status ' + (changes.length ? 'is-dirty' : 'is-clean');
+  if (save) save.disabled = !changes.length;
+  if (summary) {
+    const cur = collectBrand();
+    summary.textContent = 'Тёмная: ' + brandPaletteTitle(cur.paletteDark)
+      + ' · Светлая: ' + brandPaletteTitle(cur.paletteLight);
+  }
+}
+
+function fitPreview() {
+  const frame = document.getElementById('previewFrame');
+  const stage = frame && frame.closest('.preview-stage');
+  if (!frame || !stage) return;
+  const mobile = frame.classList.contains('preview-frame--mobile');
+  const baseW = mobile ? 390 : 1280;
+  const baseH = mobile ? 844 : 900;
+  const scale = Math.min(1, (stage.clientWidth || baseW) / baseW);
+  frame.style.width = baseW + 'px';
+  frame.style.height = baseH + 'px';
+  frame.style.transform = 'scale(' + scale + ')';
+  stage.style.height = Math.round(baseH * scale) + 'px';
 }
 
 let previewTimer = null;
@@ -812,7 +890,8 @@ function injectPreview(css) {
 function previewStatusText() {
   const theme = app.preview && app.preview.theme === 'light' ? 'светлая' : 'тёмная';
   const size = app.preview && app.preview.size === 'mobile' ? 'телефон' : 'десктоп';
-  return 'Предпросмотр: ' + theme + ' тема, ' + size + '. На сайте — после «Применить».';
+  return 'Предпросмотр: ' + theme + ' тема, ' + size
+    + '. Это черновик, сайт не изменён.';
 }
 
 // Только переключить тему в iframe: CSS с обеими темами уже вставлен,
@@ -841,6 +920,7 @@ function setPreviewSize(size) {
   app.preview.size = size;
   const frame = document.getElementById('previewFrame');
   if (frame) frame.classList.toggle('preview-frame--mobile', size === 'mobile');
+  fitPreview();
   document.querySelectorAll('[data-preview-size]').forEach((btn) => {
     btn.className = 'btn small' + (btn.dataset.previewSize === size ? '' : ' ghost');
   });
@@ -878,6 +958,7 @@ function bindPreview() {
         el.closest('.brand-card').classList.toggle('is-on', el.checked);
       });
     }
+    updateBrandStatus();
     updateContrastHint();
     schedulePreview();
   });
@@ -886,6 +967,11 @@ function bindPreview() {
     const name = event.target.name || '';
     if (name.startsWith('light_')) switchPreviewTheme('light');
     else if (name.startsWith('custom_')) switchPreviewTheme('dark');
+    if (name === 'logoHeight') {
+      const out = document.getElementById('logoHeightOut');
+      if (out) out.textContent = event.target.value;
+    }
+    updateBrandStatus();
     updateContrastHint();
     schedulePreview();
   });
@@ -909,13 +995,40 @@ function bindPreview() {
       deletePreset(presetDelete.dataset.presetDelete);
       return;
     }
+    const brandTab = event.target.closest('[data-brand-tab]');
+    if (brandTab) {
+      card.querySelectorAll('[data-brand-tab]').forEach((b) => {
+        b.classList.toggle('is-on', b === brandTab);
+      });
+      card.querySelectorAll('[data-brand-panel]').forEach((p) => {
+        p.hidden = p.dataset.brandPanel !== brandTab.dataset.brandTab;
+      });
+      fitPreview();
+      return;
+    }
+    const themeCol = event.target.closest('[data-theme-col]');
+    if (themeCol) {
+      card.querySelectorAll('[data-theme-col]').forEach((b) => {
+        b.classList.toggle('is-on', b === themeCol);
+      });
+      card.querySelectorAll('[data-palette-grid]').forEach((g) => {
+        g.hidden = g.dataset.paletteGrid !== themeCol.dataset.themeCol;
+      });
+      switchPreviewTheme(themeCol.dataset.themeCol);
+      fitPreview();
+      return;
+    }
     const themeBtn = event.target.closest('[data-preview-theme]');
     if (themeBtn) return setPreviewTheme(themeBtn.dataset.previewTheme);
     const sizeBtn = event.target.closest('[data-preview-size]');
     if (sizeBtn) return setPreviewSize(sizeBtn.dataset.previewSize);
     return undefined;
   });
+  frame && frame.addEventListener('load', fitPreview);
+  updateBrandStatus();
   updateContrastHint();
+  fitPreview();
+  window.addEventListener('resize', fitPreview);
   refreshPreview();
 }
 

@@ -274,8 +274,11 @@ try {
   check('оформление: шрифты реально загружены', fontLoaded === true, fontLoaded);
   check('оформление: каталог шрифтов — из нескольких десятков',
     (await evalJs(`document.querySelectorAll('#view select[name="displayFont"] option').length`)) >= 20);
-  check('оформление: кнопки примерки высоты 40/52/64',
-    (await evalJs(`document.querySelectorAll('[data-logo-height]').length`)) === 3);
+  check('оформление: высота логотипа — слайдер 24–96',
+    await evalJs(`(() => {
+      const r = document.querySelector('#view [name="logoHeight"]');
+      return !!r && r.type === 'range' && r.min === '24' && r.max === '96';
+    })()`));
   const previewReady = async () => await evalJs(`(() => {
     const f = document.getElementById('previewFrame');
     try {
@@ -419,9 +422,13 @@ try {
     await evalJs(`String(app.data.site.brand.paletteDark)`));
 
   // логотип: быстрые кнопки высоты и «без слова»
-  await evalJs(`document.querySelector('[data-logo-height="52"]').click()`);
+  await evalJs(`(() => {
+    const r = document.querySelector('#view [name="logoHeight"]');
+    r.value = '52';
+    r.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
   await sleep(1500);
-  check('логотип: кнопка 52 меняет высоту',
+  check('логотип: слайдер 52 меняет высоту',
     (await evalJs(`document.querySelector('#view [name="logoHeight"]').value`)) === '52');
   check('логотип: предпросмотр видит новую высоту',
     (await evalJs(`(() => {
