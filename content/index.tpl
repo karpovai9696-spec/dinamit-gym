@@ -27,9 +27,8 @@
     var saved = null;
     try { saved = localStorage.getItem('dinamit-theme'); } catch (e) {}
     var manual = saved === 'light' || saved === 'dark';
-    var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    root.setAttribute('data-theme', manual ? saved : system);
-    root.setAttribute('data-theme-source', manual ? 'manual' : 'system');
+    root.setAttribute('data-theme', manual ? saved : 'dark');
+    root.setAttribute('data-theme-source', manual ? 'manual' : 'brand');
     root.classList.add('js');
   })();
 </script>
@@ -176,7 +175,7 @@
     font-size: clamp(32px, 4.4vw, 52px); line-height: 1.06;
     letter-spacing: 0.01em; text-transform: uppercase; margin-bottom: 16px;
   }
-  .sec-sub { color: var(--muted); max-width: 560px; font-size: 17px; }
+  .sec-sub { text-wrap: pretty; color: var(--muted); max-width: 560px; font-size: 17px; }
 
   /* ---------- Шапка ---------- */
   .header {
@@ -278,6 +277,11 @@
     min-height: clamp(540px, 72vh, 780px); padding-block: 40px 56px;
   }
   .hero-copy { max-width: 580px; }
+  .hero-meta {
+    margin: 14px 0 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
+    color: var(--muted);
+  }
+  .hero-meta a { color: var(--muted); }
   .hero-eyebrow {
     font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.16em;
     text-transform: uppercase; color: var(--muted); margin-bottom: 18px;
@@ -287,7 +291,7 @@
     font-size: clamp(34px, 4.2vw, 58px); line-height: 1.0; letter-spacing: 0.005em;
     text-transform: uppercase; margin: 0 0 20px;
   }
-  .hero-sub { font-size: 18px; line-height: 1.5; color: var(--muted); max-width: 34ch; margin: 0; }
+  .hero-sub { text-wrap: pretty; font-size: 18px; line-height: 1.5; color: var(--muted); max-width: 34ch; margin: 0; }
   .hero-cta { margin-top: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
   .hero-note { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--muted); }
   .hero-facts {
@@ -332,7 +336,6 @@
     color: var(--muted); padding: 14px 24px; white-space: nowrap;
   }
   .ticker-in span::after { content: '·'; margin-left: 24px; color: var(--accent-ink); }
-  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   /* Бегущая строка — декор: при reduce просто не показываем, чтобы не было трёх рядов текста */
     .hero-photo img {
     display: block; width: 100%; height: 100%; object-fit: cover; object-position: 42% 45%;
@@ -387,7 +390,7 @@
   .dir-body { padding: 22px 22px 26px; }
   .dir-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent-ink); letter-spacing: 0.1em; }
   .dir-title { font-family: var(--font-display); font-size: 25px; letter-spacing: 0.03em; margin: 8px 0 8px; }
-  .dir-desc { color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .dir-desc { text-wrap: pretty; color: var(--muted); font-size: 14px; line-height: 1.55; }
   @media (max-width: 1000px) { .dir-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .dir-grid { grid-template-columns: 1fr; } }
 
@@ -787,15 +790,15 @@
 <section class="hero" id="top">
   <div class="container hero-in">
     <div class="hero-copy" data-stagger>
-      <!--c:heroeyebrow:start-->
-      <p class="hero-eyebrow">Казань · Ямашева, 71А · с 2004 года</p>
-<!--c:heroeyebrow:end-->
       <h1 class="hero-title"><span class="kin"><b style="--i:0">{{hero.k1}}</b></span><br /><span class="kin"><b style="--i:1">{{hero.k2}}</b></span> <span class="kin"><b style="--i:2">{{hero.k3}}</b></span> <span class="kin"><b style="--i:3">{{hero.k4}}</b></span></h1>
       <p class="hero-sub">{{hero.sub}}</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#lead">{{hero.cta}}</a>
         <span class="hero-note">{{hero.note}}</span>
       </div>
+      <!--c:heroeyebrow:start-->
+      <p class="hero-meta">Казань · Ямашева, 71А · с 2004 года</p>
+<!--c:heroeyebrow:end-->
       <ul class="hero-facts">
 <!--c:facts:start-->        <li>Разовое — 500 ₽</li>
         <li>8 занятий — 3 200 ₽</li>
@@ -812,14 +815,6 @@
       </picture>
     </div>
   </div>
-  <div class="hero-foot">
-    <div class="container">
-      <!--c:herofoot:start-->
-      <span>Казань, просп. Ямашева, 71А, 3 этаж</span>
-      <span>Ежедневно 8:00–21:00</span>
-<!--c:herofoot:end-->
-    </div>
-  </div>
 </section>
 
 <!-- ==================== БЕГУЩАЯ СТРОКА ==================== -->
@@ -834,7 +829,6 @@
 <!-- ==================== 2. О ЗАЛЕ ==================== -->
 <section id="about">
   <div class="container">
-    <p class="sec-label">{{about.label}}</p>
     <h2 class="sec-title">{{about.title|nlbr}}</h2>
     <div class="about-grid">
       <div class="about-photos" data-stagger>
@@ -871,7 +865,6 @@
 <!-- ==================== 3. ГРУППОВЫЕ ПРОГРАММЫ ==================== -->
 <section class="programs" id="programs">
   <div class="container">
-    <p class="sec-label">{{programs.label}}</p>
     <h2 class="sec-title">{{programs.title|nlbr}}</h2>
     <p class="sec-sub">{{programs.sub}}</p>
     <div class="dir-grid" data-stagger>
@@ -911,7 +904,6 @@
 <!-- ==================== 4. ТРЕНЕРЫ ==================== -->
 <section id="coaches">
   <div class="container">
-    <p class="sec-label">{{coaches.label}}</p>
     <h2 class="sec-title">{{coaches.title}}</h2>
     <div class="coach-nav">
       <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
@@ -942,7 +934,6 @@
 <!-- ==================== 5. РАСПИСАНИЕ ==================== -->
 <section id="schedule" style="padding-top:0">
   <div class="container">
-    <p class="sec-label">{{schedule.label}}</p>
     <h2 class="sec-title">{{schedule.title}}</h2>
     <p class="sec-sub">{{schedule.sub}}</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Расписание занятий, прокручивается по горизонтали">
@@ -976,7 +967,6 @@
 <!-- ==================== 6. ЦЕНЫ ==================== -->
 <section id="prices" style="padding-top:0">
   <div class="container">
-    <p class="sec-label">{{prices.label}}</p>
     <h2 class="sec-title">{{prices.title}}</h2>
     <p class="sec-sub">{{prices.sub}}</p>
     <div class="price-grid" data-stagger>
@@ -1007,7 +997,6 @@
 <!-- ==================== 7. ПОЧЕМУ МЫ ==================== -->
 <section id="why" style="padding-top:0">
   <div class="container">
-    <p class="sec-label">{{why.label}}</p>
     <h2 class="sec-title">{{why.title}}</h2>
     <div class="why-grid" data-stagger>
 <!--c:whyitems:start-->      <div class="why-item">
@@ -1039,7 +1028,6 @@
 <!-- ==================== 8. ВОПРОСЫ ==================== -->
 <section id="faq" style="padding-top:0">
   <div class="container">
-    <p class="sec-label">{{faq.label}}</p>
     <h2 class="sec-title">{{faq.title}}</h2>
     <div class="faq-list" data-stagger>
       <!--c:faq:start-->
@@ -1061,7 +1049,6 @@
   <div class="container">
     <div class="lead-grid">
       <div>
-        <p class="sec-label">{{lead.label}}</p>
         <h2 class="sec-title">{{lead.title|nlbr}}</h2>
         <p class="sec-sub">{{lead.sub}}</p>
       </div>
@@ -1121,7 +1108,6 @@
 <!-- ==================== 10. КОНТАКТЫ ==================== -->
 <section id="contacts" style="padding-top:96px">
   <div class="container">
-    <p class="sec-label">{{contacts.label}}</p>
     <h2 class="sec-title">{{contacts.title}}</h2>
     <div class="contact-grid">
       <div class="contact-info" data-stagger>

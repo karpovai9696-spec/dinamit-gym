@@ -198,7 +198,7 @@ PALETTES = {
         },
         'light': {
             'bg': '#F6F4F0', 'surface': '#E2DED7', 'raised': '#D3CDC4', 'hairline': '#D3CDC4',
-            'text': '#17130F', 'muted': '#5A5652', 'accent': '#C0241C', 'accent-ink': '#A81F18',
+            'text': '#17130F', 'muted': '#5A5652', 'accent': '#B01F18', 'accent-ink': '#A81F18',
             'accent-hover': '#8E1B14', 'accent-active': '#74140F', 'on-accent': '#FFFFFF',
             'error': '#A81F18', 'text-soft': '#3A322C', 'placeholder': '#5A5652',
             'field-border': '#7A736C', 'focus-ring': 'rgba(192, 36, 28, 0.16)',
@@ -897,7 +897,7 @@ def render_blocks(site):
     dirs = '\n'.join('            <option>%s</option>' % esc(x) for x in need('dirs', 'направления'))
 
     return {
-        'ticker': ticker_line + '\n' + ticker_line,
+        'ticker': ticker_line,
         'facts': facts,
         'aboutitems': '\n'.join(about),
         'programitems': programs,
@@ -1140,9 +1140,8 @@ def apply_contacts(src, site):
         ('telhead', '    <a class="head-phone" href="tel:{href}">{display}</a>'.format(**hx), 'html'),
         ('telmenu', '  <a class="mm-phone" href="tel:{href}">{display}</a>'.format(**hx), 'html'),
         ('telbar', '  <a class="m-bar__call" href="tel:{href}" aria-label="Позвонить в зал">'.format(**hx), 'html'),
-        ('heroeyebrow', '      <p class="hero-eyebrow">{city} · {addressShort} · с {since} года</p>'.format(**hx), 'html'),
-        ('herofoot', '      <span>{addressFull}</span>\n      <span>{hoursShort}</span>'.format(**hx), 'html'),
-        ('contacts', CONTACTS_INFO.format(**dict(hx, **_contact_texts(site))), 'html'),
+        ('heroeyebrow', '      <p class="hero-meta">{addressFull} · {hoursShort}</p>'.format(**hx), 'html'),
+                ('contacts', CONTACTS_INFO.format(**dict(hx, **_contact_texts(site))), 'html'),
         ('leadtel', '          <a href="tel:{href}">{display}</a>'.format(**hx), 'html'),
         ('leadok', '          <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала ({hours}).</p>'.format(**hx), 'html'),
         ('jscontact', "  const PHONE = {digits}\n"

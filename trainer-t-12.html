@@ -73,8 +73,7 @@
     var saved = null;
     try { saved = localStorage.getItem('dinamit-theme'); } catch (e) {}
     var manual = saved === 'light' || saved === 'dark';
-    var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    root.setAttribute('data-theme', manual ? saved : system);
+    root.setAttribute('data-theme', manual ? saved : 'dark');
   })();
 </script>
 <style>
@@ -154,7 +153,7 @@
     --hairline: #D3CDC4;
     --text: #17130F;
     --muted: #5A5652;
-    --accent: #C0241C;
+    --accent: #B01F18;
     --accent-ink: #A81F18;
     --accent-hover: #8E1B14;
     --accent-active: #74140F;

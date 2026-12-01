@@ -24,8 +24,7 @@ ${fontpreload}
     var saved = null;
     try { saved = localStorage.getItem('dinamit-theme'); } catch (e) {}
     var manual = saved === 'light' || saved === 'dark';
-    var system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    root.setAttribute('data-theme', manual ? saved : system);
+    root.setAttribute('data-theme', manual ? saved : 'dark');
   })();
 </script>
 <style>
