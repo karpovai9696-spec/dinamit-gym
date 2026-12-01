@@ -508,14 +508,32 @@ try {
   })()`);
   await sleep(1200);
 
-  // возвращаем исходное оформление
-  await evalJs(`(async () => {
-    const brand = ${original};
-    await apiCall('/api/site', { method: 'POST', body: { brand } });
-    await apiCall('/api/publish', { method: 'POST', body: {} });
-    app.data = await apiCall('/api/state', { method: 'GET' });
-    render();
-  })()`);
+  // возвращаем исходное оформление; если сервер моргнул — пробуем ещё
+  const originalBrand = JSON.parse(original);
+  const expectedPalettes = [String(originalBrand.paletteDark || originalBrand.palette || 'bone'),
+    String(originalBrand.paletteLight || originalBrand.paletteDark || originalBrand.palette || 'bone')]
+    .join('|');
+  let restoredPalettes = '';
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    restoredPalettes = await evalJs(`(async () => {
+      try {
+        const brand = ${original};
+        await apiCall('/api/site', { method: 'POST', body: { brand } });
+        await apiCall('/api/publish', { method: 'POST', body: {} });
+        app.data = await apiCall('/api/state', { method: 'GET' });
+        render();
+        const b = app.data.site.brand || {};
+        return [String(b.paletteDark || b.palette || 'bone'),
+          String(b.paletteLight || b.paletteDark || b.palette || 'bone')].join('|');
+      } catch (e) {
+        return 'ERR:' + e.message;
+      }
+    })()`);
+    if (restoredPalettes === expectedPalettes) break;
+    await sleep(1500);
+  }
+  check('оформление: исходная палитра вернулась', restoredPalettes === expectedPalettes,
+    { restoredPalettes, expectedPalettes });
   await sleep(2500);
   check('оформление: исходное оформление вернули',
     (await evalJs(`String(app.data.site.brand.paletteDark || app.data.site.brand.palette)`))
