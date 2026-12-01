@@ -184,9 +184,12 @@
     border-bottom: 1px solid var(--hairline);
   }
   .header-in { display: flex; align-items: center; gap: 32px; height: 72px; }
+  section[id] { scroll-margin-top: 96px; }
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
   .logo-mark { width: 12px; height: 12px; background: var(--accent); border-radius: 3px; }
-  .logo-text { font-family: var(--font-display); font-size: 17px; letter-spacing: 0.06em; }
+  .logo-text { font-family: var(--font-display); font-size: 17px; letter-spacing: 0.06em;
+    white-space: nowrap; }
+  @media (max-width: 640px) { .logo-text { font-size: 15px; letter-spacing: .04em; } }
   .logo-img { height: var(--logo-height, 40px); width: auto; display: none; }
   .logo-img--on-dark { display: block; }
   [data-theme="light"] .logo-img--on-dark { display: none; }
@@ -233,8 +236,13 @@
   @media (max-width: 640px) {
     .header-in { height: 60px; gap: 12px; }
     .mobile-menu { inset: 60px 0 auto 0; }
-    .logo-text { font-size: 22px; }
-    .head-phone { display: none; }
+    .logo-img { height: 32px; }
+    .head-phone {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; padding: 0; font-size: 0;
+      border-radius: var(--radius-sm);
+    }
+    .head-phone::before { content: '\260E'; font-size: 18px; line-height: 1; }
   }
   .mobile-menu {
     display: none; position: fixed; inset: 72px 0 auto 0; z-index: 49;
@@ -394,6 +402,11 @@
 
   /* ---------- Тренеры ---------- */
   .coach-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  @media (max-width: 720px) {
+    .coach-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .coach-filters::-webkit-scrollbar { display: none; }
+    .coach-filter { flex-shrink: 0; }
+  }
   .coach-filter { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em;
     text-transform: uppercase; padding: 8px 12px; cursor: pointer; color: var(--text);
     background: none; border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
@@ -403,13 +416,16 @@
   .lead-trainer { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent);
     background: var(--surface); color: var(--text-soft); font-size: 14px; }
   .coach-grid {
-    display: flex; flex-wrap: nowrap; gap: 14px; margin-top: 26px;
+    display: flex; flex-wrap: nowrap; gap: 16px; margin-top: 26px;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-behavior: smooth;
     scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
     padding-bottom: 12px; scrollbar-width: none;
   }
   .coach-grid::-webkit-scrollbar { display: none; }
-  .coach-grid > * { flex: 0 0 248px; scroll-snap-align: start; }
+  .coach-grid > * { flex: 0 0 250px; scroll-snap-align: start; }
+  @media (hover: hover) {
+    .coach-grid { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  }
   .coach-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius); overflow: hidden; }
   .coach-photo { aspect-ratio: 3 / 4; background: var(--raised); overflow: hidden; }
   .coach-photo--empty { display: flex; align-items: center; justify-content: center; }
@@ -419,8 +435,9 @@
   .coach-link { display: block; color: inherit; text-decoration: none; }
   .coach-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .coach-body { padding: 16px 18px 20px; border-top: 1px solid var(--hairline); }
-  .coach-name { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.02em; line-height: 1.15; }
-  .coach-tag { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .coach-name { font-family: var(--font-text); font-weight: 700; font-size: 18px;
+    letter-spacing: -0.01em; line-height: 1.25; }
+  .coach-spec { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
   /* ---------- Расписание ---------- */
   .table-wrap { overflow-x: auto; margin-top: 44px; border: 1px solid var(--hairline); border-radius: var(--radius); }
@@ -447,8 +464,10 @@
     padding: 32px 30px; display: flex; flex-direction: column; position: relative;
   }
   .price-card.featured { border-color: var(--accent); background: var(--raised); }
+  .price-card .btn-outline { border-color: #4A4038; color: var(--text); }
+  .price-card .btn-outline:hover { border-color: var(--muted); background: #2E2721; }
   .price-chip {
-    position: absolute; top: -13px; left: 30px;
+    position: absolute; top: 16px; right: 16px;
     background: var(--accent); color: var(--on-accent);
     font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
     padding: 5px 14px; border-radius: var(--radius-pill);
@@ -501,8 +520,8 @@
     .price-card { padding: 22px 18px; }
     .price-chip { top: -11px; left: 18px; }
 
-    /* первый экран: цены в нём дублируют блок абонементов */
-    .hero-facts { display: none; }
+    /* цены первого экрана: короткой строкой, это главный фильтр по бюджету */
+    .hero-facts { margin-top: 18px; padding-top: 14px; gap: 4px 14px; font-size: 13px; }
     .hero-title { font-size: 30px; }
     .hero-sub { font-size: 15px; }
     .hero-in { gap: 22px; padding-block: 20px 28px; }
@@ -601,7 +620,7 @@
   }
 
   /* ---------- Движение ---------- */
-  /* Анимации включены всегда: настройка prefers-reduced-motion намеренно игнорируется. */
+  /* Движение уважает системную настройку: см. блок reduce ниже. */
   :root { --reveal-y: 22px; --reveal-t: .6s; }
   .reveal {
     transition: opacity var(--reveal-t) cubic-bezier(.22,.61,.36,1),
@@ -615,6 +634,13 @@
   .btn:active { transform: translateY(0); }
   .dir-card, .coach-card, .price-card, .c-card { transition: border-color .2s, transform .25s cubic-bezier(.22,.61,.36,1); }
   .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: translateY(-3px); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    html { scroll-behavior: auto; }
+    html.js .reveal { opacity: 1; transform: none; transition: none; }
+    html.js .reveal img { transform: none; }
+    .btn:hover, .dir-card:hover, .coach-card:hover, .price-card:hover, .c-card:hover { transform: none; }
+  }
   /* При reduce убираем движение, но оставляем мягкое появление:
      сайт не «мёртвый», а вестибулярную нагрузку не создаёт. */
     /* ---------- Вопросы ---------- */
@@ -722,6 +748,7 @@
   }
   .map iframe {
     display: block; width: 100%; height: 100%; min-height: 320px; border: 0;
+    border-radius: var(--radius); filter: brightness(.82) contrast(1.05) saturate(.85);
   }
   @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
 
@@ -1083,7 +1110,6 @@
           <p class="consent-err" id="fConsentErr" role="alert">Поставь галочку согласия — без неё не отправим</p>
         </div>
         <button class="btn btn-primary" type="submit" id="leadSubmit">{{lead.button}}</button>
-        <p class="lead-note">{{lead.note}}</p>
         <p class="lead-error" id="leadError" role="alert">{{lead.errorLead}}
           <!--c:leadtel:start-->
           <a href="tel:+79001234567">+7 (900) 123-45-67</a>

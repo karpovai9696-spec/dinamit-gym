@@ -44,7 +44,7 @@ CARD = '''      <article class="coach-card" data-slug="{slug}" data-profile="{pr
         {photo}
         <div class="coach-body">
           <h3 class="coach-name">{name}</h3>
-          <p class="coach-tag">{role}</p>
+          <p class="coach-spec">{spec}</p>
         </div>
         </a>
       </article>'''
@@ -133,7 +133,7 @@ def trainer_visible(t):
 def trainer_photo_card(t):
     """Фото для карточки на главной — всегда в обёртке .coach-photo."""
     extra = '' if trainer_has_photo(t) else ' coach-photo--empty'
-    return '<div class="coach-photo%s">%s</div>' % (extra, trainer_photo_inner(t))
+    return '<div class="coach-photo%s">%s</div>' % (extra, trainer_photo_inner(t, eager=True))
 
 
 def trainer_photo(t, eager=False):
@@ -148,7 +148,10 @@ def render_cards(trainers):
         CARD.format(
             slug=html.escape(t['slug'], quote=True),
             name=html.escape(t['name']),
-            role=html.escape(t.get('role', 'Тренер')),
+            spec=html.escape(', '.join(filter(None, [
+                str(t.get('tier') or t.get('role') or 'Тренер'),
+                str(t.get('experience') or ''),
+            ]))),
             profile=html.escape(', '.join(str(p).strip() for p in (t.get('profile') or [])), quote=True),
             photo=trainer_photo_card(t),
         )
