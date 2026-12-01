@@ -648,6 +648,7 @@ function renderBrand(data) {
       <div class="brand-actions">
         <button class="btn ghost small" type="button" id="brandCancel">Отменить изменения</button>
         <button class="btn ghost small" type="button" id="brandHistory">Откатить к предыдущей</button>
+        <a class="btn ghost small" id="brandOpenSite" href="../" target="_blank" rel="noopener">Открыть сайт</a>
         <button class="btn accent" data-save="brand" id="brandSave" disabled>Опубликовать оформление</button>
       </div>
     </div>
@@ -1158,6 +1159,11 @@ function bindPreview() {
     const presetDelete = event.target.closest('[data-preset-delete]');
     if (presetDelete) {
       deletePreset(presetDelete.dataset.presetDelete);
+      return;
+    }
+    const openSite = event.target.closest('#brandOpenSite');
+    if (openSite) {
+      openSite.setAttribute('href', '../?v=' + Date.now());
       return;
     }
     const modeBtn = event.target.closest('[data-preview-mode]');
