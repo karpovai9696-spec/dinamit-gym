@@ -645,7 +645,11 @@ function renderBrand(data) {
     <div class="brand-head">
       <h1>Оформление</h1>
       <p class="brand-status is-clean" id="brandStatus">Всё сохранено</p>
-      <button class="btn accent" data-save="brand" id="brandSave" disabled>Опубликовать оформление</button>
+      <div class="brand-actions">
+        <button class="btn ghost small" type="button" id="brandCancel">Отменить изменения</button>
+        <button class="btn ghost small" type="button" id="brandHistory">Откатить к предыдущей</button>
+        <button class="btn accent" data-save="brand" id="brandSave" disabled>Опубликовать оформление</button>
+      </div>
     </div>
     <p class="hint">Меняйте справа видно сразу. На сайте появится только после
       «Опубликовать оформление».</p>
@@ -759,6 +763,32 @@ function collectBrand() {
     // свои палитры, сохранённые в админке
     presets: brand.presets || [],
   };
+}
+
+function confirmDialog(title, lines, okText) {
+  return new Promise((resolve) => {
+    const back = document.createElement('div');
+    back.className = 'modal-back';
+    back.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <h3>${esc(title)}</h3>
+      <ul>${lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="row">
+        <button class="btn ghost" type="button" data-cancel>Отмена</button>
+        <button class="btn accent" type="button" data-ok>${esc(okText || 'Опубликовать')}</button>
+      </div>
+    </div>`;
+    document.body.appendChild(back);
+    const close = (val) => { back.remove(); resolve(val); };
+    back.addEventListener('click', (event) => {
+      if (event.target === back || event.target.closest('[data-cancel]')) close(false);
+      if (event.target.closest('[data-ok]')) close(true);
+    });
+    document.addEventListener('keydown', function onKey(event) {
+      if (event.key !== 'Escape') return;
+      document.removeEventListener('keydown', onKey);
+      close(false);
+    });
+  });
 }
 
 function brandPaletteTitle(key) {
@@ -995,6 +1025,39 @@ function bindPreview() {
       deletePreset(presetDelete.dataset.presetDelete);
       return;
     }
+    const cancelBtn = event.target.closest('#brandCancel');
+    if (cancelBtn) {
+      apiCall('/api/state').then((state) => {
+        app.data = state;
+        render();
+        toast('Изменения отменены');
+      }).catch((e) => toast(e.message, true));
+      return;
+    }
+    const historyBtn = event.target.closest('#brandHistory');
+    if (historyBtn) {
+      (async () => {
+        try {
+          const res = await apiCall('/api/brand/history');
+          const items = res.items || [];
+          if (!items.length) return toast('Истории пока нет — оформление ещё не меняли');
+          const when = new Date(items[0].ts * 1000).toLocaleString('ru-RU');
+          const ok = await confirmDialog('Вернуть предыдущее оформление?',
+            ['Версия от ' + when + ' загрузится в черновик',
+             'На сайте она появится только после «Опубликовать оформление»'],
+            'Загрузить в черновик');
+          if (!ok) return;
+          const restored = await apiCall('/api/brand/restore',
+            { method: 'POST', body: { id: items[0].id } });
+          app.data = restored.state;
+          render();
+          toast('Предыдущая версия в черновике — проверьте и опубликуйте');
+        } catch (e) {
+          toast(e.message, true);
+        }
+      })();
+      return;
+    }
     const brandTab = event.target.closest('[data-brand-tab]');
     if (brandTab) {
       card.querySelectorAll('[data-brand-tab]').forEach((b) => {
@@ -1029,6 +1092,9 @@ function bindPreview() {
   updateContrastHint();
   fitPreview();
   window.addEventListener('resize', fitPreview);
+  window.onbeforeunload = () => (app.tab === 'brand' && brandChanges().length)
+    ? 'Есть неопубликованные изменения оформления'
+    : null;
   refreshPreview();
 }
 
@@ -1112,6 +1178,11 @@ async function deletePreset(id) {
 }
 
 async function saveBrand() {
+  const changes = brandChanges();
+  if (!changes.length) return toast('Изменений нет');
+  const ok = await confirmDialog('Опубликовать оформление?',
+    changes.map((c) => 'Изменено: ' + c), 'Опубликовать на сайте');
+  if (!ok) return;
   const brand = collectBrand();
   setBusy(true);
   try {

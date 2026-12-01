@@ -391,8 +391,12 @@ try {
         .getPropertyValue('--font-display').trim();
     })()`)).includes('Unbounded'));
 
-  // применить к сайту
+  // применить к сайту: подтверждение в модалке
   await evalJs(`document.querySelector('[data-save="brand"]').click()`);
+  await sleep(400);
+  check('оформление: публикация спрашивает подтверждение',
+    await evalJs(`!!document.querySelector('.modal-back [data-ok]')`));
+  await evalJs(`document.querySelector('.modal-back [data-ok]').click()`);
   const toastBrand = await waitToast(/Оформление/);
   check('оформление: свои палитры применяются к сайту',
     (await evalJs(`String(app.data.site.brand.paletteDark)`)) === 'custom'

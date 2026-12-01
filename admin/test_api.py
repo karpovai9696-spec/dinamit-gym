@@ -487,6 +487,24 @@ def main():
         code, payload, _ = request('POST', '/api/trainers', {'trainers': trainers_now}, headers=auth)
         check('тренер: откат к исходным данным', code == 200 and payload['ok'], payload.get('errors'))
 
+        # история оформления: снимок при сохранении и откат
+        history_before = request('GET', '/api/brand/history', headers=auth)[1]['items']
+        current = request('GET', '/api/state', headers=auth)[1]
+        brand = dict(current['site']['brand'])
+        brand['logoHeight'] = 52
+        code, payload, _ = request('POST', '/api/site', {'brand': brand}, headers=auth)
+        history_after = request('GET', '/api/brand/history', headers=auth)[1]['items']
+        check('оформление: сохранение добавляет версию в историю',
+              code == 200 and len(history_after) == len(history_before) + 1,
+              (len(history_before), len(history_after)))
+        code, payload, _ = request('POST', '/api/brand/restore',
+                                   {'id': history_after[0]['id']}, headers=auth)
+        check('оформление: откат возвращает прошлую высоту логотипа',
+              code == 200 and payload['state']['site']['brand'].get('logoHeight') == current['site']['brand'].get('logoHeight'),
+              payload.get('errors'))
+        brand['logoHeight'] = current['site']['brand'].get('logoHeight')
+        request('POST', '/api/site', {'brand': brand}, headers=auth)
+
         code, payload = multipart('/api/photo', {'slug': '../hack'}, 'p.jpg', buf.getvalue(), auth)
         check('фото: неизвестный тренер — 400', code == 400, code)
     finally:

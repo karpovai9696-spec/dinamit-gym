@@ -51,6 +51,9 @@ REPO_DIR = os.environ.get('REPO_DIR') or os.path.dirname(os.path.dirname(os.path
 PUSH = os.environ.get('PUSH', '1') != '0'
 CONTENT_DIR = os.path.join(REPO_DIR, 'content')
 BRAND_DIR = os.path.join(REPO_DIR, 'assets', 'brand')
+HISTORY_DIR = os.path.join(REPO_DIR, '.admin')
+HISTORY_PATH = os.path.join(HISTORY_DIR, 'brand-history.json')
+HISTORY_LIMIT = 20
 FILES = ('trainers.json', 'site.json')
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 CLOCK_RE = re.compile(r'^(\d{1,2}):(\d{2})$')
@@ -227,6 +230,32 @@ def fmt_size(size):
 def photo_paths(slug):
     base = os.path.join(PHOTO_DIR, slug)
     return base + '.webp', base + '.jpg'
+
+
+def load_brand_history():
+    try:
+        with open(HISTORY_PATH, encoding='utf-8') as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def add_brand_snapshot(brand):
+    """Сохранить копию оформления перед публикацией новой версии."""
+    if not isinstance(brand, dict) or not brand:
+        return
+    items = load_brand_history()
+    items.append({'ts': int(time.time()), 'brand': brand})
+    items = items[-HISTORY_LIMIT:]
+    try:
+        os.makedirs(HISTORY_DIR, exist_ok=True)
+        tmp = HISTORY_PATH + '.new'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(items, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, HISTORY_PATH)
+    except OSError:
+        pass
 
 
 def photo_state(slug):
@@ -1398,6 +1427,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.api_photo_get(path[len('/api/photo/'):])
         if path == '/api/state':
             return self.api_send(200, self.api_state())
+        if path == '/api/brand/history':
+            items = load_brand_history()
+            return self.api_send(200, {'ok': True, 'items': [
+                {'id': str(i), 'ts': item.get('ts', 0)}
+                for i, item in enumerate(items)
+            ][::-1]})
         return self.api_send(404, {'ok': False, 'errors': ['нет такого метода']})
 
     def api_photo_get(self, slug):
@@ -1466,6 +1501,17 @@ class Handler(BaseHTTPRequestHandler):
             if err:
                 return self.api_send(400, {'ok': False, 'errors': [err]})
             return self.api_save_site(body)
+        if path == '/api/brand/history':
+            items = load_brand_history()
+            return self.api_send(200, {'ok': True, 'items': [
+                {'id': str(i), 'ts': item.get('ts', 0)}
+                for i, item in enumerate(items)
+            ][::-1]})
+        if path == '/api/brand/restore':
+            body, err = self.read_json_body(length)
+            if err:
+                return self.api_send(400, {'ok': False, 'errors': [err]})
+            return self.api_brand_restore(body)
         if path == '/api/theme':
             return self.api_theme(length)
         if path == '/api/presets':
@@ -1483,6 +1529,22 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/publish':
             return self.api_publish()
         return self.api_send(404, {'ok': False, 'errors': ['нет такого метода']})
+
+    def api_brand_restore(self, body):
+        items = load_brand_history()
+        raw = str((body or {}).get('id', ''))
+        if not raw.isdigit() or int(raw) >= len(items):
+            return self.api_send(400, {'ok': False, 'errors': ['нет такой версии']})
+        snapshot = items[int(raw)].get('brand')
+        if not isinstance(snapshot, dict) or not snapshot:
+            return self.api_send(400, {'ok': False, 'errors': ['пустая версия']})
+        site = load_json('site.json', {})
+        site['brand'] = snapshot
+        ok, out = save_json('site.json', site)
+        if not ok:
+            return self.api_send(500, {'ok': False, 'errors': [out]})
+        return self.api_send(200, {'ok': True, 'output': out.strip()[-1200:],
+                                   'state': self.api_state()})
 
     def api_save_site(self, body):
         site = load_json('site.json', {})
@@ -1512,6 +1574,7 @@ class Handler(BaseHTTPRequestHandler):
             brand = {key: value for key, value in (body.get('brand') or {}).items()}
             errors += validate_brand(brand)
             if not errors:
+                add_brand_snapshot(site.get('brand') or {})
                 site['brand'] = brand
         if 'blocks' in body:
             blocks = body.get('blocks') or {}
