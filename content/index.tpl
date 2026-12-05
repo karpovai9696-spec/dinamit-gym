@@ -687,6 +687,7 @@
   }
   .field select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 21px) 50%, calc(100% - 16px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
   .field input::placeholder { color: var(--placeholder); }
+  .field input::placeholder { color: var(--muted); opacity: .85; }
   .field input:focus, .field select:focus {
     outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring);
   }
@@ -776,6 +777,373 @@
       margin: 20px 0 0; padding: 0; overflow: visible;
     }
     .price-grid > * { flex: none; width: auto; }
+  }
+
+  /* ============================================================
+     iOS 26 layer: формы, материалы, типографика, контролы.
+     Цвета бренда не меняются — только поверхности, радиусы и шкала.
+     ============================================================ */
+  :root {
+    --r-xs: 10px; --r-sm: 14px; --r-md: 20px; --r-lg: 26px; --r-xl: 32px;
+    --r-pill: 999px;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+      'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .22), 0 6px 20px rgba(0, 0, 0, .16);
+    --shadow-2: 0 18px 44px rgba(0, 0, 0, .28), 0 4px 12px rgba(0, 0, 0, .18);
+    --glass: rgba(36, 30, 26, .72);
+    --glass-strong: rgba(36, 30, 26, .92);
+    --glass-line: rgba(246, 244, 240, .10);
+  }
+  [data-theme="light"] {
+    --shadow-1: 0 1px 2px rgba(23, 19, 15, .06), 0 8px 24px rgba(23, 19, 15, .08);
+    --shadow-2: 0 20px 48px rgba(23, 19, 15, .14), 0 3px 10px rgba(23, 19, 15, .08);
+    --glass: rgba(255, 255, 255, .72);
+    --glass-strong: rgba(255, 255, 255, .92);
+    --glass-line: rgba(23, 19, 15, .08);
+  }
+
+  body {
+    font-family: var(--sans);
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --- Типографика: снимаем капс и жёсткий дисплейный шрифт с заголовков --- */
+  .hero-title, .sec-title {
+    font-family: var(--sans);
+    text-transform: none;
+    font-weight: 800;
+    letter-spacing: -0.032em;
+    line-height: 1.03;
+  }
+  .hero-title { font-size: clamp(34px, 5.2vw, 62px); }
+  .sec-title { font-size: clamp(25px, 3.4vw, 38px); }
+  .hero-sub, .sec-sub { font-size: 17px; line-height: 1.5; color: var(--text-soft); }
+  .hero-note, .hero-meta { font-family: var(--sans); font-size: 13px; letter-spacing: 0; }
+  .coach-name { font-family: var(--sans); font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+  .coach-spec { font-size: 13px; line-height: 1.35; }
+  .price-label, .price-per, .why-num, .faq-item summary::after { font-family: var(--sans); }
+  .price-amount { font-family: var(--sans); font-weight: 800; letter-spacing: -0.04em; }
+
+  /* --- Кнопки: капсулы, press-эффект, фокус-кольцо --- */
+  .btn {
+    border-radius: var(--r-pill);
+    min-height: 48px;
+    padding: 13px 22px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    transition: transform .12s ease, opacity .12s ease, background .18s ease,
+      border-color .18s ease, box-shadow .18s ease;
+  }
+  .btn:active { transform: scale(.97); opacity: .92; }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--focus-ring), var(--shadow-1); }
+  .btn-primary { box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+  .btn-primary:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, .26); }
+  .btn-outline {
+    border-color: var(--glass-line);
+    background: rgba(246, 244, 240, .04);
+    border-radius: var(--r-pill);
+  }
+  [data-theme="light"] .btn-outline { background: rgba(255, 255, 255, .55); }
+  .btn-outline:hover { border-color: var(--muted); background: rgba(246, 244, 240, .08); }
+
+  /* --- Шапка: стеклянная панель --- */
+  .header {
+    background: var(--glass);
+    border-bottom: 1px solid var(--glass-line);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header {
+      background: color-mix(in srgb, var(--bg) 72%, transparent);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+    }
+  }
+  .header-in { height: 64px; gap: 18px; }
+  .nav a {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    color: var(--text-soft);
+  }
+  .nav a:hover { color: var(--text); }
+  .head-phone {
+    border-radius: var(--r-pill);
+    border-color: var(--glass-line);
+    background: rgba(246, 244, 240, .05);
+    font-family: var(--sans);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  [data-theme="light"] .head-phone { background: rgba(255, 255, 255, .6); }
+  .theme-toggle, .burger { border-radius: var(--r-pill); background: rgba(246, 244, 240, .05); }
+  [data-theme="light"] .theme-toggle,
+  [data-theme="light"] .burger { background: rgba(255, 255, 255, .6); }
+
+  /* --- Мобильное меню: лист со стеклом --- */
+  .mobile-menu {
+    background: var(--glass-strong);
+    border-bottom: 1px solid var(--glass-line);
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  @supports ((backdrop-filter: blur(1px))) {
+    .mobile-menu {
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(28px) saturate(180%);
+    }
+  }
+  .mobile-menu a {
+    font-family: var(--sans);
+    font-size: 17px;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    border-radius: var(--r-sm);
+    padding: 14px 16px;
+  }
+
+  /* --- Hero: мягкое свечение акцента и капсулы фактов --- */
+  .hero { position: relative; }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -10% -20% auto -20%;
+    height: 60%;
+    background: radial-gradient(60% 60% at 30% 0%, rgba(255, 106, 88, .16), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-in { position: relative; z-index: 1; }
+  .hero-facts { gap: 8px; flex-wrap: wrap; }
+  .hero-facts li {
+    border: 1px solid var(--glass-line);
+    background: rgba(246, 244, 240, .05);
+    border-radius: var(--r-pill);
+    padding: 7px 14px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+  [data-theme="light"] .hero-facts li { background: rgba(255, 255, 255, .6); }
+  .hero-facts li::before { background: var(--accent); }
+  .hero-photo img { border-radius: var(--r-xl); }
+
+  /* --- Секции: группированные панели --- */
+  .dir-card, .price-card, .coach-card, .faq-item, .lead-form, .table-wrap {
+    border-radius: var(--r-lg);
+    border: 1px solid var(--glass-line);
+    background: var(--glass);
+    box-shadow: var(--shadow-1);
+  }
+  @supports ((backdrop-filter: blur(1px))) {
+    .dir-card, .price-card, .coach-card, .faq-item, .lead-form, .table-wrap {
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+  }
+  .dir-card { padding: 22px; }
+  .dir-card h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -0.02em; }
+  .dir-desc, .dir-card p { font-size: 15px; line-height: 1.45; }
+
+  /* --- Тренеры: карточки статичные, стеклянные, скруглённые --- */
+  .coach-card { overflow: hidden; }
+  .coach-photo { border-radius: 0; }
+  .coach-body { padding: 14px 16px 16px; }
+  .coach-card:hover { transform: none; }
+
+  /* --- Тарифы --- */
+  .price-chip {
+    border-radius: var(--r-pill);
+    font-family: var(--sans);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    padding: 6px 14px;
+  }
+  .price-list li { font-size: 15px; line-height: 1.4; }
+  .price-list li::before { content: '✓'; color: var(--accent); font-weight: 800; }
+  .price-card .btn { width: 100%; }
+
+  /* --- Расписание: карточка со стеклом и hairline-строками --- */
+  .table-wrap { overflow: hidden; }
+  .sched th, .sched thead th {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--muted);
+    background: rgba(246, 244, 240, .04);
+  }
+  [data-theme="light"] .sched th { background: rgba(23, 19, 15, .04); }
+  .sched td { border-color: var(--glass-line); font-size: 15px; }
+
+  /* --- FAQ: строки как в настройках iOS --- */
+  .faq-list { display: grid; gap: 10px; border: 0; }
+  .faq-item { overflow: hidden; }
+  .faq-item summary {
+    padding: 18px 20px;
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .faq-item summary::after {
+    content: '›';
+    font-size: 22px;
+    line-height: 1;
+    color: var(--muted);
+    transform: rotate(90deg);
+    transition: transform .2s ease;
+  }
+  .faq-item[open] summary::after { transform: rotate(-90deg); }
+  .faq-item p { padding: 0 20px 18px; font-size: 15px; }
+
+  /* --- Анкета: инпуты как в iOS --- */
+  .lead-form { padding: 24px 22px; }
+  .field label {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .field input, .field select {
+    min-height: 50px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--glass-line);
+    background: rgba(246, 244, 240, .05);
+    padding: 13px 15px;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--text);
+  }
+  [data-theme="light"] .field input,
+  [data-theme="light"] .field select { background: rgba(255, 255, 255, .65); }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--focus-ring);
+  }
+  .consent input { border-radius: 6px; }
+  .consent span { font-size: 13px; line-height: 1.45; color: var(--muted); }
+
+  /* --- Нижняя панель: плавающая капсула --- */
+  .m-bar {
+    left: 12px; right: 12px; bottom: 12px;
+    border-radius: var(--r-pill);
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--shadow-2);
+    padding: 8px;
+    gap: 8px;
+  }
+  @supports ((backdrop-filter: blur(1px))) {
+    .m-bar {
+      -webkit-backdrop-filter: blur(30px) saturate(200%);
+      backdrop-filter: blur(30px) saturate(200%);
+    }
+  }
+  .m-bar .btn { border-radius: var(--r-pill); min-height: 48px; }
+  .m-bar__call { border-radius: var(--r-pill); border-width: 1px; border-color: var(--glass-line); }
+
+  /* --- Cookie-баннер: карточка со стеклом --- */
+  .cookie {
+    left: 12px; right: 12px; bottom: 12px;
+    border-radius: var(--r-lg);
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--shadow-2);
+    padding: 16px 18px;
+  }
+  @supports ((backdrop-filter: blur(1px))) {
+    .cookie {
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(28px) saturate(180%);
+    }
+  }
+  .cookie p { font-size: 13px; line-height: 1.45; color: var(--text-soft); }
+
+  /* --- Бегущая строка: спокойные капсулы, без движения --- */
+  .ticker-in span {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--muted);
+    padding: 12px 18px;
+  }
+
+  /* --- Футер --- */
+  .footer { font-size: 13px; }
+  .footer a { font-size: 13px; }
+
+  @media (max-width: 720px) {
+    .header-in { height: 58px; gap: 10px; }
+    .hero-title { font-size: clamp(30px, 8.6vw, 40px); }
+    .sec-title { font-size: 26px; }
+    .dir-card, .price-card, .coach-card, .faq-item, .lead-form, .table-wrap {
+      border-radius: var(--r-md);
+    }
+    .hero::before { inset: -6% -30% auto -30%; height: 46%; }
+  }
+
+  /* --- iOS: фильтры-сегменты, тарифные метки, мелкие детали --- */
+  .coach-filters {
+    gap: 6px;
+    padding: 4px;
+    background: rgba(246, 244, 240, .04);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--r-pill);
+    width: fit-content;
+    max-width: 100%;
+  }
+  [data-theme="light"] .coach-filters { background: rgba(255, 255, 255, .55); }
+  .coach-filter {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: var(--r-pill);
+    padding: 8px 16px;
+    min-height: 36px;
+  }
+  .coach-filter:hover { color: var(--text); border-color: transparent; }
+  .coach-filter[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+  }
+  .price-label {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--muted);
+  }
+  .price-per { font-family: var(--sans); font-size: 13px; }
+  .price-card.featured {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-2);
+  }
+  .sec-sub { color: var(--muted); }
+  .faq-item p { color: var(--text-soft); }
+  .dir-card:hover { box-shadow: var(--shadow-2); }
+  .sched caption, .table-wrap caption { font-family: var(--sans); font-size: 13px; }
+  .footer { border-top: 1px solid var(--glass-line); }
+  @media (max-width: 720px) {
+    .coach-filters { flex-wrap: nowrap; overflow-x: auto; width: auto; }
   }
 </style>
 </head>
