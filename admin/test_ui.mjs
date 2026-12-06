@@ -258,10 +258,10 @@ try {
   await evalJs(`document.querySelector('#tabs [data-tab="brand"]').click()`);
   await sleep(1600);
   check('оформление: схемы отдельно для тёмной темы',
-    (await evalJs(`document.querySelectorAll('#view input[name="paletteDark"]').length`)) === 12,
+    (await evalJs(`document.querySelectorAll('#view input[name="paletteDark"]').length`)) === 17,
     await evalJs(`document.querySelectorAll('#view input[name="paletteDark"]').length`));
   check('оформление: схемы отдельно для светлой темы',
-    (await evalJs(`document.querySelectorAll('#view input[name="paletteLight"]').length`)) === 12,
+    (await evalJs(`document.querySelectorAll('#view input[name="paletteLight"]').length`)) === 17,
     await evalJs(`document.querySelectorAll('#view input[name="paletteLight"]').length`));
   check('оформление: четыре набора + свои шрифты',
     (await evalJs(`document.querySelectorAll('#view input[name="fonts"]').length`)) === 5);

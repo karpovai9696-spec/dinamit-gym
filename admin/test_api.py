@@ -215,8 +215,8 @@ def main():
               photo_code == 200 and photo_ctype.startswith('image/'), photo_ctype)
 
         code, options, _ = request('GET', '/api/options', headers=auth)
-        check('оформление: 11 палитр и 4 набора шрифтов',
-              code == 200 and len(options['palettes']) == 11 and len(options['fonts']) == 4,
+        check('оформление: 16 палитр и 4 набора шрифтов',
+              code == 200 and len(options['palettes']) == 16 and len(options['fonts']) == 4,
               {'palettes': len(options.get('palettes') or []), 'fonts': len(options.get('fonts') or [])})
         check('оформление: у палитр есть цвета для тёмной и светлой темы',
               all(p['dark'].get('bg') and p['light'].get('bg') for p in options['palettes']))

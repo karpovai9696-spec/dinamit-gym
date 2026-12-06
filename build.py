@@ -327,6 +327,46 @@ PALETTES = {
             'light': {'bg': '#FFFFFF', 'surface': '#F5F5F5', 'text': '#0B0B0C', 'accent': '#C41B10'},
         },
     },
+    'hot-steel': {
+        'title': 'Жаркая сталь',
+        'note': 'Уголь и терракота — теплее и дороже коралла',
+        'base': {
+            'dark': {'bg': '#1A1410', 'surface': '#261E18', 'text': '#F5EDE6', 'accent': '#E87A4A'},
+            'light': {'bg': '#FDF6F0', 'surface': '#FFFFFF', 'text': '#1A1410', 'accent': '#D65A2E'},
+        },
+    },
+    'ice-sweat': {
+        'title': 'Лёд и пот',
+        'note': 'Холодная база с бирюзовым акцентом — кардио и функционал',
+        'base': {
+            'dark': {'bg': '#0D141A', 'surface': '#141E2A', 'text': '#E8F0F8', 'accent': '#00C2A8'},
+            'light': {'bg': '#F0F7FA', 'surface': '#FFFFFF', 'text': '#0D141A', 'accent': '#00967A'},
+        },
+    },
+    'mono-graphite': {
+        'title': 'Графит',
+        'note': 'Монохром: главное — типографика и фото, акцент серый',
+        'base': {
+            'dark': {'bg': '#121212', 'surface': '#1E1E1E', 'text': '#EAEAEA', 'accent': '#A0A0A0'},
+            'light': {'bg': '#F2F2F2', 'surface': '#FFFFFF', 'text': '#121212', 'accent': '#606060'},
+        },
+    },
+    'high-voltage': {
+        'title': 'Высокое напряжение',
+        'note': 'Неоновая маджента для молодой аудитории',
+        'base': {
+            'dark': {'bg': '#0A0A0F', 'surface': '#13131F', 'text': '#F8F8FF', 'accent': '#FF2D75'},
+            'light': {'bg': '#FAF8FF', 'surface': '#FFFFFF', 'text': '#0A0A0F', 'accent': '#E6005C'},
+        },
+    },
+    'black-gold': {
+        'title': 'Чёрное золото',
+        'note': 'Шампань на угле — взрослый зал с историей',
+        'base': {
+            'dark': {'bg': '#0F0D08', 'surface': '#1A160F', 'text': '#F5F0E6', 'accent': '#D4A843'},
+            'light': {'bg': '#FAF6EE', 'surface': '#FFFFFF', 'text': '#0F0D08', 'accent': '#B88A2E'},
+        },
+    },
 }
 
 FONT_PRESETS = {

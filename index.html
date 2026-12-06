@@ -1260,6 +1260,15 @@
   @media (max-width: 720px) {
     .coach-filters { flex-wrap: nowrap; overflow-x: auto; width: auto; }
   }
+
+  @media (prefers-contrast: more) {
+    .header, .mobile-menu, .m-bar, .cookie, .dir-card, .price-card,
+    .coach-card, .faq-item, .lead-form, .table-wrap {
+      -webkit-backdrop-filter: none; backdrop-filter: none;
+      background: var(--surface);
+      box-shadow: none;
+    }
+  }
 </style>
 </head>
 <body>
