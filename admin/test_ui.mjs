@@ -635,7 +635,7 @@ try {
   // вопросы
   await evalJs(`document.querySelector('#tabs [data-tab="faq"]').click()`);
   await sleep(400);
-  check('вопросы: четыре', (await evalJs(`document.querySelectorAll('[data-faq]').length`)) === 4);
+  check('вопросы: пять', (await evalJs(`document.querySelectorAll('[data-faq]').length`)) === 5);
   check('вопросы: первый заполнен',
     (await evalJs(`document.querySelector('[data-faq] [name="q"]').value`)).includes('тренировку'));
 
