@@ -129,12 +129,13 @@ def trainer_has_description(t):
 
 
 def trainer_visible(t):
-    """На сайте: галочка «на сайте» + есть описание.
+    """На сайте: галочка «на сайте» + фото или описание.
 
-    Фото не обязательно: без него карточка и страница показывают инициалы,
-    пока менеджер не загрузит портрет.
+    Тренеры без описания уже показываются карточкой с фото и именем —
+    описание менеджер присылает позже.
     """
-    return bool(t.get('published', True)) and trainer_has_description(t)
+    return bool(t.get('published', True)) and (
+        trainer_has_photo(t) or trainer_has_description(t))
 
 
 def trainer_photo_card(t, eager=True):
@@ -1404,6 +1405,11 @@ def trainer_sections(t, x):
                  + '</ul>') if extra['specs'] else ''
         profile_html = ('<section class="specialties"><h2>Специализация и направления</h2>'
                         '<div class="specialties-grid">' + chips + specs + '</div></section>')
+
+    if not (bio_html or profile_html or spec_html):
+        bio_html = ('<section class="soon"><h2>О тренере</h2>'
+                    '<p>Подробное описание скоро появится — уточните у администратора '
+                    'или по телефону ниже.</p></section>')
 
     socials_html = ''
     links = []

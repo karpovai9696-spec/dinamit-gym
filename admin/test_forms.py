@@ -335,8 +335,10 @@ def main():
             restore()
             check('site.json восстановлен', read('content/site.json') == site_before)
             check('trainers.json восстановлен', read('content/trainers.json') == trainers_before)
-            check('страница t-02 скрыта: нет описания',
-          not os.path.exists(os.path.join(REPO, 'trainer-t-02.html')))
+            t02 = os.path.join(REPO, 'trainer-t-02.html')
+    check('страница t-02 создана: есть фото, описания пока нет', os.path.exists(t02))
+    check('страница t-02: заглушка «О тренере»',
+          os.path.exists(t02) and 'О тренере' in open(t02, encoding='utf-8').read())
     check('страница с описанием на месте',
           os.path.exists(os.path.join(REPO, 'trainer-t-11.html')))
 
