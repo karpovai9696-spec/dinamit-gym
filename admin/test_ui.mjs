@@ -581,7 +581,7 @@ try {
     (await evalJs(`document.querySelector('[data-text="seo.title"]').value`)).includes('Dynamite Gym'),
     await evalJs(`document.querySelector('[data-text="seo.title"]').value`));
   check('тексты: заголовок первого экрана на месте',
-    (await evalJs(`document.querySelector('[data-text="hero.k1"]').value`)) === 'Тренажёрный');
+    (await evalJs(`document.querySelector('[data-text="hero.k1"]').value`)) === 'Фитнес-центр');
   await evalJs(`(() => {
     const el = document.querySelector('[data-text="hero.note"]');
     el.value = 'Перезвоним в течение 30 минут в часы работы';

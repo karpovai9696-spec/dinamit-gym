@@ -1607,7 +1607,10 @@ class Handler(BaseHTTPRequestHandler):
         if 'contacts' in body:
             c = dict(site.get('contacts') or {})
             for key, value in (body.get('contacts') or {}).items():
-                c[key] = value if isinstance(value, str) else str(value)
+                if key == 'openingHours' and isinstance(value, list):
+                    c[key] = value
+                else:
+                    c[key] = value if isinstance(value, str) else str(value)
             errors += validate_contacts(c)
             if not errors:
                 apply_contacts(site, c)
@@ -1665,6 +1668,10 @@ class Handler(BaseHTTPRequestHandler):
                 site['texts'] = dict(site.get('texts') or {}, **texts)
         if 'schedule' in body:
             schedule = normalize_schedule(body.get('schedule') or {})
+            if not schedule.get('firstColumn'):
+                schedule['firstColumn'] = (site.get('schedule') or {}).get('firstColumn') or 'Время'
+            schedule = {k: schedule[k] for k in
+                        ('caption', 'firstColumn', 'columns', 'days', 'note') if k in schedule}
             errors += validate_schedule(schedule)
             if not errors:
                 site['schedule'] = schedule
