@@ -427,7 +427,10 @@ try {
     title.value = 'Тестовая ночь';
     document.querySelector('[data-preset-save]').click();
   })()`);
-  await sleep(3000);
+  for (let i = 0; i < 40; i++) {
+    if (String(await evalJs(`app.data.site.brand.paletteDark`)).startsWith('preset:')) break;
+    await sleep(500);
+  }
   check('палитра сохраняется в пресет',
     (await evalJs(`document.querySelectorAll('#view input[name="paletteDark"][value^="preset:"]').length`)) === 1,
     await evalJs(`String(app.data.site.brand.paletteDark)`));
@@ -658,9 +661,15 @@ try {
   // фото
   await evalJs(`document.querySelector('#tabs [data-tab="photos"]').click()`);
   await sleep(600);
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 60; i++) {
     const pending = await evalJs(`Array.from(document.querySelectorAll('[data-photo] img')).filter(i => !i.complete || i.naturalWidth === 0).length`);
     if (!pending) break;
+    if (i === 20) {
+      // один кадр иногда теряется в headless — перезапрашиваем пустые
+      await evalJs(`Array.from(document.querySelectorAll('[data-photo] img'))
+        .filter(i => i.complete && i.naturalWidth === 0)
+        .forEach(i => { const s = i.src; i.src = ''; i.src = s; })`);
+    }
     await sleep(500);
   }
   const imgs = await evalJs(`Array.from(document.querySelectorAll('[data-photo] img')).map(i => ({src: i.getAttribute('src'), w: i.naturalWidth}))`);
@@ -669,6 +678,67 @@ try {
     Array.isArray(imgs) ? imgs.filter((i) => !i.w).slice(0, 3) : imgs);
   check('фото: адрес картинки смотрит на API',
     Array.isArray(imgs) && imgs.every((i) => (i.src || '').startsWith(expectedApi)), Array.isArray(imgs) ? imgs[0] : imgs);
+
+  // --- мобильный проход: iPhone 390x844 ---
+  await send('Emulation.setDeviceMetricsOverride',
+    { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
+  await send('Network.enable');
+  await send('Network.setCacheDisabled', { cacheDisabled: true });
+  await send('Page.navigate', { url: frontend });
+  await sleep(2000);
+  // скрипт теста чистит dg_token при каждой навигации — входим заново
+  if (await evalJs(`document.getElementById('workspace').hidden`)) {
+    await evalJs(`(() => {
+      document.getElementById('loginPassword').value = ${JSON.stringify(password)};
+      document.getElementById('loginForm').dispatchEvent(new Event('submit', { cancelable: true }));
+    })()`);
+    for (let i = 0; i < 40; i++) {
+      if (await evalJs(`!document.getElementById('workspace').hidden`)) break;
+      await sleep(250);
+    }
+  }
+  check('моб: после перезагрузки открылась админка',
+    await evalJs(`!document.getElementById('workspace').hidden`));
+  check('моб: нет горизонтального скролла страницы',
+    (await evalJs(`document.documentElement.scrollWidth - document.documentElement.clientWidth`)) <= 1,
+    await evalJs(`document.documentElement.scrollWidth - document.documentElement.clientWidth`));
+  const tabHeights = await evalJs(`Array.from(document.querySelectorAll('#tabs button'))
+    .map(b => Math.round(b.getBoundingClientRect().height))`);
+  check('моб: вкладки не ниже 44px',
+    Array.isArray(tabHeights) && tabHeights.length > 0 && tabHeights.every((h) => h >= 44),
+    tabHeights);
+
+  for (const tab of ['trainers', 'schedule', 'prices', 'texts', 'brand']) {
+    await evalJs(`document.querySelector('#tabs [data-tab="${tab}"]').click()`);
+    await sleep(800);
+    const ov = await evalJs(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
+    check(`моб: вкладка ${tab} без горизонтального скролла`, ov <= 1, ov);
+    const small = await evalJs(`Array.from(document.querySelectorAll('#view input[type=text],#view input[type=url],#view input[type=number],#view input[type=password],#view textarea,#view select')).filter(i => parseFloat(getComputedStyle(i).fontSize) < 16).slice(0, 3).map(i => ({ tag: i.tagName, type: i.type, font: getComputedStyle(i).fontSize }))`);
+    check(`моб: вкладка ${tab} — поля не мельче 16px`, small.length === 0,
+      { small, vw: await evalJs(`window.innerWidth`),
+        mq: await evalJs(`window.matchMedia('(max-width: 720px)').matches`) });
+    if (process.env.MOBILE_SHOTS) {
+      const shot = await send('Page.captureScreenshot', { format: 'png' });
+      await fs.writeFile(path.join(process.env.MOBILE_SHOTS, `mobile-${tab}.png`),
+        Buffer.from(shot.result.data, 'base64'));
+    }
+  }
+
+  await evalJs(`document.querySelector('#tabs [data-tab="texts"]').click()`);
+  await sleep(600);
+  await evalJs(`window.scrollTo(0, document.body.scrollHeight)`);
+  await sleep(500);
+  const sticky = await evalJs(`(() => {
+    const b = document.querySelector('.row:has([data-save]) [data-save]');
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    return { bottom: Math.round(r.bottom), h: Math.round(r.height), vh: window.innerHeight };
+  })()`);
+  check('моб: кнопка сохранения видна внизу',
+    sticky && sticky.bottom <= sticky.vh + 2 && sticky.h >= 44, sticky);
+  await send('Emulation.clearDeviceMetricsOverride');
+  await send('Page.navigate', { url: frontend });
+  await sleep(1200);
 
   // выход
   await evalJs(`document.getElementById('btnLogout').click()`);

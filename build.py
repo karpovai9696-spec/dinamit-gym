@@ -40,11 +40,13 @@ TRAINER_PAGE_RE = re.compile(r'^trainer-([a-z0-9]+(?:-[a-z0-9]+)*)\.html$')
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
 CARD = '''      <article class="coach-card" data-slug="{slug}" data-profile="{profile}">
-        <a class="coach-link" href="trainer-{slug}.html">
+        <a class="coach-link" href="trainer-{slug}.html" aria-label="Тренер {name} — подробнее и запись">
         {photo}
+        {badge}
         <div class="coach-body">
           <h3 class="coach-name">{name}</h3>
           <p class="coach-spec">{spec}</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
         </a>
       </article>'''
@@ -104,16 +106,17 @@ def trainer_has_photo(t):
     return os.path.isfile(os.path.join(ROOT, 'assets', 'trainers', slug + '.webp'))
 
 
-def trainer_photo_inner(t, eager=False):
+def trainer_photo_inner(t, eager=False, alt=None):
     """Внутренность фото: картинка или инициалы заглушки."""
     slug = str(t.get('slug') or '')
     if trainer_has_photo(t):
         loading = 'eager' if eager else 'lazy'
         priority = ' fetchpriority="high"' if eager else ''
-        return ('<img src="assets/trainers/%s.webp" alt="%s — тренер зала «Динамит»" '
+        alt_text = ('%s — тренер зала «Динамит»' % esc(t.get('name') or '')) if alt is None else alt
+        return ('<img src="assets/trainers/%s.webp" alt="%s" '
                 'loading="%s"%s decoding="async" width="480" height="640" '
                 'onerror="this.onerror=null;this.src=\'assets/trainers/%s.jpg\'">'
-                % (slug, esc(t.get('name') or ''), loading, priority, slug))
+                % (slug, alt_text, loading, priority, slug))
     initials = ''.join(part[0] for part in str(t.get('name') or '').split()[:2]).upper() or 'DG'
     return '<span class="coach-initials" aria-hidden="true">%s</span>' % esc(initials)
 
@@ -130,15 +133,36 @@ def trainer_visible(t):
     return bool(t.get('published', True)) and trainer_has_photo(t) and trainer_has_description(t)
 
 
-def trainer_photo_card(t):
+def trainer_photo_card(t, eager=True):
     """Фото для карточки на главной — всегда в обёртке .coach-photo."""
     extra = '' if trainer_has_photo(t) else ' coach-photo--empty'
-    return '<div class="coach-photo%s">%s</div>' % (extra, trainer_photo_inner(t, eager=True))
+    return '<div class="coach-photo%s">%s</div>' % (extra, trainer_photo_inner(t, eager=eager, alt=''))
 
 
 def trainer_photo(t, eager=False):
     """Совместимость: фото без обёртки (для страниц, где обёртка своя)."""
     return trainer_photo_inner(t, eager)
+
+
+def trainer_card_spec(t):
+    """Подпись карточки: чем тренер полезен, а не регалии."""
+    specs = [str(s).strip() for s in (t.get('specializations') or []) if str(s).strip()]
+    if specs:
+        return ' · '.join(specs[:3])
+    profile = [str(p).strip() for p in (t.get('profile') or []) if str(p).strip()]
+    if profile:
+        return ' · '.join(profile[:3])
+    return str(t.get('tier') or t.get('role') or 'Тренер')
+
+
+def trainer_card_badge(t):
+    exp = str(t.get('experience') or '').strip()
+    if exp:
+        return '<span class="coach-badge">Стаж %s</span>' % esc(exp)
+    tier = str(t.get('tier') or '')
+    if 'Чемпион' in tier or 'чемпион' in tier:
+        return '<span class="coach-badge">Чемпион мира</span>'
+    return ''
 
 
 def render_cards(trainers):
@@ -148,14 +172,12 @@ def render_cards(trainers):
         CARD.format(
             slug=html.escape(t['slug'], quote=True),
             name=html.escape(t['name']),
-            spec=html.escape(', '.join(filter(None, [
-                str(t.get('tier') or t.get('role') or 'Тренер'),
-                str(t.get('experience') or ''),
-            ]))),
+            spec=html.escape(trainer_card_spec(t)),
+            badge=trainer_card_badge(t),
             profile=html.escape(', '.join(str(p).strip() for p in (t.get('profile') or [])), quote=True),
-            photo=trainer_photo_card(t),
+            photo=trainer_photo_card(t, eager=i < 2),
         )
-        for t in items
+        for i, t in enumerate(items)
     )
 
 

@@ -1174,6 +1174,32 @@
   .sched th, .sched td { padding: 12px 14px; font-size: 14px; line-height: 1.35; }
   .sched td { color: var(--text-soft); }
   .sched td:first-child { font-size: 15px; }
+
+  /* ---------- Карточка тренера: текст поверх фото ---------- */
+  .coach-grid { scroll-snap-type: x mandatory; }
+  .coach-card { scroll-snap-align: start; }
+  .coach-link { position: relative; display: block; border-radius: var(--radius); }
+  .coach-body {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 46px 14px 15px;
+    border-top: 0;
+    background: linear-gradient(180deg, rgba(23,19,15,0) 0%, rgba(23,19,15,.72) 45%, rgba(23,19,15,.94) 100%);
+  }
+  .coach-name { color: #fff; font-size: 17px; line-height: 1.25; padding-right: 38px; }
+  .coach-spec { color: rgba(246,244,240,.72); font-size: 12.5px; line-height: 1.35;
+    margin-top: 4px; padding-right: 38px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .coach-badge { position: absolute; top: 10px; left: 10px; z-index: 2;
+    font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #fff;
+    background: rgba(23,19,15,.6); border: 1px solid rgba(255,255,255,.12);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    padding: 4px 10px; border-radius: 999px; }
+  .coach-go { position: absolute; right: 12px; bottom: 15px; width: 30px; height: 30px;
+    border-radius: 999px; display: grid; place-items: center; color: var(--accent);
+    background: rgba(255,106,88,.16); border: 1px solid rgba(255,255,255,.14); }
+  .coach-go svg { width: 15px; height: 15px; }
+  .coach-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius); }
+  /* Карточки статичные: без transform/filter при наведении */
+  .coach-photo img, .coach-card:hover .coach-photo img { filter: grayscale(1); transform: none; transition: none; }
 </style>
 </head>
 <body>

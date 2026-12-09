@@ -170,6 +170,11 @@ function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([key, title]) => (
     `<button data-tab="${key}" aria-selected="${key === app.tab}">${esc(title)}</button>`
   )).join('');
+  // на телефоне активная вкладка может уехать за край — подкручиваем к ней
+  const active = $('#tabs').querySelector('[aria-selected="true"]');
+  if (active && active.scrollIntoView) {
+    active.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
 }
 
 function render() {

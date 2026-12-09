@@ -245,3 +245,149 @@ details.output pre { max-height: 220px; overflow: auto; background: var(--raised
 .ratio-badge.is-warn { color: #8A5A00; background: #FFF7E6; border-color: #E8D3A8; }
 .preview-bar--jumps { margin-top: -4px; }
 .logo-warn { border-left: 3px solid #E8D3A8; padding-left: 10px; margin: 10px 0 0; }
+
+
+/* ==========================================================================
+   Мобильная админка (iPhone/Android): одна колонка, 16px в полях,
+   крупные кнопки, липкая панель сохранения, нижние шторки.
+   ========================================================================== */
+@media (max-width: 720px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-size: 15px; overflow-x: hidden; }
+
+  .top {
+    padding: 8px 12px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .brand-name { font-size: 13px; letter-spacing: .04em; }
+  .brand .dim { display: none; }
+  .top-actions { gap: 6px; margin-left: auto; }
+  .top-actions .btn { min-height: 42px; padding: 8px 12px; font-size: 13px; }
+  .repo { display: none !important; }
+
+  .wrap {
+    padding: 12px 12px calc(104px + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+  .card { padding: 14px 12px; border-radius: 10px; }
+  h1 { font-size: 19px; }
+  h2 { font-size: 16px; }
+  h3 { font-size: 15px; }
+
+  /* вкладки: горизонтальная лента во всю ширину, крупные тач-таргеты */
+  .tabs {
+    gap: 6px; padding: 2px 0 10px; margin: 0 -12px 4px;
+    padding-left: 12px; padding-right: 12px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+    mask-image: linear-gradient(to right, #000 88%, transparent); }
+  .tabs button {
+    min-height: 44px; padding: 10px 16px; font-size: 14px; scroll-snap-align: start;
+  }
+
+  /* поля: 16px — иначе iOS зумит страницу при фокусе */
+  input[type=text], input[type=url], input[type=number], input[type=password],
+  input[type=file], textarea, select {
+    font-size: 16px; min-height: 48px; padding: 11px 12px;
+    border-radius: 8px;
+  }
+  textarea { min-height: 110px; }
+  .field > span { font-size: 13px; }
+  .field .note { font-size: 12px; }
+  .check { min-height: 44px; }
+  .check input { width: 22px; height: 22px; }
+
+  .grid2 { grid-template-columns: 1fr; gap: 0; }
+
+  /* кнопки: палец, а не мышь */
+  .btn { min-height: 48px; padding: 11px 16px; font-size: 15px; border-radius: 8px; }
+  .btn.small { min-height: 42px; padding: 8px 12px; font-size: 13px; }
+  .row { gap: 8px; }
+  .row .btn { width: 100%; }
+  .row.end { justify-content: stretch; }
+
+  /* липкая панель сохранения в каждой форме */
+  .card > .row:has([data-save]),
+  .card > .row:last-child:has(.btn.accent) {
+    position: sticky; bottom: 0; z-index: 15;
+    flex-direction: column; align-items: stretch;
+    margin: 14px -12px -14px; padding: 10px 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, .97);
+    border-top: 1px solid var(--hairline);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .item { padding: 12px 10px; border-radius: 10px; }
+  .item-head { flex-wrap: wrap; row-gap: 6px; }
+  .item-head h3 { font-size: 13px; }
+  .item-head .del { margin-left: auto; }
+
+  /* фото тренера: превью слева, поля справа, на 360px — столбиком */
+  .photos { grid-template-columns: 86px minmax(0, 1fr); gap: 10px; }
+  .photos img, .photos .noimg { width: 86px; height: 115px; }
+  @media (max-width: 380px) {
+    .photos { grid-template-columns: 1fr; }
+    .photos img, .photos .noimg { width: 96px; height: 128px; }
+  }
+
+  /* оформление */
+  .brand-head { gap: 8px; }
+  .brand-head .btn { margin-left: 0; width: 100%; }
+  .brand-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .brand-preview { position: static; order: 2; min-width: 0; overflow: hidden; }
+  .preview-stage { width: 100%; max-width: 100%; overflow: hidden; }
+  .brand-grid--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .brand-card { padding: 10px 12px; }
+  .brand-tabs { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+  .brand-tabs::-webkit-scrollbar { display: none; }
+  .brand-tab { flex: none; min-height: 44px; padding: 10px 10px; }
+  .theme-switch { width: 100%; }
+  .theme-pill { flex: 1; min-height: 44px; }
+  .preview-frame { height: 300px; }
+  .preview-frame--mobile { width: 100%; height: 360px; }
+  .custom-panel .row input[type="text"] { min-height: 44px; font-size: 16px; }
+  .custom-panel select, .custom-panel input[type="text"], .preset-row input { font-size: 16px; }
+  .preset-row input { flex: 1 1 100%; }
+
+  /* модалки — нижние шторки, как в iOS */
+  .modal, .modal-back {
+    padding: 0; align-items: flex-end;
+  }
+  .modal-card {
+    max-width: none; width: 100%; margin: 0;
+    border-radius: 16px 16px 0 0; padding: 18px 14px;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    max-height: 88vh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-card .row { flex-direction: column; align-items: stretch; }
+  .modal-card .row .btn { width: 100%; }
+
+  /* тосты над safe-area */
+  .toast {
+    left: 12px; right: 12px; width: auto; max-width: none; transform: none;
+    top: calc(8px + env(safe-area-inset-top)); bottom: auto;
+    text-align: center; z-index: 40;
+  }
+  .brand-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .brand-actions .btn { width: 100%; min-height: 44px; font-size: 14px; }
+  .brand-actions .btn.accent { grid-column: 1 / -1; }
+
+  .login { margin: 4vh auto 0; padding: 0 2px; }
+  .login .wide { min-height: 50px; }
+  .output pre { font-size: 12px; }
+}
+
+/* совсем узкие телефоны */
+@media (max-width: 380px) {
+  .wrap { padding-left: 10px; padding-right: 10px; }
+  .card { padding: 12px 10px; }
+  .tabs { margin-left: -10px; margin-right: -10px; padding-left: 10px; padding-right: 10px; }
+  .brand-name { font-size: 12px; }
+  .top-actions .btn { padding: 8px 10px; }
+}
