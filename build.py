@@ -1375,9 +1375,10 @@ def trainer_sections(t, x):
     if extra['experience']:
         facts.append(('Опыт работы', esc(extra['experience'])))
     if extra['education']:
-        facts.append(('Образование', esc(extra['education']).replace('\n', '<br />')))
-    if extra['profile']:
-        facts.append(('Направление', ', '.join(esc(p) for p in extra['profile'])))
+        lines = [line.strip() for line in extra['education'].split('\n') if line.strip()]
+        edu = ''.join('<span class="fact-line">%s</span>' % esc(line) for line in lines) \
+            if lines else esc(extra['education'])
+        facts.append(('Образование', edu))
     facts.append(('Клуб', '%s · %s' % (esc(x['city']), esc(x['address']))))
     facts_html = '<dl class="facts">' + ''.join(
         '<div class="fact"><dt>%s</dt><dd>%s</dd></div>' % item for item in facts) + '</dl>'
@@ -1389,17 +1390,16 @@ def trainer_sections(t, x):
         bio_html = '<section class="bio"><h2>Биография</h2>%s</section>' % body
 
     profile_html = ''
-    if extra['profile']:
-        profile_html = ('<section class="profile"><h2>Профиль</h2>'
-                        + '<div class="chips">'
-                        + ''.join('<span class="chip">%s</span>' % esc(p) for p in extra['profile'])
-                        + '</div></section>')
-
     spec_html = ''
-    if extra['specs']:
-        spec_html = ('<section class="specs"><h2>Специализация</h2><ul class="list">'
-                     + ''.join('<li>%s</li>' % esc(s) for s in extra['specs'])
-                     + '</ul></section>')
+    if extra['profile'] or extra['specs']:
+        chips = ('<div class="chips">'
+                 + ''.join('<span class="chip">%s</span>' % esc(p) for p in extra['profile'])
+                 + '</div>') if extra['profile'] else ''
+        specs = ('<ul class="list">'
+                 + ''.join('<li>%s</li>' % esc(s) for s in extra['specs'])
+                 + '</ul>') if extra['specs'] else ''
+        profile_html = ('<section class="specialties"><h2>Специализация и направления</h2>'
+                        '<div class="specialties-grid">' + chips + specs + '</div></section>')
 
     socials_html = ''
     links = []

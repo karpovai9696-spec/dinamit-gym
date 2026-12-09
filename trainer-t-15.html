@@ -196,9 +196,9 @@
   .crumbs { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
   .crumbs a { color: var(--muted); text-decoration: none; }
   .crumbs a:hover { color: var(--accent); }
-  .hero { display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: start; }
+  .hero { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 48px; align-items: start; }
   .photo { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--hairline); background: var(--surface); }
-  .photo img { display: block; width: 100%; height: auto; }
+  .photo img { display: block; width: 100%; height: auto; filter: grayscale(100%) contrast(1.04); }
   .photo--empty { aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; }
   .photo .coach-initials { font-family: var(--font-display); font-size: 64px; letter-spacing: .04em;
     color: var(--muted); text-transform: uppercase; }
@@ -208,6 +208,14 @@
   .fact { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
   .fact dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
   .fact dd { color: var(--text); margin: 0; }
+  .fact dd .fact-line { display: block; margin-bottom: 4px; }
+  .fact dd .fact-line:last-child { margin-bottom: 0; }
+  .offer { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px;
+    padding: 8px 12px; border-radius: 10px; background: rgba(255, 106, 88, .14);
+    color: var(--accent); font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .offer::before { content: ''; width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor; flex: none; }
+  .actions { margin-bottom: 24px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 14px 26px;
     font-family: var(--font-display); font-size: 14px; letter-spacing: .05em; text-transform: uppercase;
@@ -222,6 +230,8 @@
   section p { margin: 0 0 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { border: 1px solid var(--hairline); border-radius: 2px; padding: 6px 12px; font-size: 14px; color: var(--text-soft); }
+  .specialties-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 24px; align-items: start; max-width: 860px; }
   ul.list { list-style: none; display: grid; gap: 8px; }
   ul.list li { padding-left: 18px; position: relative; }
   ul.list li::before { content: ''; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; background: var(--accent); border-radius: 2px; }
@@ -290,6 +300,44 @@
     .facts, .review, .photo { -webkit-backdrop-filter: blur(16px) saturate(150%);
       backdrop-filter: blur(16px) saturate(150%); }
   }
+
+  /* ---------- Светлая тема: карточка фактов и поверхности ---------- */
+  [data-theme="light"] .facts { background: #FFFFFF; border-color: rgba(23, 19, 15, .08);
+    box-shadow: 0 12px 32px rgba(23, 19, 15, .05); }
+  [data-theme="light"] .fact { border-color: rgba(23, 19, 15, .06); }
+  [data-theme="dark"] .fact dt { color: #C9C2BA; }
+  [data-theme="light"] .fact dt { color: #75706B; font-weight: 500; }
+  [data-theme="light"] .photo { background: #FFFFFF; border-color: rgba(23, 19, 15, .08);
+    box-shadow: 0 18px 44px rgba(23, 19, 15, .10); }
+  [data-theme="light"] .role { background: rgba(226, 58, 46, .07);
+    border-color: rgba(226, 58, 46, .18); color: #A93220; }
+  [data-theme="light"] .btn-outline { background: #FFFFFF; border-color: rgba(23, 19, 15, .16); }
+  [data-theme="light"] .chip { background: #FFFFFF; border-color: rgba(23, 19, 15, .12); }
+  [data-theme="light"] .review { background: #FFFFFF; border-color: rgba(23, 19, 15, .08); }
+  [data-theme="light"] header { background: rgba(246, 244, 240, .84);
+    border-bottom-color: rgba(23, 19, 15, .08); }
+  [data-theme="light"] .offer { background: rgba(226, 58, 46, .07); color: #A93220; }
+
+  /* ---------- Телефон: фото ниже, липкая запись ---------- */
+  .mobile-cta { display: none; }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 20px; }
+    .photo img { width: 100%; height: 340px; object-fit: cover; object-position: top; }
+    .offer { font-size: 12px; }
+    .actions .btn { flex: 1 1 100%; }
+    .specialties-grid { grid-template-columns: 1fr; gap: 18px; }
+    body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .mobile-cta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(23, 19, 15, .88); border-top: 1px solid rgba(246, 244, 240, .12);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%); }
+    .mobile-cta .btn { flex: 1; min-height: 52px; }
+    .mobile-cta .btn-outline { flex: none; width: 52px; padding: 0; }
+    [data-theme="light"] .mobile-cta { background: rgba(246, 244, 240, .92);
+      border-top-color: rgba(23, 19, 15, .08); }
+    .cookie { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
 <body>
@@ -315,19 +363,19 @@
       <div class="intro">
         <p class="role">Тренер тренажёрного зала</p>
         <h1>Дмитрий Томаев</h1>
-        <dl class="facts"><div class="fact"><dt>Образование</dt><dd>Национальная академия тренеров<br />Дополнительное образование: Инструктор PRO</dd></div><div class="fact"><dt>Направление</dt><dd>Тренажёрный зал, ЛФК и реабилитация</dd></div><div class="fact"><dt>Клуб</dt><dd>Казань · просп. Ямашева, 71А, 3 этаж</dd></div></dl>
+        <p class="offer">Первая тренировка — бесплатно · ежедневно 7:00–22:00</p>
         <div class="actions">
           <a class="btn" href="index.html?trainer=t-15#lead">Записаться к тренеру</a>
           <a class="btn btn-outline" href="tel:+78435285958">Позвонить</a>
         </div>
-        <p class="hint">Первая тренировка — бесплатно. ежедневно 7:00–22:00</p>
+        <dl class="facts"><div class="fact"><dt>Образование</dt><dd><span class="fact-line">Национальная академия тренеров</span><span class="fact-line">Дополнительное образование: Инструктор PRO</span></dd></div><div class="fact"><dt>Клуб</dt><dd>Казань · просп. Ямашева, 71А, 3 этаж</dd></div></dl>
       </div>
     </div>
 
     <div class="sections">
       
-      <section class="profile"><h2>Профиль</h2><div class="chips"><span class="chip">Тренажёрный зал</span><span class="chip">ЛФК и реабилитация</span></div></section>
-      <section class="specs"><h2>Специализация</h2><ul class="list"><li>Набор мышечной массы</li><li>Похудение</li><li>Рекомпозиция</li><li>ЛФК</li></ul></section>
+      <section class="specialties"><h2>Специализация и направления</h2><div class="specialties-grid"><div class="chips"><span class="chip">Тренажёрный зал</span><span class="chip">ЛФК и реабилитация</span></div><ul class="list"><li>Набор мышечной массы</li><li>Похудение</li><li>Рекомпозиция</li><li>ЛФК</li></ul></div></section>
+      
       
       <section class="socials"><h2>Связаться с тренером</h2><div class="actions"><a class="btn btn-outline" href="tel:+79053737124">+7 (905) 373-71-24</a><a class="btn btn-outline" href="https://t.me/Dimycom" target="_blank" rel="noopener">Telegram</a><a class="btn btn-outline" href="https://www.instagram.com/dimycom/" target="_blank" rel="noopener">Instagram</a></div></section>
       <section class="contacts">
@@ -338,6 +386,17 @@
     </div>
   </div>
 </main>
+
+<div class="mobile-cta" aria-label="Записаться к тренеру">
+  <a class="btn" href="index.html?trainer=t-15#lead">Записаться</a>
+  <a class="btn btn-outline" href="tel:+78435285958" aria-label="Позвонить тренеру">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6.3 6.3l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2Z"/>
+    </svg>
+  </a>
+</div>
+
 <footer>
   <div class="wrap">Dynamite Gym · Казань, просп. Ямашева, 71А, 3 этаж · ежедневно 7:00–22:00</div>
   <div class="wrap foot-legal">
