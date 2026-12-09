@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#17130F" />
+<meta name="theme-color" content="#F4F2EE" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'none'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <title>Александр Хайкин — тренер Dynamite Gym, Казань</title>
 <meta name="description" content="Александр Хайкин — тренер Dynamite Gym на Ямашева, 71А в Казани. Записаться на тренировку: +7 (843) 528-59-58 · Тренажёрный зал" />
@@ -15,8 +15,8 @@
 <meta property="og:description" content="Александр Хайкин — тренер Dynamite Gym на Ямашева, 71А в Казани. Записаться на тренировку: +7 (843) 528-59-58 · Тренажёрный зал" />
 <meta property="og:url" content="https://karpovai9696-spec.github.io/dinamit-gym/trainer-t-16.html" />
 <meta property="og:image" content="https://karpovai9696-spec.github.io/dinamit-gym/assets/trainers/t-16.webp" />
-  <link rel="preload" href="assets/fonts/russo-one-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="assets/fonts/golos-text-400-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/oswald-400-700-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/inter-400-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Person",
@@ -72,37 +72,37 @@
     var saved = null;
     try { saved = localStorage.getItem('dinamit-theme'); } catch (e) {}
     var manual = saved === 'light' || saved === 'dark';
-    root.setAttribute('data-theme', manual ? saved : 'dark');
+    root.setAttribute('data-theme', manual ? saved : 'light');
   })();
 </script>
 <style>
     @font-face {
-    font-family: 'Russo One';
-    src: url('assets/fonts/russo-one-400-cyrillic.woff2') format('woff2');
-    font-weight: 400;
+    font-family: 'Oswald';
+    src: url('assets/fonts/oswald-400-700-cyrillic.woff2') format('woff2');
+    font-weight: 400 700;
     font-style: normal;
     font-display: swap;
     unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
   }
   @font-face {
-    font-family: 'Russo One';
-    src: url('assets/fonts/russo-one-400-latin.woff2') format('woff2');
-    font-weight: 400;
+    font-family: 'Oswald';
+    src: url('assets/fonts/oswald-400-700-latin.woff2') format('woff2');
+    font-weight: 400 700;
     font-style: normal;
     font-display: swap;
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
   @font-face {
-    font-family: 'Golos Text';
-    src: url('assets/fonts/golos-text-400-800-cyrillic.woff2') format('woff2');
+    font-family: 'Inter';
+    src: url('assets/fonts/inter-400-800-cyrillic.woff2') format('woff2');
     font-weight: 400 800;
     font-style: normal;
     font-display: swap;
     unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
   }
   @font-face {
-    font-family: 'Golos Text';
-    src: url('assets/fonts/golos-text-400-800-latin.woff2') format('woff2');
+    font-family: 'Inter';
+    src: url('assets/fonts/inter-400-800-latin.woff2') format('woff2');
     font-weight: 400 800;
     font-style: normal;
     font-display: swap;
@@ -165,8 +165,8 @@
   }
 
   :root {
-    --font-display: 'Russo One', 'Arial Narrow', sans-serif;
-    --font-text: 'Golos Text', 'Segoe UI', sans-serif;
+    --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+    --font-text: 'Inter', 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', 'Consolas', monospace;
     --container: 1200px;
     --radius-sm: 2px; --radius: 12px; --radius-pill: 2px;
@@ -337,6 +337,79 @@
     [data-theme="light"] .mobile-cta { background: rgba(246, 244, 240, .92);
       border-top-color: rgba(23, 19, 15, .08); }
     .cookie { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  }
+
+
+  /* ==========================================================================
+     EDITORIAL LAYER страницы тренера
+     ========================================================================== */
+  :root { --ed-red: #E23A2E; --ed-ink: #111111; --ed-paper: #F6F4F0; }
+  body { background: var(--bg); }
+  header { background: var(--bg); border-bottom: 1px solid var(--hairline); }
+  .head { min-height: 76px; }
+  .crumbs { font-family: var(--font-mono); font-size: 12px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); }
+  .crumbs a { color: var(--muted); }
+  .crumbs a:hover { color: var(--ed-red); }
+
+  .hero { grid-template-columns: 380px minmax(0, 1fr); gap: 56px; align-items: start; }
+  .photo { position: relative; overflow: visible; border-radius: 0; border: 0;
+    background: none; box-shadow: none; }
+  @supports ((backdrop-filter: blur(1px))) { .photo { backdrop-filter: none; } }
+  .photo::before { content: ''; position: absolute; inset: 24px -20px -20px 24px;
+    background: var(--ed-red); z-index: 0; }
+  .photo picture, .photo img { position: relative; z-index: 1; display: block; }
+  .photo img { filter: grayscale(1) contrast(1.04); }
+
+  .role { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ed-red); background: none; border: 0;
+    border-radius: 0; padding: 0; }
+  h1 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: clamp(44px, 6vw, 96px); line-height: .9; letter-spacing: -.01em; margin: 10px 0 16px; }
+  .offer { font-family: var(--font-mono); font-size: 12px; letter-spacing: .05em;
+    text-transform: uppercase; background: rgba(226, 58, 46, .1); color: #A93220;
+    border-radius: 0; padding: 9px 12px; }
+  [data-theme="dark"] .offer { background: rgba(255, 106, 88, .14); color: var(--accent); }
+
+  .btn { border-radius: 0; background: var(--ed-ink); color: var(--ed-paper);
+    border-color: var(--ed-ink); font-family: var(--font-mono); font-size: 12px;
+    letter-spacing: .1em; text-transform: uppercase; font-weight: 500; min-height: 52px; }
+  .btn:hover { background: var(--ed-red); border-color: var(--ed-red); color: #fff; }
+  .btn-outline { background: none; color: var(--text); border-color: var(--text); }
+  .btn-outline:hover { background: none; border-color: var(--ed-red); color: var(--ed-red); }
+
+  .facts { border: 1px solid var(--hairline); border-radius: 0; background: var(--surface);
+    box-shadow: none; padding: 6px 18px; }
+  [data-theme="light"] .facts { background: #FFFFFF; }
+  .fact { border-color: var(--hairline); }
+  .fact dt { font-family: var(--font-mono); font-size: 12px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--muted); }
+  .fact dd { font-size: 15px; }
+
+  section h2 { font-family: var(--font-display); text-transform: uppercase; font-weight: 700;
+    font-size: clamp(28px, 3.2vw, 46px); line-height: .95; letter-spacing: -.01em; }
+  .specialties-grid { gap: 32px; max-width: 900px; }
+  .chip { border-radius: 0; background: none; border-color: var(--hairline); font-size: 13px;
+    font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+  ul.list li::before { background: var(--ed-red); border-radius: 0; }
+  .review { border-radius: 0; background: var(--surface); }
+
+  footer { background: var(--ed-ink); color: var(--ed-paper); padding: 34px 0 24px; }
+  footer a { color: rgba(246, 244, 240, .62); }
+  footer a:hover { color: var(--ed-red); }
+  footer .muted { color: rgba(246, 244, 240, .62); }
+
+  .mobile-cta { background: var(--ed-ink); border-top: 1px solid rgba(255, 255, 255, .12); }
+  .mobile-cta .btn { border-radius: 0; }
+  [data-theme="light"] .mobile-cta { background: var(--ed-ink); border-top-color: rgba(255, 255, 255, .12); }
+  [data-theme="light"] .mobile-cta .btn-outline { color: var(--ed-paper); border-color: rgba(255, 255, 255, .3); }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; }
+    .photo::before { inset: 14px -10px -10px 14px; }
+    .photo img { height: 340px; object-fit: cover; object-position: top; }
+    h1 { font-size: clamp(40px, 11.5vw, 62px); }
+    .actions .btn { flex: 1 1 100%; }
   }
 </style>
 </head>
