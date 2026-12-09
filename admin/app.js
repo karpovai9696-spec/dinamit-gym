@@ -1439,17 +1439,17 @@ function renderSchedule(data) {
   </div>`).join('');
 
   const daysHtml = days.map((row, i) => `<div class="item" data-day>
-    <div class="item-head"><h3>День ${i + 1}</h3>
+    <div class="item-head"><h3>Строка ${i + 1}</h3>
       <button class="btn small danger del" data-remove="day" data-index="${i}">Удалить</button></div>
-    ${field('День', 'day', row.day, 'text', 'например ПН', true)}
+    ${field('Строка', 'day', row.day, 'text', 'день (ПН) или время (9:00)', true)}
     ${columns.map((col, c) => field(col.title || col.key || ('колонка ' + (c + 1)),
       'cell' + c, (row.cells || [])[c], 'text', '«—» если занятия нет', true)).join('')}
   </div>`).join('');
 
   return `<div class="card">
     <h1>Расписание</h1>
-    <p class="hint">Таблица на сайте и карточки по дням на телефоне собираются из этих данных.
-      Ключ колонки — короткая подпись в карточке на телефоне.</p>
+    <p class="hint">Таблица на сайте и карточки на телефоне собираются из этих данных.
+      Строки — дни или время; колонки — дни. Ключ колонки — подпись в карточке на телефоне.</p>
     ${field('Подпись таблицы', 'caption', sch.caption, 'text')}
     <details class="output"${''}><summary>Колонки (${columns.length})</summary>
       <div style="margin-top:10px">${columnsHtml}</div></details>
@@ -1493,6 +1493,15 @@ function renderPrices(data) {
     <p class="hint">Первый экран и блок «Абонементы» берут тарифы отсюда.
       Плашка «Популярный» показывается на карточке.</p>
     ${items}
+    <h2>Другие сроки</h2>
+    <p class="hint">По строке: Название | Цена. Сюда — длинные абонементы и варианты с заморозкой.</p>
+    ${area('Строки', 'pricesExtra',
+      ((data.site.pricesExtra || {}).items || []).map((x) => `${x.label} | ${x.amount}`).join('\n'))}
+    ${field('Примечание под списком', 'pricesExtraNote', (data.site.pricesExtra || {}).note)}
+    <h2>Детские абонементы</h2>
+    ${area('Строки', 'pricesKids',
+      ((data.site.pricesKids || {}).items || []).map((x) => `${x.label} | ${x.amount}`).join('\n'))}
+    ${field('Примечание', 'pricesKidsNote', (data.site.pricesKids || {}).note)}
     <div class="row"><button class="btn ghost" data-add="price">+ Добавить тариф</button>
       <button class="btn accent" data-save="prices">Сохранить и опубликовать</button></div>
     <div id="out-prices"></div>
@@ -1732,6 +1741,19 @@ function collectPrices() {
   });
 }
 
+function collectPriceList(name, title, noteName) {
+  const areaEl = document.querySelector(`[name="${name}"]`);
+  const noteEl = document.querySelector(`[name="${noteName}"]`);
+  const items = String(areaEl ? areaEl.value : '').split('\n')
+    .map((line) => line.trim()).filter(Boolean)
+    .map((line) => {
+      const parts = line.split('|').map((s) => s.trim());
+      return { label: parts[0] || '', amount: parts.slice(1).join(' | ') || '' };
+    })
+    .filter((item) => item.label && item.amount);
+  return { title, note: noteEl ? noteEl.value.trim() : '', items };
+}
+
 function collectFaq() {
   return Array.from(document.querySelectorAll('[data-faq]')).map((item) => {
     const v = readItem(item);
@@ -1852,9 +1874,14 @@ async function saveSchedule() {
 async function savePrices() {
   const prices = collectPrices();
   if (!prices.length) return toast('Нужен хотя бы один тариф', true);
+  const body = {
+    prices,
+    pricesExtra: collectPriceList('pricesExtra', 'Другие сроки', 'pricesExtraNote'),
+    pricesKids: collectPriceList('pricesKids', 'Детские абонементы', 'pricesKidsNote'),
+  };
   setBusy(true);
   try {
-    const res = await apiCall('/api/site', { method: 'POST', body: { prices } });
+    const res = await apiCall('/api/site', { method: 'POST', body });
     app.data = res.state;
     render();
     await publishAfterSave('Цены', '#out-prices', res);

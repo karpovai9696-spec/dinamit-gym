@@ -147,6 +147,11 @@ def main():
 
         code, state, headers = request('GET', '/api/state', headers=auth)
         check('state с токеном', code == 200 and len(state['trainers']) >= 10 and state['site']['faq'], code)
+        extra = state['site'].get('pricesExtra') or {}
+        kids = state['site'].get('pricesKids') or {}
+        check('доп. цены в state',
+              len(extra.get('items') or []) == 5 and len(kids.get('items') or []) == 3,
+              {'extra': len(extra.get('items') or []), 'kids': len(kids.get('items') or [])})
         check('state: CORS на ответе', headers.get('Access-Control-Allow-Origin') == ORIGIN,
               headers.get('Access-Control-Allow-Origin'))
         check('state: фото видны', 't-10' in state['photos'] and state['photos']['t-10'],
@@ -397,8 +402,8 @@ def main():
               payload.get('errors'))
 
         schedule = state['site'].get('schedule') or {}
-        check('расписание в state', len(schedule.get('days') or []) == 6
-              and len(schedule.get('columns') or []) == 3, schedule)
+        check('расписание в state', len(schedule.get('days') or []) == 8
+              and len(schedule.get('columns') or []) == 7, schedule)
         code, payload, _ = request('POST', '/api/site', {'schedule': schedule}, headers=auth)
         check('расписание сохраняется без изменений', code == 200 and payload['ok'],
               payload.get('errors'))

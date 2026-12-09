@@ -439,6 +439,44 @@ def read_prices(form):
     return items
 
 
+def validate_price_list(data, label):
+    errors = []
+    if data is None:
+        return errors
+    if not isinstance(data, dict):
+        return ['%s: нужен объект с title, note и items' % label]
+    title = str(data.get('title') or '').strip()
+    if not title:
+        errors.append('%s: нужен заголовок' % label)
+    elif len(title) > 60:
+        errors.append('%s: заголовок длиннее 60 символов' % label)
+    note = data.get('note')
+    if note is not None and not isinstance(note, str):
+        errors.append('%s: примечание должно быть текстом' % label)
+    elif isinstance(note, str) and len(note) > 300:
+        errors.append('%s: примечание длиннее 300 символов' % label)
+    items = data.get('items')
+    if items is None:
+        return errors
+    if not isinstance(items, list):
+        return ['%s: items — список' % label]
+    if len(items) > 12:
+        errors.append('%s: больше 12 строк' % label)
+    for i, item in enumerate(items, 1):
+        if not isinstance(item, dict):
+            errors.append('%s: строка %d не объект' % (label, i))
+            continue
+        if not str(item.get('label') or '').strip():
+            errors.append('%s: строка %d без названия' % (label, i))
+        elif len(str(item['label'])) > 80:
+            errors.append('%s: строка %d — название длиннее 80' % (label, i))
+        if not str(item.get('amount') or '').strip():
+            errors.append('%s: строка %d без цены' % (label, i))
+        elif len(str(item['amount'])) > 40:
+            errors.append('%s: строка %d — цена длиннее 40' % (label, i))
+    return errors
+
+
 def validate_prices(prices):
     errors = []
     if not prices:
@@ -1249,6 +1287,8 @@ class Handler(BaseHTTPRequestHandler):
                 'blocks': site.get('blocks') or {},
                 'schedule': site.get('schedule') or {},
                 'prices': site.get('prices') or [],
+                'pricesExtra': site.get('pricesExtra') or {},
+                'pricesKids': site.get('pricesKids') or {},
                 'faq': site.get('faq') or [],
             },
             'trainers': trainers,
@@ -1568,6 +1608,28 @@ class Handler(BaseHTTPRequestHandler):
             errors += validate_prices(prices)
             if not errors:
                 site['prices'] = prices
+        if 'pricesExtra' in body:
+            extra = body.get('pricesExtra') or {}
+            errors += validate_price_list(extra, 'Другие сроки')
+            if not errors:
+                site['pricesExtra'] = {
+                    'title': str(extra.get('title') or 'Другие сроки').strip(),
+                    'note': str(extra.get('note') or '').strip(),
+                    'items': [{'label': str(x.get('label')).strip(),
+                               'amount': str(x.get('amount')).strip()}
+                              for x in (extra.get('items') or [])],
+                }
+        if 'pricesKids' in body:
+            kids = body.get('pricesKids') or {}
+            errors += validate_price_list(kids, 'Детские абонементы')
+            if not errors:
+                site['pricesKids'] = {
+                    'title': str(kids.get('title') or 'Детские абонементы').strip(),
+                    'note': str(kids.get('note') or '').strip(),
+                    'items': [{'label': str(x.get('label')).strip(),
+                               'amount': str(x.get('amount')).strip()}
+                              for x in (kids.get('items') or [])],
+                }
         if 'legal' in body:
             legal = dict(site.get('legal') or {})
             for key, value in (body.get('legal') or {}).items():

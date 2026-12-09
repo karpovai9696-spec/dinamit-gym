@@ -180,6 +180,33 @@ def render_prices(prices):
     return '\n'.join(out)
 
 
+def price_list_html(data, fallback_title):
+    data = data or {}
+    items = [item for item in (data.get('items') or [])
+             if isinstance(item, dict) and str(item.get('label') or '').strip()]
+    if not items:
+        return ''
+    rows = ''.join(
+        '        <div class="price-row"><span>%s</span><b>%s</b></div>\n'
+        % (esc(item.get('label')), esc(item.get('amount')))
+        for item in items)
+    note = data.get('note') or ''
+    note_html = ('      <p class="price-extra-note">%s</p>\n' % esc(note)) if note else ''
+    return ('    <section class="price-extra">\n'
+            '      <h3>%s</h3>\n'
+            '      <div class="price-extra-list">\n%s'
+            '      </div>\n%s'
+            '    </section>' % (esc(data.get('title') or fallback_title), rows, note_html))
+
+
+def render_prices_extra(site):
+    return price_list_html(site.get('pricesExtra'), 'Другие сроки')
+
+
+def render_prices_kids(site):
+    return price_list_html(site.get('pricesKids'), 'Детские абонементы')
+
+
 def render_faq(faq):
     if not faq:
         raise SystemExit('faq в site.json пустой — так сайт останется без вопросов')
@@ -1021,8 +1048,9 @@ def schedule_ctx(site):
 
 def render_schedule(site):
     caption, columns, days, note = schedule_ctx(site)
-    head = '          <tr><th scope="col">День</th>%s</tr>' % ''.join(
-        '<th scope="col">%s</th>' % esc(col['title']) for col in columns)
+    first = esc((site.get('schedule') or {}).get('firstColumn') or 'День')
+    head = '          <tr><th scope="col">%s</th>%s</tr>' % (first, ''.join(
+        '<th scope="col">%s</th>' % esc(col['title']) for col in columns))
     rows = []
     for row in days:
         cells = ''.join(
@@ -1725,6 +1753,8 @@ def main():
 
     out = replace_block(src, 'coaches', render_cards(trainers))
     out = replace_block(out, 'prices', render_prices(site.get('prices', [])))
+    out = replace_block(out, 'pricesextra', render_prices_extra(site))
+    out = replace_block(out, 'priceskids', render_prices_kids(site))
     out = replace_block(out, 'faq', render_faq(site.get('faq', [])))
     out = replace_block(out, 'fontpreload', render_font_preload(site))
     out = replace_block(out, 'fontfaces', render_font_faces(site), style='js')

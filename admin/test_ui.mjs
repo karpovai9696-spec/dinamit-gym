@@ -591,21 +591,21 @@ try {
   // расписание
   await evalJs(`document.querySelector('#tabs [data-tab="schedule"]').click()`);
   await sleep(400);
-  check('расписание: шесть дней', (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 6);
-  check('расписание: первый день ПН',
-    (await evalJs(`document.querySelector('[data-day] [name="day"]').value`)) === 'ПН');
-  check('расписание: три колонки',
-    (await evalJs(`document.querySelectorAll('[name$="title"]').length`)) === 3);
-  check('расписание: ячейка «ПН / утро»',
-    (await evalJs(`document.querySelector('[data-day] [name="cell0"]').value`)) === 'ОФП 7:30');
+  check('расписание: восемь строк', (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 8);
+  check('расписание: первая строка 9:00',
+    (await evalJs(`document.querySelector('[data-day] [name="day"]').value`)) === '9:00');
+  check('расписание: семь колонок',
+    (await evalJs(`document.querySelectorAll('[name$="title"]').length`)) === 7);
+  check('расписание: ячейка «9:00 / ПН»',
+    (await evalJs(`document.querySelector('[data-day] [name="cell0"]').value`)) === 'Здоровая спина · Алина');
   await evalJs(`document.querySelector('[data-add="day"]').click()`);
   await sleep(300);
-  check('расписание: «добавить день» даёт седьмой',
-    (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 7);
-  await evalJs(`document.querySelectorAll('[data-day]')[6].querySelector('[data-remove]').click()`);
+  check('расписание: «добавить строку» даёт девятую',
+    (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 9);
+  await evalJs(`document.querySelectorAll('[data-day]')[8].querySelector('[data-remove]').click()`);
   await sleep(300);
-  check('расписание: «удалить» возвращает шесть',
-    (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 6);
+  check('расписание: «удалить» возвращает восемь',
+    (await evalJs(`document.querySelectorAll('[data-day]').length`)) === 8);
   await evalJs(`document.querySelector('[data-save="schedule"]').click()`);
   await sleep(2500);
   check('расписание сохраняется',
