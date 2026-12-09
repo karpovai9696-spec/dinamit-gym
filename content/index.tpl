@@ -1154,6 +1154,26 @@
       box-shadow: none;
     }
   }
+
+  /* ---------- Дополнительные тарифы ---------- */
+  .price-extra-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: 14px; align-items: start; }
+  .price-extra { border: 1px solid var(--hairline); border-radius: var(--radius);
+    background: var(--surface); padding: 20px 22px; }
+  .price-extra h3 { font-family: var(--font-display); font-size: 15px; letter-spacing: .04em;
+    text-transform: uppercase; margin: 0 0 10px; }
+  .price-extra-list { display: grid; gap: 0; }
+  .price-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0;
+    border-bottom: 1px solid var(--hairline); font-size: 14px; color: var(--text-soft); }
+  .price-row:last-child { border-bottom: 0; }
+  .price-row b { font-weight: 700; color: var(--text); white-space: nowrap; }
+  .price-extra-note { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 720px) { .price-extra-wrap { grid-template-columns: 1fr; } }
+
+  /* ---------- Расписание: плотнее строки ---------- */
+  .sched th, .sched td { padding: 12px 14px; font-size: 14px; line-height: 1.35; }
+  .sched td { color: var(--text-soft); }
+  .sched td:first-child { font-size: 15px; }
 </style>
 </head>
 <body>

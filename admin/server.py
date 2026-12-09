@@ -506,6 +506,7 @@ def read_schedule(form):
         days.append({'day': fget(form, 'd%d_day' % i), 'cells': cells})
     return {
         'caption': fget(form, 's_caption'),
+        'firstColumn': fget(form, 's_first'),
         'columns': columns,
         'days': days,
         'note': fget(form, 's_note'),
@@ -1018,6 +1019,7 @@ def page_schedule(schedule, errors=(), saved=''):
             '<input type="hidden" name="s_cols" value="%d" />' % len(columns),
             '<input type="hidden" name="s_rows" value="%d" />' % len(days),
             field('Подпись таблицы', 's_caption', schedule.get('caption', 'Расписание групповых занятий')),
+        field('Первая колонка', 's_first', schedule.get('firstColumn', 'День')),
             '<h2>Колонки</h2>']
     for i, col in enumerate(columns):
         body.append('<div class="item">')
@@ -1882,6 +1884,8 @@ class Handler(BaseHTTPRequestHandler):
     def post_schedule(self, form):
         site = load_json('site.json', {})
         schedule = normalize_schedule(read_schedule(form))
+        if not schedule.get('firstColumn'):
+            schedule['firstColumn'] = (site.get('schedule') or {}).get('firstColumn') or 'День'
         errors = validate_schedule(schedule)
         if errors:
             return self.page(page_schedule(schedule, errors=errors))
