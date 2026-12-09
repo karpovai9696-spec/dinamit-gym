@@ -1414,13 +1414,31 @@
   .sauna-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding: 0; list-style: none; }
   .sauna-list li { font-family: var(--ed-mono); font-size: 12px; letter-spacing: .06em;
     text-transform: uppercase; border: 1px solid rgba(246, 244, 240, .25); padding: 8px 12px; }
-  .sauna-visual { border: 1px solid rgba(246, 244, 240, .18); padding: 26px;
-    display: flex; flex-direction: column; justify-content: space-between; min-height: 220px;
-    background: linear-gradient(135deg, rgba(226, 58, 46, .22), transparent 62%); }
-  .sauna-visual span { font-family: var(--ed-mono); font-size: 12px; letter-spacing: .18em;
-    text-transform: uppercase; color: rgba(246, 244, 240, .7); }
-  .sauna-visual b { font-family: var(--font-display); font-weight: 700;
-    font-size: clamp(64px, 8vw, 120px); line-height: .8; color: var(--ed-red); }
+  .sauna-visual { position: relative; border: 1px solid rgba(246, 244, 240, .16);
+    padding: 28px; min-height: 280px; display: flex; align-items: center;
+    justify-content: space-between; gap: 24px; overflow: hidden;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 2px, transparent 2px 28px),
+      linear-gradient(120deg, #2b1a13 0%, #17110e 62%); }
+  .sauna-visual::before { content: ''; position: absolute; width: 300px; height: 300px;
+    right: -70px; top: -70px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(226, 58, 46, .55), transparent 66%);
+    filter: blur(8px); }
+  .sauna-gauge { position: relative; flex: none; width: 170px; height: 170px;
+    border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(var(--ed-red) 0 72%, rgba(246, 244, 240, .14) 72% 100%); }
+  .sauna-gauge::before { content: ''; position: absolute; inset: 12px; border-radius: 50%;
+    background: #17110e; }
+  .sauna-gauge b { position: relative; font-family: var(--font-display); font-weight: 700;
+    font-size: 54px; line-height: 1; color: var(--ed-paper); text-align: center; }
+  .sauna-gauge small { display: block; margin-top: 6px; font-family: var(--ed-mono);
+    font-size: 9px; letter-spacing: .16em; text-transform: uppercase;
+    color: rgba(246, 244, 240, .6); }
+  .sauna-note { position: relative; font-family: var(--ed-mono); font-size: 11px;
+    letter-spacing: .14em; text-transform: uppercase; color: rgba(246, 244, 240, .65); }
+  .sauna-note b { display: block; margin-top: 10px; font-family: var(--font-display);
+    font-weight: 700; font-size: 26px; letter-spacing: 0; text-transform: none;
+    color: var(--ed-paper); }
   @media (max-width: 860px) {
     .sauna { padding: 44px 0; }
     .sauna-in { grid-template-columns: 1fr; gap: 28px; }
@@ -1604,14 +1622,17 @@
       </ul>
     </div>
     <div class="sauna-visual" aria-hidden="true">
-      <span>Dynamite Gym · sauna</span>
-      <b>90°</b>
+      <div class="sauna-gauge"><b>90°<small>температура</small></b></div>
+      <div class="sauna-note">
+        <span>Dynamite Gym</span>
+        <b>Финская сауна</b>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ==================== 5. ЦЕНЫ ==================== -->
-<section id="prices" style="padding-top:0">
+<section id="prices">
   <div class="container">
     <h2 class="sec-title">{{prices.title}}</h2>
     <p class="sec-sub">{{prices.sub}}</p>
