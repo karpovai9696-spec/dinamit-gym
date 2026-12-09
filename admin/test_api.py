@@ -236,7 +236,7 @@ def main():
         index_html = open(os.path.join(REPO, 'index.html'), encoding='utf-8').read()
         check('оформление: смена палитры пересобирает CSS',
               code == 200 and payload['ok'] and '#171718' in index_html
-              and "font-family: 'Russo One'" in index_html, payload.get('errors'))
+              and "font-family: 'Oswald'" in index_html, payload.get('errors'))
         custom_brand = {
             'paletteDark': 'custom',
             'paletteLight': 'custom',
