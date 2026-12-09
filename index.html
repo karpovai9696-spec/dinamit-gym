@@ -1554,6 +1554,18 @@
     .sauna { padding: 44px 0; }
     .sauna-in { grid-template-columns: 1fr; gap: 28px; }
   }
+
+  /* ---------- Тренеры: две строки вместо длинной ленты ---------- */
+  #coaches .coach-grid { display: grid; grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto); grid-auto-columns: 240px; gap: 14px;
+    overflow-x: auto; scroll-snap-type: x mandatory; align-items: start;
+    padding-bottom: 6px; }
+  @media (max-width: 860px) {
+    #coaches .coach-grid { grid-auto-columns: 200px; gap: 10px; }
+  }
+  /* ---------- Логотип в футере: светлый круг ---------- */
+  .footer-logo .logo-img { width: 64px; height: 64px; object-fit: contain;
+    background: var(--ed-paper); border-radius: 50%; padding: 10px; box-sizing: border-box; }
 </style>
 </head>
 <body>
@@ -2724,8 +2736,9 @@
       ticking = false
       const visible = [...rail.children].filter((el) => !el.hidden)
       if (!visible.length) { railCount.textContent = '0 / 0'; return }
-      const step = rail.scrollWidth / visible.length
-      const idx = Math.min(visible.length, Math.round(rail.scrollLeft / step) + 1)
+      const left = rail.scrollLeft - 2
+      let idx = visible.findIndex((el) => el.offsetLeft + el.offsetWidth > left)
+      idx = idx < 0 ? visible.length : idx + 1
       railCount.textContent = idx + ' / ' + visible.length
     }
     rail.addEventListener('scroll', () => {
