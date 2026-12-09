@@ -410,8 +410,14 @@ def validate_contacts(c):
 
 
 def apply_contacts(site, c):
-    contacts = dict(site.get('contacts') or {})
+    old = site.get('contacts') or {}
+    contacts = dict(old)
     contacts.update({k: v for k, v in c.items() if v != ''})
+    # если меняли часы, сбрасываем текстовое расписание будни/выходные
+    if (c.get('hoursOpen') and c.get('hoursClose')
+            and (old.get('hoursOpen') != c['hoursOpen'] or old.get('hoursClose') != c['hoursClose'])):
+        contacts.pop('hoursText', None)
+        contacts.pop('openingHours', None)
     contacts['phone'] = c['phone']
     if c['since'].isdigit():
         contacts['since'] = int(c['since'])

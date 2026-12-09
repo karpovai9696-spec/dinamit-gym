@@ -1470,20 +1470,11 @@
   </div>
 </section>
 
-<!-- ==================== БЕГУЩАЯ СТРОКА ==================== -->
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-in">
-<!--c:ticker:start-->    <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
-    <span>Бокс</span><span>Кикбоксинг</span><span>ММА</span><span>ОФП</span><span>Дети 6–14</span><span>С 2004 года</span><span>Первая тренировка бесплатно</span><span>Перчатки в аренду 0 ₽</span>
-<!--c:ticker:end-->
-  </div>
-</div>
-
 <!-- ==================== СТАТИСТИКА ==================== -->
 <section class="stats" aria-label="Зал в цифрах">
   <div class="container stats-in">
     <div class="stat"><b>22</b><span>года в Казани</span></div>
-    <div class="stat"><b>10</b><span>тренеров в команде</span></div>
+    <div class="stat"><b>54</b><span>тренера в команде</span></div>
     <div class="stat"><b>6</b><span>направлений</span></div>
     <div class="stat"><b>3 900 <em>₽</em></b><span>абонемент от</span></div>
   </div>

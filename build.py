@@ -1126,6 +1126,14 @@ def contact_ctx(site):
         digits[0], digits[1:4], digits[4:7], digits[7:9], digits[9:11])
 
     hours = '%s–%s' % (open_short, close_short)
+    hours_text = str(c.get('hoursText') or '').strip()
+    hours_short = hours_text or ('Ежедневно ' + hours)
+    specs = [{
+        '@type': 'OpeningHoursSpecification',
+        'dayOfWeek': spec.get('days') or [],
+        'opens': str(spec.get('opens') or '').strip(),
+        'closes': str(spec.get('closes') or '').strip(),
+    } for spec in (c.get('openingHours') or []) if spec.get('days')]
     return {
         'href': '+' + digits,
         'digits': digits,
@@ -1139,7 +1147,7 @@ def contact_ctx(site):
         'note': note,
         'noteLower': (note[:1].lower() + note[1:]) if note else '',
         'hours': hours,
-        'hoursShort': 'Ежедневно ' + hours,
+        'hoursShort': hours_short,
         'open': open_short,
         'close': close_short,
         'open24': open_24,
@@ -1212,18 +1220,21 @@ def sync_club_ld(src, site):
         address['streetAddress'] = schema_street(x)
         address.setdefault('addressLocality', 'Казань')
         data['address'] = address
-        specs = data.get('openingHoursSpecification') or []
-        if specs:
-            specs[0]['opens'] = x['open24']
-            specs[0]['closes'] = x['close24']
+        if x.get('specs'):
+            specs = x['specs']
         else:
-            specs = [{
-                '@type': 'OpeningHoursSpecification',
-                'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday',
-                              'Friday', 'Saturday', 'Sunday'],
-                'opens': x['open24'],
-                'closes': x['close24'],
-            }]
+            specs = data.get('openingHoursSpecification') or []
+            if specs:
+                specs[0]['opens'] = x['open24']
+                specs[0]['closes'] = x['close24']
+            else:
+                specs = [{
+                    '@type': 'OpeningHoursSpecification',
+                    'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday',
+                                  'Friday', 'Saturday', 'Sunday'],
+                    'opens': x['open24'],
+                    'closes': x['close24'],
+                }]
         data['openingHoursSpecification'] = specs
         return m.group(1) + json.dumps(data, ensure_ascii=False, indent=2) + m.group(3)
 
@@ -1505,7 +1516,7 @@ def trainer_values(t, x, site):
         'whatsapp': x['wa'],
         'addressFull': '%s, %s' % (esc(x['city']), esc(x['address'])),
         'hoursLine': esc(x['hoursShort'].lower()),
-        'footer': esc('Dynamite Gym · %s, %s · ежедневно %s' % (x['city'], x['address'], x['hours'])),
+        'footer': esc('Dynamite Gym · %s, %s · %s' % (x['city'], x['address'], x['hoursShort'])),
         'logo': render_logo(site, 'header'),
         'fontpreload': render_font_preload(site),
         'fontfaces': render_font_faces(site),
@@ -1793,7 +1804,9 @@ def main():
     out = replace_block(out, 'themecss', render_themecss(site), style='js')
     out = replace_block(out, 'logo', render_logo(site, 'header'))
     out = replace_block(out, 'footerlogo', render_logo(site, 'footer'))
-    for key, payload in render_blocks(site).items():
+    blocks = render_blocks(site)
+    blocks.pop('ticker', None)   # бегущую строку убрали из макета
+    for key, payload in blocks.items():
         out = replace_block(out, key, payload)
     for key, payload in render_schedule(site).items():
         out = replace_block(out, key, payload)
