@@ -129,8 +129,12 @@ def trainer_has_description(t):
 
 
 def trainer_visible(t):
-    """На сайте: галочка «на сайте» + есть фото + есть описание."""
-    return bool(t.get('published', True)) and trainer_has_photo(t) and trainer_has_description(t)
+    """На сайте: галочка «на сайте» + есть описание.
+
+    Фото не обязательно: без него карточка и страница показывают инициалы,
+    пока менеджер не загрузит портрет.
+    """
+    return bool(t.get('published', True)) and trainer_has_description(t)
 
 
 def trainer_photo_card(t, eager=True):

@@ -364,6 +364,10 @@
   @supports ((backdrop-filter: blur(1px))) { .photo { backdrop-filter: none; } }
   .photo::before { content: ''; position: absolute; inset: 24px -20px -20px 24px;
     background: var(--ed-red); z-index: 0; }
+  .photo--empty::before { display: none; }
+  .photo--empty, [data-theme="light"] .photo--empty { background: var(--ed-ink); border: 0; }
+  .photo--empty .coach-initials { color: var(--ed-paper); font-size: clamp(72px, 9vw, 132px);
+    font-family: var(--font-display); letter-spacing: 0; }
   .photo picture, .photo img { position: relative; z-index: 1; display: block; }
   .photo img { filter: grayscale(1) contrast(1.04); }
 
