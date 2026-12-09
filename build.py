@@ -1145,9 +1145,10 @@ def contact_ctx(site):
         'addressFull': '%s, %s' % (city, address),
         'addressShort': str(c.get('addressShort') or address).strip(),
         'note': note,
-        'noteLower': (note[:1].lower() + note[1:]) if note else '',
+        'noteLower': (note if note[:2].isupper() else note[:1].lower() + note[1:]) if note else '',
         'hours': hours,
         'hoursShort': hours_short,
+        'specs': specs,
         'open': open_short,
         'close': close_short,
         'open24': open_24,
@@ -1806,6 +1807,7 @@ def main():
     out = replace_block(out, 'footerlogo', render_logo(site, 'footer'))
     blocks = render_blocks(site)
     blocks.pop('ticker', None)   # бегущую строку убрали из макета
+    blocks.pop('programitems', None)  # блок «программы» заменён расписанием
     for key, payload in blocks.items():
         out = replace_block(out, key, payload)
     for key, payload in render_schedule(site).items():

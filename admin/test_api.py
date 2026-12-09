@@ -381,7 +381,7 @@ def main():
 
         blocks = state['site'].get('blocks') or {}
         check('блоки в state: строка, факты, карточки',
-              len(blocks.get('ticker') or []) == 8 and len(blocks.get('about') or []) == 4
+              len(blocks.get('ticker') or []) == 6 and len(blocks.get('about') or []) == 5
               and len(blocks.get('why') or []) == 4, {k: len(v) for k, v in blocks.items()})
         code, payload, _ = request('POST', '/api/site', {'blocks': blocks}, headers=auth)
         check('блоки сохраняются без изменений', code == 200 and payload['ok'],

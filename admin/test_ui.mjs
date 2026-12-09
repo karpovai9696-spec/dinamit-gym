@@ -240,9 +240,9 @@ try {
   await evalJs(`document.querySelector('#tabs [data-tab="blocks"]').click()`);
   await sleep(400);
   check('блоки: бегущая строка из 8 пунктов',
-    (await evalJs(`document.querySelectorAll('[data-block="ticker"] [data-block-value]').length`)) === 8);
+    (await evalJs(`document.querySelectorAll('[data-block="ticker"] [data-block-value]').length`)) === 6);
   check('блоки: четыре карточки «Зал»',
-    (await evalJs(`document.querySelectorAll('[data-block="about"] [data-block-title]').length`)) === 4);
+    (await evalJs(`document.querySelectorAll('[data-block="about"] [data-block-title]').length`)) === 5);
   check('блоки: первая карточка «Зал» с текстом',
     (await evalJs(`document.querySelector('[data-block="about"] [data-block-title]').value`)).length > 3);
   await evalJs(`document.querySelector('[data-block-add="why"]').click()`);

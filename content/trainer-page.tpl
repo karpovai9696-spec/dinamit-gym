@@ -295,7 +295,7 @@ ${fontpreload}
       <div class="intro">
         <p class="role">${tierLine}</p>
         <h1>${name}</h1>
-        <p class="offer">Первая тренировка — бесплатно · ${hoursLine}</p>
+        <p class="offer">Тренировки: ${hoursLine}</p>
         <div class="actions">
           <a class="btn" href="index.html?trainer=${slug}#lead">Записаться к тренеру</a>
           <a class="btn btn-outline" href="tel:${phoneHref}">Позвонить</a>

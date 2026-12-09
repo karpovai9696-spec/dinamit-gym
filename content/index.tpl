@@ -41,15 +41,15 @@
   "@type": "HealthClub",
   "name": "Dynamite Gym",
   "alternateName": "Динамит",
-  "description": "Тренажёрный зал в Казани: силовые тренажёры, свободные веса, кардиозона, работа с тренером, группы бокса, кикбоксинга, ММА и детские группы.",
+  "description": "Фитнес-центр в Казани: тренажёрный зал, кардиозона, зона бокса, групповые занятия, финская сауна.",
   "url": "https://karpovai9696-spec.github.io/dinamit-gym/",
   "image": "https://karpovai9696-spec.github.io/dinamit-gym/assets/og-cover.jpg",
   "telephone": "+7-900-123-45-67",
-  "priceRange": "500–4500 ₽",
+  "priceRange": "800–29000 ₽",
   "currenciesAccepted": "RUB",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "просп. Ямашева, 71А, 3 этаж, комбинат «Здоровье», вход с торца здания",
+    "streetAddress": "просп. Ямашева, 71А, 3 этаж, ТЦ Бахетле, главный вход",
     "addressLocality": "Казань",
     "addressRegion": "Республика Татарстан",
     "addressCountry": "RU"
@@ -83,7 +83,7 @@
     {
       "@type": "Offer",
       "name": "Разовое занятие",
-      "price": "500",
+      "price": "800",
       "priceCurrency": "RUB",
       "itemOffered": {
         "@type": "Service",
@@ -92,27 +92,36 @@
     },
     {
       "@type": "Offer",
-      "name": "Абонемент на 8 занятий",
-      "price": "3200",
+      "name": "Абонемент на 1 месяц",
+      "price": "3900",
       "priceCurrency": "RUB",
-      "description": "400 ₽ за тренировку, действует 45 дней",
-      "itemOffered": {
-        "@type": "Service",
-        "name": "Абонемент на 8 тренировок"
-      }
-    },
-    {
-      "@type": "Offer",
-      "name": "Безлимит на месяц",
-      "price": "4500",
-      "priceCurrency": "RUB",
-      "description": "Заморозка 7 дней",
       "itemOffered": {
         "@type": "Service",
         "name": "Безлимитный абонемент на месяц"
       }
+    },
+    {
+      "@type": "Offer",
+      "name": "Абонемент на 6 месяцев",
+      "price": "21000",
+      "priceCurrency": "RUB",
+      "itemOffered": {
+        "@type": "Service",
+        "name": "Безлимитный абонемент на 6 месяцев"
+      }
+    },
+    {
+      "@type": "Offer",
+      "name": "Абонемент на 12 месяцев",
+      "price": "29000",
+      "priceCurrency": "RUB",
+      "itemOffered": {
+        "@type": "Service",
+        "name": "Безлимитный абонемент на 12 месяцев"
+      }
     }
   ]
+  
 }
 </script>
 <script type="application/ld+json">
@@ -1396,6 +1405,26 @@
   @media (max-width: 860px) {
     .stats-in { grid-template-columns: 1fr 1fr; gap: 22px 16px; padding: 26px 0; }
   }
+
+  /* ---------- Финская сауна ---------- */
+  .sauna { background: var(--ed-ink); color: var(--ed-paper); padding: 64px 0; }
+  .sauna .sec-title { color: var(--ed-paper); }
+  .sauna .sec-sub { color: rgba(246, 244, 240, .72); max-width: 540px; }
+  .sauna-in { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+  .sauna-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding: 0; list-style: none; }
+  .sauna-list li { font-family: var(--ed-mono); font-size: 12px; letter-spacing: .06em;
+    text-transform: uppercase; border: 1px solid rgba(246, 244, 240, .25); padding: 8px 12px; }
+  .sauna-visual { border: 1px solid rgba(246, 244, 240, .18); padding: 26px;
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 220px;
+    background: linear-gradient(135deg, rgba(226, 58, 46, .22), transparent 62%); }
+  .sauna-visual span { font-family: var(--ed-mono); font-size: 12px; letter-spacing: .18em;
+    text-transform: uppercase; color: rgba(246, 244, 240, .7); }
+  .sauna-visual b { font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(64px, 8vw, 120px); line-height: .8; color: var(--ed-red); }
+  @media (max-width: 860px) {
+    .sauna { padding: 44px 0; }
+    .sauna-in { grid-template-columns: 1fr; gap: 28px; }
+  }
 </style>
 </head>
 <body>
@@ -1409,7 +1438,7 @@
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#about">Зал</a>
-      <a href="#programs">Программы</a>
+      <a href="#sauna">Сауна</a>
       <a href="#coaches">Тренеры</a>
       <a href="#schedule">Расписание</a>
       <a href="#prices">Цены</a>
@@ -1429,7 +1458,7 @@
 </header>
 <div class="mobile-menu" id="mobileMenu">
   <a href="#about">Зал</a>
-  <a href="#programs">Программы</a>
+  <a href="#sauna">Сауна</a>
   <a href="#coaches">Тренеры</a>
   <a href="#schedule">Расписание</a>
   <a href="#prices">Цены</a>
@@ -1516,76 +1545,7 @@
   </div>
 </section>
 
-<!-- ==================== 3. ГРУППОВЫЕ ПРОГРАММЫ ==================== -->
-<section class="programs" id="programs">
-  <div class="container">
-    <h2 class="sec-title">{{programs.title|nlbr}}</h2>
-    <p class="sec-sub">{{programs.sub}}</p>
-    <div class="dir-grid" data-stagger>
-<!--c:programitems:start-->      <article class="dir-card">
-        <div class="dir-body">
-          <span class="dir-num">01</span>
-          <h3 class="dir-title">Бокс</h3>
-          <p class="dir-desc">Стойка, удары, защита. Классическая школа — с первой тренировки в парах.</p>
-        </div>
-      </article>
-      <article class="dir-card">
-        <div class="dir-body">
-          <span class="dir-num">02</span>
-          <h3 class="dir-title">Кикбоксинг</h3>
-          <p class="dir-desc">Руки и ноги. Самая энергичная тренировка — форма и сброс стресса.</p>
-        </div>
-      </article>
-      <article class="dir-card">
-        <div class="dir-body">
-          <span class="dir-num">03</span>
-          <h3 class="dir-title">ММА</h3>
-          <p class="dir-desc">Ударка, борьба и партер. Полная система подготовки бойца.</p>
-        </div>
-      </article>
-      <article class="dir-card">
-        <div class="dir-body">
-          <span class="dir-num">04</span>
-          <h3 class="dir-title">Детские группы</h3>
-          <p class="dir-desc">Дисциплина и уверенность с 6 лет. Группы 6–9 и 10–14 лет.</p>
-        </div>
-      </article>
-<!--c:programitems:end-->
-    </div>
-  </div>
-</section>
-
-<!-- ==================== 4. ТРЕНЕРЫ ==================== -->
-<section id="coaches">
-  <div class="container">
-    <h2 class="sec-title">{{coaches.title}}</h2>
-    <div class="coach-nav">
-      <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
-      <div class="coach-arrows">
-        <button class="coach-arrow" type="button" data-coach-prev aria-label="Предыдущие тренеры">‹</button>
-        <button class="coach-arrow" type="button" data-coach-next aria-label="Следующие тренеры">›</button>
-      </div>
-    </div>
-    <p class="sec-sub">{{coaches.sub}}</p>
-    <div class="coach-filters" id="coachFilters" role="group"
-      aria-label="Фильтр тренеров по направлению" hidden></div>
-    <div class="coach-grid" data-stagger>
-      <!--c:coaches:start-->
-      <article class="coach-card">
-        <a class="coach-link" href="trainer-t-01.html">
-        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="Айрат Самерханов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Айрат Самерханов</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-<!--c:coaches:end-->
-    </div>
-  </div>
-</section>
-
-<!-- ==================== 5. РАСПИСАНИЕ ==================== -->
+<!-- ==================== 3. РАСПИСАНИЕ ==================== -->
 <section id="schedule" style="padding-top:0">
   <div class="container">
     <h2 class="sec-title">{{schedule.title}}</h2>
@@ -1618,7 +1578,27 @@
   </div>
 </section>
 
-<!-- ==================== 6. ЦЕНЫ ==================== -->
+<!-- ==================== 4. ФИНСКАЯ САУНА ==================== -->
+<section id="sauna" class="sauna">
+  <div class="container sauna-in">
+    <div>
+      <h2 class="sec-title">Финская сауна</h2>
+      <p class="sec-sub">Входит в абонемент: прогреться после тренировки, снять напряжение
+        и восстановиться.</p>
+      <ul class="sauna-list">
+        <li>90 °C</li>
+        <li>В абонементе</li>
+        <li>После тренировки</li>
+      </ul>
+    </div>
+    <div class="sauna-visual" aria-hidden="true">
+      <span>Dynamite Gym · sauna</span>
+      <b>90°</b>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 5. ЦЕНЫ ==================== -->
 <section id="prices" style="padding-top:0">
   <div class="container">
     <h2 class="sec-title">{{prices.title}}</h2>
@@ -1654,6 +1634,36 @@
   </div>
 </section>
 
+<!-- ==================== 6. ТРЕНЕРЫ ==================== -->
+<section id="coaches">
+  <div class="container">
+    <h2 class="sec-title">{{coaches.title}}</h2>
+    <div class="coach-nav">
+      <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
+      <div class="coach-arrows">
+        <button class="coach-arrow" type="button" data-coach-prev aria-label="Предыдущие тренеры">‹</button>
+        <button class="coach-arrow" type="button" data-coach-next aria-label="Следующие тренеры">›</button>
+      </div>
+    </div>
+    <p class="sec-sub">{{coaches.sub}}</p>
+    <div class="coach-filters" id="coachFilters" role="group"
+      aria-label="Фильтр тренеров по направлению" hidden></div>
+    <div class="coach-grid" data-stagger>
+      <!--c:coaches:start-->
+      <article class="coach-card">
+        <a class="coach-link" href="trainer-t-01.html">
+        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="Айрат Самерханов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Айрат Самерханов</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+        </a>
+      </article>
+<!--c:coaches:end-->
+    </div>
+  </div>
+</section>
+
 <!-- ==================== 7. ПОЧЕМУ МЫ ==================== -->
 <section id="why" style="padding-top:0">
   <div class="container">
@@ -1671,8 +1681,8 @@
       </div>
       <div class="why-item">
         <span class="why-num">03</span>
-        <h3 class="why-title">Первая тренировка бесплатно</h3>
-        <p class="why-desc">Приходи, тренируйся с тренером и решай по факту. Абонемент сразу покупать не нужно, перчатки в аренду — 0 ₽.</p>
+        <h3 class="why-title">Финская сауна</h3>
+        <p class="why-desc">Входит в абонемент: прогреться после тренировки и снять напряжение.</p>
       </div>
       <div class="why-item">
         <span class="why-num">04</span>
