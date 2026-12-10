@@ -1455,6 +1455,80 @@
   /* ---------- Логотип в футере: светлый круг ---------- */
   .footer-logo .logo-img { width: 64px; height: 64px; object-fit: contain;
     background: var(--ed-paper); border-radius: 50%; padding: 10px; box-sizing: border-box; }
+
+  /* ---------- Шапка: название как логотип ---------- */
+  .logo-text { font-size: 34px; line-height: 1; letter-spacing: -0.02em; }
+  @media (max-width: 860px) { .logo-text { font-size: 24px; } }
+
+  /* ---------- Почему мы: история, а не карточки ---------- */
+  #why .why-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 56px; margin-top: 38px; }
+  #why .why-item { border-top: 1px solid var(--hairline); padding-top: 22px; }
+  #why .why-item:nth-child(1) { grid-column: 1 / -1; border-top: 0; padding-top: 0; }
+  #why .why-num { font-family: var(--ed-mono); font-size: 12px; color: var(--ed-red); }
+  #why .why-title { font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: clamp(24px, 2.6vw, 38px); line-height: .95; margin: 12px 0 8px; }
+  #why .why-item:nth-child(1) .why-title { font-size: clamp(40px, 5.2vw, 72px); max-width: 900px; }
+  #why .why-desc { color: var(--text-soft); font-size: 15px; line-height: 1.55; max-width: 62ch; }
+
+  /* ---------- Зал: разделитель «Доп услуги» ---------- */
+  .about-divider { grid-column: 1 / -1; border-top: 1px solid var(--hairline); padding-top: 18px;
+    margin-top: 8px; }
+  .about-divider span { font-family: var(--ed-mono); font-size: 12px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ed-red); }
+
+  /* ---------- Доп услуги ---------- */
+  .extra { background: var(--bg); }
+  .extra-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin-top: 38px; }
+  .extra-card { border: 1px solid var(--hairline); padding: 24px; background: var(--surface); }
+  .extra-num { font-family: var(--ed-mono); font-size: 12px; color: var(--ed-red); }
+  .extra-card h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: 26px; margin: 10px 0 8px; }
+  .extra-card p { color: var(--muted); font-size: 14px; margin: 0; }
+  .extra-card--sauna { padding: 0; display: flex; flex-direction: column; }
+  .extra-card--sauna img { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .extra-card--sauna > div { padding: 20px 24px 24px; }
+  @media (max-width: 860px) { .extra-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- Модалка записи ---------- */
+  .modal { position: fixed; inset: 0; z-index: 90; display: none; }
+  body.modal-open { overflow: hidden; }
+  .modal.open { display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(17, 17, 17, .66); }
+  .modal-card { position: relative; width: min(460px, 100%); background: var(--ed-paper);
+    color: var(--ed-ink); border: 1px solid var(--ed-ink); padding: 28px; }
+  [data-theme="dark"] .modal-card { background: #17130F; color: var(--ed-paper);
+    border-color: rgba(246, 244, 240, .25); }
+  .modal-close { position: absolute; top: 8px; right: 12px; background: none; border: 0;
+    font-size: 28px; line-height: 1; cursor: pointer; color: inherit; }
+  .modal-card h2 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: 34px; margin: 0 0 6px; }
+  .modal-card > p { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  .modal-card form { display: grid; gap: 12px; }
+  .modal-card .field span { font-family: var(--ed-mono); font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); }
+  .modal-card input[type="text"], .modal-card input[type="tel"] {
+    width: 100%; min-height: 48px; padding: 0 14px; background: var(--bg);
+    color: var(--text); border: 1px solid var(--hairline); font-size: 16px; }
+  .modal-card .consent { font-size: 12.5px; color: var(--muted); }
+  .modal-card .btn { width: 100%; margin-top: 4px; }
+  .modal-ok { display: none; padding: 12px 0 4px; }
+  .modal-ok.is-on { display: block; }
+  .modal-ok b { display: block; font-family: var(--font-display); font-size: 26px;
+    text-transform: uppercase; margin-bottom: 6px; }
+  .modal-ok p { color: var(--muted); margin: 0; }
+  .modal-error { color: #B3261C; font-size: 12.5px; margin: 0; }
+
+  /* ---------- Карта: переключатель ---------- */
+  .map-column { display: flex; flex-direction: column; gap: 10px; }
+  .map-switch { display: flex; gap: 6px; }
+  .map-switch button { font-family: var(--ed-mono); font-size: 12px; letter-spacing: .08em;
+    text-transform: uppercase; padding: 10px 14px; border: 1px solid var(--hairline);
+    background: none; color: var(--text); cursor: pointer; }
+  .map-switch button.is-on { background: var(--ed-ink); color: var(--ed-paper);
+    border-color: var(--ed-ink); }
+  .map-column .map { flex: 1; }
 </style>
 </head>
 <body>
@@ -1468,7 +1542,7 @@
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#about">Зал</a>
-      <a href="#sauna">Сауна</a>
+      <a href="#extra">Доп услуги</a>
       <a href="#coaches">Тренеры</a>
       <a href="#schedule">Расписание</a>
       <a href="#prices">Цены</a>
@@ -1488,7 +1562,7 @@
 </header>
 <div class="mobile-menu" id="mobileMenu">
   <a href="#about">Зал</a>
-  <a href="#sauna">Сауна</a>
+  <a href="#extra">Доп услуги</a>
   <a href="#coaches">Тренеры</a>
   <a href="#schedule">Расписание</a>
   <a href="#prices">Цены</a>
@@ -1529,15 +1603,36 @@
   </div>
 </section>
 
-<!-- ==================== СТАТИСТИКА ==================== -->
-<section class="stats" aria-label="Зал в цифрах">
-  <div class="container stats-in">
-    <div class="stat"><b>22</b><span>года в Казани</span></div>
-    <div class="stat"><b>54</b><span>тренера в команде</span></div>
-    <div class="stat"><b>6</b><span>направлений</span></div>
-    <div class="stat"><b>3 900 <em>₽</em></b><span>абонемент от</span></div>
+<!-- ==================== 2. ПОЧЕМУ МЫ ==================== -->
+<section id="why">
+  <div class="container">
+    <h2 class="sec-title">{{why.title}}</h2>
+    <div class="why-grid" data-stagger>
+<!--c:whyitems:start-->      <div class="why-item">
+        <span class="why-num">01</span>
+        <h3 class="why-title">Работаем с 2004 года</h3>
+        <p class="why-desc">Двадцать два года в одном зале на Ямашева. Видели, как люди возвращаются после пауз и приводят детей.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">02</span>
+        <h3 class="why-title">Тренеры — чемпионы</h3>
+        <p class="why-desc">Тренеры — действующие и бывшие спортсмены. Показывают движение сами, а не по картинке, и стоят рядом, пока техника не встанет.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">03</span>
+        <h3 class="why-title">Финская сауна</h3>
+        <p class="why-desc">Входит в абонемент: прогреться после тренировки и снять напряжение.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">04</span>
+        <h3 class="why-title">10 минут от центра</h3>
+        <p class="why-desc">Десять минут от центра на машине, парковка у входа. Третий этаж комбината «Здоровье», вход с торца.</p>
+      </div>
+<!--c:whyitems:end-->
+    </div>
   </div>
 </section>
+
 
 <!-- ==================== 2. О ЗАЛЕ ==================== -->
 <section id="about">
@@ -1579,7 +1674,6 @@
 <section id="schedule" style="padding-top:0">
   <div class="container">
     <h2 class="sec-title">{{schedule.title}}</h2>
-    <p class="sec-sub">{{schedule.sub}}</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Расписание занятий, прокручивается по горизонтали">
       <table class="sched">
         <!--c:schedcaption:start-->
@@ -1608,30 +1702,73 @@
   </div>
 </section>
 
-<!-- ==================== 4. ФИНСКАЯ САУНА ==================== -->
-<section id="sauna" class="sauna">
-  <div class="container sauna-in">
-    <div>
-      <h2 class="sec-title">Финская сауна</h2>
-      <p class="sec-sub">Входит в абонемент: прогреться после тренировки, снять напряжение
-        и восстановиться.</p>
-      <ul class="sauna-list">
-        <li>90 °C</li>
-        <li>В абонементе</li>
-        <li>После тренировки</li>
-      </ul>
+<!-- ==================== 5. ДОП УСЛУГИ ==================== -->
+<section id="extra" class="extra">
+  <div class="container">
+    <h2 class="sec-title">Доп услуги</h2>
+    <p class="sec-sub">Бокс, финская сауна, солярий и массажный кабинет — всё рядом с залом.</p>
+    <div class="extra-grid">
+      <article class="extra-card">
+        <span class="extra-num">01</span>
+        <h3>Бокс</h3>
+        <p>Зона бокса входит в абонемент, но заниматься можно только с тренером.</p>
+      </article>
+      <article class="extra-card extra-card--sauna">
+        <img src="assets/sauna.webp" alt="Финская сауна Dynamite Gym" width="1200" height="750"
+             loading="lazy" decoding="async"
+             onerror="this.onerror=null;this.src='assets/sauna.jpg'">
+        <div>
+          <span class="extra-num">02</span>
+          <h3>Финская сауна</h3>
+          <p>Входит в абонемент — прогреться и восстановиться после тренировки.</p>
+        </div>
+      </article>
+      <article class="extra-card">
+        <span class="extra-num">03</span>
+        <h3>Солярий</h3>
+        <p>Ровный загар круглый год — по записи на ресепшене.</p>
+      </article>
+      <article class="extra-card">
+        <span class="extra-num">04</span>
+        <h3>Массажный кабинет</h3>
+        <p>Восстановление после нагрузок — по записи на ресепшене.</p>
+      </article>
     </div>
-    <div class="sauna-visual" aria-hidden="true">
-      <div class="sauna-gauge"><b>90°<small>температура</small></b></div>
-      <div class="sauna-note">
-        <span>Dynamite Gym</span>
-        <b>Финская сауна</b>
-      </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== 5. ЦЕНЫ ==================== -->
+<!-- ==================== 5. ТРЕНЕРЫ ==================== -->
+<section id="coaches">
+  <div class="container">
+    <h2 class="sec-title">{{coaches.title}}</h2>
+    <div class="coach-nav">
+      <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
+      <div class="coach-arrows">
+        <button class="coach-arrow" type="button" data-coach-prev aria-label="Предыдущие тренеры">‹</button>
+        <button class="coach-arrow" type="button" data-coach-next aria-label="Следующие тренеры">›</button>
+      </div>
+    </div>
+    <p class="sec-sub">{{coaches.sub}}</p>
+    <div class="coach-filters" id="coachFilters" role="group"
+      aria-label="Фильтр тренеров по направлению" hidden></div>
+    <div class="coach-grid" data-stagger>
+      <!--c:coaches:start-->
+      <article class="coach-card">
+        <a class="coach-link" href="trainer-t-01.html">
+        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="Айрат Самерханов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
+        <div class="coach-body">
+          <h3 class="coach-name">Айрат Самерханов</h3>
+          <p class="coach-tag">Тренер</p>
+        </div>
+        </a>
+      </article>
+<!--c:coaches:end-->
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 6. АБОНЕМЕНТЫ ==================== -->
 <section id="prices">
   <div class="container">
     <h2 class="sec-title">{{prices.title}}</h2>
@@ -1667,87 +1804,7 @@
   </div>
 </section>
 
-<!-- ==================== 6. ТРЕНЕРЫ ==================== -->
-<section id="coaches">
-  <div class="container">
-    <h2 class="sec-title">{{coaches.title}}</h2>
-    <div class="coach-nav">
-      <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
-      <div class="coach-arrows">
-        <button class="coach-arrow" type="button" data-coach-prev aria-label="Предыдущие тренеры">‹</button>
-        <button class="coach-arrow" type="button" data-coach-next aria-label="Следующие тренеры">›</button>
-      </div>
-    </div>
-    <p class="sec-sub">{{coaches.sub}}</p>
-    <div class="coach-filters" id="coachFilters" role="group"
-      aria-label="Фильтр тренеров по направлению" hidden></div>
-    <div class="coach-grid" data-stagger>
-      <!--c:coaches:start-->
-      <article class="coach-card">
-        <a class="coach-link" href="trainer-t-01.html">
-        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="Айрат Самерханов — тренер зала «Динамит»" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
-        <div class="coach-body">
-          <h3 class="coach-name">Айрат Самерханов</h3>
-          <p class="coach-tag">Тренер</p>
-        </div>
-        </a>
-      </article>
-<!--c:coaches:end-->
-    </div>
-  </div>
-</section>
-
-<!-- ==================== 7. ПОЧЕМУ МЫ ==================== -->
-<section id="why" style="padding-top:0">
-  <div class="container">
-    <h2 class="sec-title">{{why.title}}</h2>
-    <div class="why-grid" data-stagger>
-<!--c:whyitems:start-->      <div class="why-item">
-        <span class="why-num">01</span>
-        <h3 class="why-title">Работаем с 2004 года</h3>
-        <p class="why-desc">Двадцать два года в одном зале на Ямашева. Видели, как люди возвращаются после пауз и приводят детей.</p>
-      </div>
-      <div class="why-item">
-        <span class="why-num">02</span>
-        <h3 class="why-title">Тренеры — чемпионы</h3>
-        <p class="why-desc">Тренеры — действующие и бывшие спортсмены. Показывают движение сами, а не по картинке, и стоят рядом, пока техника не встанет.</p>
-      </div>
-      <div class="why-item">
-        <span class="why-num">03</span>
-        <h3 class="why-title">Финская сауна</h3>
-        <p class="why-desc">Входит в абонемент: прогреться после тренировки и снять напряжение.</p>
-      </div>
-      <div class="why-item">
-        <span class="why-num">04</span>
-        <h3 class="why-title">10 минут от центра</h3>
-        <p class="why-desc">Десять минут от центра на машине, парковка у входа. Третий этаж комбината «Здоровье», вход с торца.</p>
-      </div>
-<!--c:whyitems:end-->
-    </div>
-  </div>
-</section>
-
-
-<!-- ==================== 8. ВОПРОСЫ ==================== -->
-<section id="faq" style="padding-top:0">
-  <div class="container">
-    <h2 class="sec-title">{{faq.title}}</h2>
-    <div class="faq-list" data-stagger>
-      <!--c:faq:start-->
-      <details class="faq-item">
-        <summary>Вопрос один?</summary>
-        <p>Ответ один.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Вопрос два?</summary>
-        <p>Ответ два.</p>
-      </details>
-<!--c:faq:end-->
-    </div>
-  </div>
-</section>
-
-<!-- ==================== 9. АНКЕТА ==================== -->
+<!-- ==================== 7. АНКЕТА ==================== -->
 <section class="lead" id="lead">
   <div class="container">
     <div class="lead-grid">
@@ -1807,6 +1864,25 @@
   </div>
 </section>
 
+<!-- ==================== 8. ВОПРОСЫ ==================== -->
+<section id="faq" style="padding-top:0">
+  <div class="container">
+    <h2 class="sec-title">{{faq.title}}</h2>
+    <div class="faq-list" data-stagger>
+      <!--c:faq:start-->
+      <details class="faq-item">
+        <summary>Вопрос один?</summary>
+        <p>Ответ один.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Вопрос два?</summary>
+        <p>Ответ два.</p>
+      </details>
+<!--c:faq:end-->
+    </div>
+  </div>
+</section>
+
 <!-- ==================== 10. КОНТАКТЫ ==================== -->
 <section id="contacts" style="padding-top:96px">
   <div class="container">
@@ -1834,14 +1910,47 @@
         </div>
 <!--c:contacts:end-->
       </div>
-      <div class="map">
-        <iframe src="https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16"
-          title="Карта: тренажёрный зал Динамит, Казань, проспект Ямашева, 71А"
-          loading="lazy" allowfullscreen></iframe>
+      <div class="map-column">
+        <div class="map-switch" role="group" aria-label="Карта">
+          <button type="button" class="is-on" data-map="yandex" aria-pressed="true">Яндекс</button>
+          <button type="button" data-map="gis" aria-pressed="false">2ГИС</button>
+        </div>
+        <div class="map">
+          <iframe id="mapFrame"
+            src="https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16"
+            title="Карта: тренажёрный зал Динамит, Казань, проспект Ямашева, 71А"
+            loading="lazy" allowfullscreen></iframe>
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<!-- ==================== МОДАЛКА ЗАПИСИ ==================== -->
+<div class="modal" id="leadModal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="leadModalTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="leadModalClose" type="button" aria-label="Закрыть">×</button>
+    <h2 id="leadModalTitle">Записаться</h2>
+    <p>Оставь имя и телефон — перезвоним и подберём время.</p>
+    <form id="leadModalForm" novalidate>
+      <label class="field"><span>Имя</span>
+        <input id="mName" type="text" autocomplete="name" placeholder="Как к тебе обращаться"></label>
+      <label class="field"><span>Телефон</span>
+        <input id="mPhone" type="tel" inputmode="tel" autocomplete="tel"
+               placeholder="+7 ___ ___-__-__"></label>
+      <label class="consent"><input type="checkbox" id="mConsent">
+        <span>Согласен с <a href="privacy.html">политикой обработки персональных данных</a>
+          и <a href="cookies.html">политикой cookie</a></span></label>
+      <p class="modal-error" id="mError" hidden></p>
+      <button class="btn btn-primary" type="submit" id="mSubmit">Записаться</button>
+    </form>
+    <div class="modal-ok" id="mOk">
+      <b>Заявка принята</b>
+      <p id="mOkText">Перезвоним в течение 30 минут в часы работы.</p>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== ФУТЕР ==================== -->
 <footer class="footer">
@@ -1944,33 +2053,45 @@
   const filtersBox = document.getElementById('coachFilters')
   if (coachGrid && filtersBox) {
     const cards = [...coachGrid.querySelectorAll('.coach-card')]
-    const profiles = [...new Set(cards.flatMap((card) => (card.dataset.profile || '')
-      .split(',').map((s) => s.trim()).filter(Boolean)))]
-    if (profiles.length > 1) {
-      const makeBtn = (label, value) => {
-        const btn = document.createElement('button')
-        btn.type = 'button'
-        btn.className = 'coach-filter'
-        btn.textContent = label
-        btn.dataset.filter = value
-        btn.setAttribute('aria-pressed', String(value === ''))
-        btn.addEventListener('click', () => {
-          filtersBox.querySelectorAll('.coach-filter').forEach((b) => {
-            b.setAttribute('aria-pressed', String(b === btn))
-          })
-          cards.forEach((card) => {
-            const own = (card.dataset.profile || '').split(',').map((s) => s.trim())
-            card.hidden = Boolean(value) && !own.includes(value)
-          })
-          coachGrid.scrollTo({ left: 0, behavior: 'instant' })
-          document.dispatchEvent(new Event('coachfilter'))
-        })
-        return btn
-      }
-      filtersBox.append(makeBtn('Все', ''))
-      profiles.forEach((name) => filtersBox.append(makeBtn(name, name)))
-      filtersBox.hidden = false
+    const FILTERS = [
+      ['Все', ''],
+      ['Тренажёрный зал', 'cat:Тренажёрный зал'],
+      ['Функциональный тренинг', 'cat:Функциональный тренинг'],
+      ['Групповые программы', 'cat:Групповые программы'],
+      ['Бокс', 'cat:Бокс'],
+      ['Мужчины', 'gender:male'],
+      ['Женщины', 'gender:female'],
+    ]
+    const apply = (value) => {
+      cards.forEach((card) => {
+        let show = true
+        if (value.startsWith('gender:')) {
+          show = card.dataset.gender === value.slice(7)
+        } else if (value.startsWith('cat:')) {
+          const own = (card.dataset.profile || '').split(',').map((s) => s.trim())
+          show = own.includes(value.slice(4))
+        }
+        card.hidden = !show
+      })
+      coachGrid.scrollTo({ left: 0, behavior: 'instant' })
+      document.dispatchEvent(new Event('coachfilter'))
     }
+    FILTERS.forEach(([label, value], index) => {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'coach-filter'
+      btn.textContent = label
+      btn.dataset.filter = value
+      btn.setAttribute('aria-pressed', String(index === 0))
+      btn.addEventListener('click', () => {
+        filtersBox.querySelectorAll('.coach-filter').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn))
+        })
+        apply(value)
+      })
+      filtersBox.append(btn)
+    })
+    filtersBox.hidden = false
   }
 
   const rail = document.querySelector('.coach-grid')
@@ -2204,6 +2325,127 @@
       if (bar) bar.hidden = true;
     });
   })();
+
+  // Модалка записи с первого экрана
+  const leadModal = document.getElementById('leadModal')
+  if (leadModal) {
+    const heroLead = document.querySelector('.hero-cta .btn-primary')
+    const modalForm = document.getElementById('leadModalForm')
+    const mName = document.getElementById('mName')
+    const mPhone = document.getElementById('mPhone')
+    const mConsent = document.getElementById('mConsent')
+    const mError = document.getElementById('mError')
+    const mOk = document.getElementById('mOk')
+    const mOkText = document.getElementById('mOkText')
+    const mSubmit = document.getElementById('mSubmit')
+
+    const openModal = () => {
+      modalForm.hidden = false
+      mOk.classList.remove('is-on')
+      mError.hidden = true
+      leadModal.hidden = false
+      leadModal.classList.add('open')
+      document.body.classList.add('modal-open')
+      mName.focus()
+    }
+    const closeModal = () => {
+      leadModal.hidden = true
+      leadModal.classList.remove('open')
+      document.body.classList.remove('modal-open')
+    }
+    if (heroLead) {
+      heroLead.addEventListener('click', (e) => {
+        e.preventDefault()
+        openModal()
+      })
+    }
+    document.getElementById('leadModalClose').addEventListener('click', closeModal)
+    leadModal.addEventListener('click', (e) => {
+      if (e.target === leadModal) closeModal()
+    })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !leadModal.hidden) closeModal()
+    })
+
+    modalForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const nameOk = mName.value.trim().length >= 2
+      const phoneDigits = mPhone.value.replace(/\D/g, '')
+      const phoneOk = phoneDigits.length === 11
+      const consentOk = mConsent.checked
+      let message = ''
+      if (!nameOk) message = 'Укажи имя'
+      else if (!phoneOk) message = 'Укажи телефон из 11 цифр'
+      else if (!consentOk) message = 'Нужно согласие на обработку данных'
+      if (message) {
+        mError.textContent = message
+        mError.hidden = false
+        ;(!nameOk ? mName : (!phoneOk ? mPhone : mConsent)).focus()
+        return
+      }
+      mError.hidden = true
+      mSubmit.disabled = true
+      mSubmit.textContent = 'Отправляем…'
+
+      const text = 'Заявка с сайта «Динамит»\nИмя: ' + mName.value.trim() +
+        '\nТелефон: ' + mPhone.value.trim() +
+        '\nСогласие на обработку персональных данных: да'
+      const endpoint = (document.getElementById('leadForm')?.dataset.endpoint || '').trim()
+
+      try {
+        if (endpoint) {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: mName.value.trim(), phone: mPhone.value.trim(),
+              direction: 'Запись с первого экрана', page: location.href,
+              sentAt: new Date().toISOString(),
+            }),
+          })
+          if (!res.ok) throw new Error('HTTP ' + res.status)
+        } else {
+          const digits = (document.querySelector('.head-phone')?.getAttribute('href') || '')
+            .replace(/\D/g, '')
+          const win = window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent(text),
+            '_blank', 'noopener')
+          if (!win) throw new Error('whatsapp')
+        }
+        modalForm.hidden = true
+        mOk.classList.add('is-on')
+        mOkText.textContent = 'Перезвоним в течение 30 минут в часы работы.'
+      } catch (err) {
+        mError.textContent = endpoint
+          ? 'Не удалось отправить заявку. Попробуй ещё раз или позвони по телефону.'
+          : 'Не удалось открыть WhatsApp. Позвони по телефону в шапке сайта.'
+        mError.hidden = false
+      } finally {
+        mSubmit.disabled = false
+        mSubmit.textContent = 'Записаться'
+      }
+    })
+  }
+
+  // Карта: Яндекс / 2ГИС
+  const mapFrame = document.getElementById('mapFrame')
+  const mapButtons = document.querySelectorAll('[data-map]')
+  if (mapFrame && mapButtons.length) {
+    const MAPS = {
+      yandex: 'https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16',
+      gis: 'https://widgets.2gis.com/widget?type=firmsonmap&options=%7B%22portal%22%3A%222gis.ru%22%2C%22center%22%3A%2249.135447%2C55.826170%22%2C%22zoom%22%3A17%7D',
+    }
+    mapButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.map
+        if (!MAPS[key]) return
+        mapFrame.src = MAPS[key]
+        mapButtons.forEach((b) => {
+          b.classList.toggle('is-on', b === btn)
+          b.setAttribute('aria-pressed', String(b === btn))
+        })
+      })
+    })
+  }
 </script>
 </body>
 </html>

@@ -1584,6 +1584,80 @@
   /* ---------- Логотип в футере: светлый круг ---------- */
   .footer-logo .logo-img { width: 64px; height: 64px; object-fit: contain;
     background: var(--ed-paper); border-radius: 50%; padding: 10px; box-sizing: border-box; }
+
+  /* ---------- Шапка: название как логотип ---------- */
+  .logo-text { font-size: 34px; line-height: 1; letter-spacing: -0.02em; }
+  @media (max-width: 860px) { .logo-text { font-size: 24px; } }
+
+  /* ---------- Почему мы: история, а не карточки ---------- */
+  #why .why-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 56px; margin-top: 38px; }
+  #why .why-item { border-top: 1px solid var(--hairline); padding-top: 22px; }
+  #why .why-item:nth-child(1) { grid-column: 1 / -1; border-top: 0; padding-top: 0; }
+  #why .why-num { font-family: var(--ed-mono); font-size: 12px; color: var(--ed-red); }
+  #why .why-title { font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: clamp(24px, 2.6vw, 38px); line-height: .95; margin: 12px 0 8px; }
+  #why .why-item:nth-child(1) .why-title { font-size: clamp(40px, 5.2vw, 72px); max-width: 900px; }
+  #why .why-desc { color: var(--text-soft); font-size: 15px; line-height: 1.55; max-width: 62ch; }
+
+  /* ---------- Зал: разделитель «Доп услуги» ---------- */
+  .about-divider { grid-column: 1 / -1; border-top: 1px solid var(--hairline); padding-top: 18px;
+    margin-top: 8px; }
+  .about-divider span { font-family: var(--ed-mono); font-size: 12px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ed-red); }
+
+  /* ---------- Доп услуги ---------- */
+  .extra { background: var(--bg); }
+  .extra-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin-top: 38px; }
+  .extra-card { border: 1px solid var(--hairline); padding: 24px; background: var(--surface); }
+  .extra-num { font-family: var(--ed-mono); font-size: 12px; color: var(--ed-red); }
+  .extra-card h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: 26px; margin: 10px 0 8px; }
+  .extra-card p { color: var(--muted); font-size: 14px; margin: 0; }
+  .extra-card--sauna { padding: 0; display: flex; flex-direction: column; }
+  .extra-card--sauna img { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .extra-card--sauna > div { padding: 20px 24px 24px; }
+  @media (max-width: 860px) { .extra-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- Модалка записи ---------- */
+  .modal { position: fixed; inset: 0; z-index: 90; display: none; }
+  body.modal-open { overflow: hidden; }
+  .modal.open { display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(17, 17, 17, .66); }
+  .modal-card { position: relative; width: min(460px, 100%); background: var(--ed-paper);
+    color: var(--ed-ink); border: 1px solid var(--ed-ink); padding: 28px; }
+  [data-theme="dark"] .modal-card { background: #17130F; color: var(--ed-paper);
+    border-color: rgba(246, 244, 240, .25); }
+  .modal-close { position: absolute; top: 8px; right: 12px; background: none; border: 0;
+    font-size: 28px; line-height: 1; cursor: pointer; color: inherit; }
+  .modal-card h2 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: 34px; margin: 0 0 6px; }
+  .modal-card > p { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  .modal-card form { display: grid; gap: 12px; }
+  .modal-card .field span { font-family: var(--ed-mono); font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); }
+  .modal-card input[type="text"], .modal-card input[type="tel"] {
+    width: 100%; min-height: 48px; padding: 0 14px; background: var(--bg);
+    color: var(--text); border: 1px solid var(--hairline); font-size: 16px; }
+  .modal-card .consent { font-size: 12.5px; color: var(--muted); }
+  .modal-card .btn { width: 100%; margin-top: 4px; }
+  .modal-ok { display: none; padding: 12px 0 4px; }
+  .modal-ok.is-on { display: block; }
+  .modal-ok b { display: block; font-family: var(--font-display); font-size: 26px;
+    text-transform: uppercase; margin-bottom: 6px; }
+  .modal-ok p { color: var(--muted); margin: 0; }
+  .modal-error { color: #B3261C; font-size: 12.5px; margin: 0; }
+
+  /* ---------- Карта: переключатель ---------- */
+  .map-column { display: flex; flex-direction: column; gap: 10px; }
+  .map-switch { display: flex; gap: 6px; }
+  .map-switch button { font-family: var(--ed-mono); font-size: 12px; letter-spacing: .08em;
+    text-transform: uppercase; padding: 10px 14px; border: 1px solid var(--hairline);
+    background: none; color: var(--text); cursor: pointer; }
+  .map-switch button.is-on { background: var(--ed-ink); color: var(--ed-paper);
+    border-color: var(--ed-ink); }
+  .map-column .map { flex: 1; }
 </style>
 </head>
 <body>
@@ -1600,7 +1674,7 @@
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#about">Зал</a>
-      <a href="#sauna">Сауна</a>
+      <a href="#extra">Доп услуги</a>
       <a href="#coaches">Тренеры</a>
       <a href="#schedule">Расписание</a>
       <a href="#prices">Цены</a>
@@ -1620,7 +1694,7 @@
 </header>
 <div class="mobile-menu" id="mobileMenu">
   <a href="#about">Зал</a>
-  <a href="#sauna">Сауна</a>
+  <a href="#extra">Доп услуги</a>
   <a href="#coaches">Тренеры</a>
   <a href="#schedule">Расписание</a>
   <a href="#prices">Цены</a>
@@ -1646,7 +1720,7 @@
       <ul class="hero-facts">
 <!--c:facts:start-->
         <li>Разовое — 800 ₽</li>
-        <li>Безлимит — 3 900 ₽</li>
+        <li>Безлимит — 3 900 ₽ в месяц</li>
 <!--c:facts:end-->
       </ul>
     </div>
@@ -1661,15 +1735,37 @@
   </div>
 </section>
 
-<!-- ==================== СТАТИСТИКА ==================== -->
-<section class="stats" aria-label="Зал в цифрах">
-  <div class="container stats-in">
-    <div class="stat"><b>22</b><span>года в Казани</span></div>
-    <div class="stat"><b>54</b><span>тренера в команде</span></div>
-    <div class="stat"><b>6</b><span>направлений</span></div>
-    <div class="stat"><b>3 900 <em>₽</em></b><span>абонемент от</span></div>
+<!-- ==================== 2. ПОЧЕМУ МЫ ==================== -->
+<section id="why">
+  <div class="container">
+    <h2 class="sec-title">Почему мы</h2>
+    <div class="why-grid" data-stagger>
+<!--c:whyitems:start-->
+      <div class="why-item">
+        <span class="why-num">01</span>
+        <h3 class="why-title">С 2004 года</h3>
+        <p class="why-desc">Открылись на проспекте Ямашева и с тех пор работаем в одном месте. За это время через зал прошли тысячи людей — от новичков до мастеров спорта.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">02</span>
+        <h3 class="why-title">Профессиональное оборудование</h3>
+        <p class="why-desc">Силовые станции, свободные веса и кардио рассчитаны на ежедневную нагрузку. Следим за состоянием и постепенно обновляем парк.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">03</span>
+        <h3 class="why-title">Тренеры-чемпионы</h3>
+        <p class="why-desc">Действующие и бывшие спортсмены: показывают движение сами и стоят рядом, пока техника не встанет.</p>
+      </div>
+      <div class="why-item">
+        <span class="why-num">04</span>
+        <h3 class="why-title">Атмосфера</h3>
+        <p class="why-desc">Зал, куда возвращаются после пауз и приводят детей. Без пафоса и очередей к тренажёрам.</p>
+      </div>
+<!--c:whyitems:end-->
+    </div>
   </div>
 </section>
+
 
 <!-- ==================== 2. О ЗАЛЕ ==================== -->
 <section id="about">
@@ -1695,15 +1791,24 @@
           </li>
           <li>
             <span class="about-num">03</span>
-            <div><b>Зона бокса</b><p>Ринг, мешки и груши — ударная работа и функционалка.</p></div>
-          </li>
-          <li>
-            <span class="about-num">04</span>
             <div><b>Групповые занятия</b><p>Зал групповых программ: от растяжки и пилатеса до зумбы.</p></div>
           </li>
           <li>
+            <span class="about-num">04</span>
+            <div><b>Фитнес-бар</b><p>Вода, спортивные напитки и перекус до или после тренировки.</p></div>
+          </li>
+          <li class="about-divider"><span>Доп услуги</span></li>
+          <li>
             <span class="about-num">05</span>
+            <div><b>Бокс</b><p>Зона бокса входит в абонемент, но заниматься можно только с тренером.</p></div>
+          </li>
+          <li>
+            <span class="about-num">06</span>
             <div><b>Финская сауна</b><p>Входит в абонемент — прогреться и восстановиться после тренировки.</p></div>
+          </li>
+          <li>
+            <span class="about-num">07</span>
+            <div><b>Солярий</b><p>Доп услуга для ровного загара — по записи на ресепшене.</p></div>
           </li>
 <!--c:aboutitems:end-->
         </ul>
@@ -1716,7 +1821,6 @@
 <section id="schedule" style="padding-top:0">
   <div class="container">
     <h2 class="sec-title">Расписание</h2>
-    <p class="sec-sub">Групповой зал 1, декабрь. Утром — спина, пилатес и растяжка, вечером — зумба, каратэ, барре и силовые. Тренеры могут меняться.</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Расписание занятий, прокручивается по горизонтали">
       <table class="sched">
         <!--c:schedcaption:start-->
@@ -1729,48 +1833,676 @@
         </thead>
         <tbody>
         <!--c:schedrows:start-->
-        <tr><td>9:00</td><td data-col="ПН">Здоровая спина · Алина</td><td data-col="ВТ">Круговая тренировка · Наталья</td><td data-col="СР">Пилатес · Татьяна</td><td data-col="ЧТ">Силовая тренировка · Наталья</td><td data-col="ПТ">Йога · Алия</td><td data-col="СБ">Тонинг · коммерческий</td><td data-col="ВС">—</td></tr>
-        <tr><td>10:00</td><td data-col="ПН">—</td><td data-col="ВТ">Растяжка · Наталья</td><td data-col="СР">Гибкое тело · Татьяна</td><td data-col="ЧТ">Растяжка + МФР · Наталья</td><td data-col="ПТ">Здоровая спина · Татьяна</td><td data-col="СБ">Силовая тренировка · Татьяна</td><td data-col="ВС">—</td></tr>
-        <tr><td>11:00</td><td data-col="ПН">—</td><td data-col="ВТ">—</td><td data-col="СР">—</td><td data-col="ЧТ">—</td><td data-col="ПТ">—</td><td data-col="СБ">Здоровая спина · Татьяна</td><td data-col="ВС">—</td></tr>
-        <tr><td>12:00</td><td data-col="ПН">—</td><td data-col="ВТ">—</td><td data-col="СР">—</td><td data-col="ЧТ">Зумба · Екатерина</td><td data-col="ПТ">—</td><td data-col="СБ">—</td><td data-col="ВС">—</td></tr>
-        <tr><td>17:00</td><td data-col="ПН">—</td><td data-col="ВТ">Каратэ · коммерческий</td><td data-col="СР">—</td><td data-col="ЧТ">Каратэ · коммерческий</td><td data-col="ПТ">—</td><td data-col="СБ">—</td><td data-col="ВС">Каратэ · коммерческий</td></tr>
-        <tr><td>18:00</td><td data-col="ПН">—</td><td data-col="ВТ">Фитбол · Гузель</td><td data-col="СР">Растяжка + МФР · Ирина</td><td data-col="ЧТ">Степ интервал · Гузель</td><td data-col="ПТ">Пилатес · Наталья</td><td data-col="СБ">—</td><td data-col="ВС">—</td></tr>
-        <tr><td>19:00</td><td data-col="ПН">Зумба · Екатерина</td><td data-col="ВТ">Степ · Гузель</td><td data-col="СР">Зумба · Екатерина</td><td data-col="ЧТ">Барре · Екатерина</td><td data-col="ПТ">Силовая тренировка · Наталья</td><td data-col="СБ">—</td><td data-col="ВС">—</td></tr>
-        <tr><td>20:00</td><td data-col="ПН">Йога · Алина</td><td data-col="ВТ">Растяжка · Ирина</td><td data-col="СР">Йога · Алина</td><td data-col="ЧТ">Здоровая спина · Татьяна</td><td data-col="ПТ">—</td><td data-col="СБ">—</td><td data-col="ВС">—</td></tr>
+        <tr><td>9:00</td><td data-col="ПН">Здоровая спина</td><td data-col="ВТ">Круговая тренировка</td><td data-col="СР">Пилатес</td><td data-col="ЧТ">Силовая тренировка</td><td data-col="ПТ">Йога</td><td data-col="СБ">Тонинг · коммерческий класс</td><td data-col="ВС">—</td></tr>
+        <tr><td>10:00</td><td data-col="ПН">—</td><td data-col="ВТ">Растяжка</td><td data-col="СР">Гибкое тело</td><td data-col="ЧТ">Растяжка + МФР</td><td data-col="ПТ">Здоровая спина</td><td data-col="СБ">Силовая тренировка</td><td data-col="ВС">—</td></tr>
+        <tr><td>11:00</td><td data-col="ПН">—</td><td data-col="ВТ">—</td><td data-col="СР">—</td><td data-col="ЧТ">—</td><td data-col="ПТ">—</td><td data-col="СБ">Здоровая спина</td><td data-col="ВС">—</td></tr>
+        <tr><td>12:00</td><td data-col="ПН">—</td><td data-col="ВТ">—</td><td data-col="СР">—</td><td data-col="ЧТ">Зумба</td><td data-col="ПТ">—</td><td data-col="СБ">—</td><td data-col="ВС">—</td></tr>
+        <tr><td>17:00</td><td data-col="ПН">—</td><td data-col="ВТ">Каратэ · коммерческий класс</td><td data-col="СР">—</td><td data-col="ЧТ">Каратэ · коммерческий класс</td><td data-col="ПТ">—</td><td data-col="СБ">—</td><td data-col="ВС">Каратэ · коммерческий класс</td></tr>
+        <tr><td>18:00</td><td data-col="ПН">—</td><td data-col="ВТ">Фитбол</td><td data-col="СР">Растяжка + МФР</td><td data-col="ЧТ">Степ интервал</td><td data-col="ПТ">Пилатес</td><td data-col="СБ">—</td><td data-col="ВС">—</td></tr>
+        <tr><td>19:00</td><td data-col="ПН">Зумба</td><td data-col="ВТ">Степ</td><td data-col="СР">Зумба</td><td data-col="ЧТ">Барре</td><td data-col="ПТ">Силовая тренировка</td><td data-col="СБ">—</td><td data-col="ВС">—</td></tr>
+        <tr><td>20:00</td><td data-col="ПН">Йога</td><td data-col="ВТ">Растяжка</td><td data-col="СР">Йога</td><td data-col="ЧТ">Здоровая спина</td><td data-col="ПТ">—</td><td data-col="СБ">—</td><td data-col="ВС">—</td></tr>
 <!--c:schedrows:end-->
         </tbody>
       </table>
     </div>
     <!--c:schednote:start-->
-    <p class="sched-foot">Групповой зал 1. Тренеры групповых занятий могут меняться — актуальное расписание уточняйте по телефону. Тонинг — коммерческий класс.</p>
+    <p class="sched-foot">Актуальное расписание уточняйте по телефону. Тонинг и Каратэ — коммерческие классы*</p>
 <!--c:schednote:end-->
   </div>
 </section>
 
-<!-- ==================== 4. ФИНСКАЯ САУНА ==================== -->
-<section id="sauna" class="sauna">
-  <div class="container sauna-in">
-    <div>
-      <h2 class="sec-title">Финская сауна</h2>
-      <p class="sec-sub">Входит в абонемент: прогреться после тренировки, снять напряжение
-        и восстановиться.</p>
-      <ul class="sauna-list">
-        <li>90 °C</li>
-        <li>В абонементе</li>
-        <li>После тренировки</li>
-      </ul>
+<!-- ==================== 5. ДОП УСЛУГИ ==================== -->
+<section id="extra" class="extra">
+  <div class="container">
+    <h2 class="sec-title">Доп услуги</h2>
+    <p class="sec-sub">Бокс, финская сауна, солярий и массажный кабинет — всё рядом с залом.</p>
+    <div class="extra-grid">
+      <article class="extra-card">
+        <span class="extra-num">01</span>
+        <h3>Бокс</h3>
+        <p>Зона бокса входит в абонемент, но заниматься можно только с тренером.</p>
+      </article>
+      <article class="extra-card extra-card--sauna">
+        <img src="assets/sauna.webp" alt="Финская сауна Dynamite Gym" width="1200" height="750"
+             loading="lazy" decoding="async"
+             onerror="this.onerror=null;this.src='assets/sauna.jpg'">
+        <div>
+          <span class="extra-num">02</span>
+          <h3>Финская сауна</h3>
+          <p>Входит в абонемент — прогреться и восстановиться после тренировки.</p>
+        </div>
+      </article>
+      <article class="extra-card">
+        <span class="extra-num">03</span>
+        <h3>Солярий</h3>
+        <p>Ровный загар круглый год — по записи на ресепшене.</p>
+      </article>
+      <article class="extra-card">
+        <span class="extra-num">04</span>
+        <h3>Массажный кабинет</h3>
+        <p>Восстановление после нагрузок — по записи на ресепшене.</p>
+      </article>
     </div>
-    <div class="sauna-visual" aria-hidden="true">
-      <div class="sauna-gauge"><b>90°<small>температура</small></b></div>
-      <div class="sauna-note">
-        <span>Dynamite Gym</span>
-        <b>Финская сауна</b>
-      </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== 5. ЦЕНЫ ==================== -->
+<!-- ==================== 5. ТРЕНЕРЫ ==================== -->
+<section id="coaches">
+  <div class="container">
+    <h2 class="sec-title">Тренеры</h2>
+    <div class="coach-nav">
+      <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
+      <div class="coach-arrows">
+        <button class="coach-arrow" type="button" data-coach-prev aria-label="Предыдущие тренеры">‹</button>
+        <button class="coach-arrow" type="button" data-coach-next aria-label="Следующие тренеры">›</button>
+      </div>
+    </div>
+    <p class="sec-sub">Тренеры зала на Ямашева: тренажёрный зал, питание и нутрициология, функциональный тренинг, ЛФК.</p>
+    <div class="coach-filters" id="coachFilters" role="group"
+      aria-label="Фильтр тренеров по направлению" hidden></div>
+    <div class="coach-grid" data-stagger>
+      <!--c:coaches:start-->
+      <article class="coach-card" data-slug="t-01" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-01.html" aria-label="Тренер Айрат Самерханов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Айрат Самерханов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-02" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-02.html" aria-label="Тренер Александр Садовников — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-02.webp" alt="" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-02.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Александр Садовников</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-03" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-03.html" aria-label="Тренер Александр Семенов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-03.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-03.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Александр Семенов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-04" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-04.html" aria-label="Тренер Алексей Сунейкин — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-04.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-04.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Алексей Сунейкин</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-05" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-05.html" aria-label="Тренер Антон Никонов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-05.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-05.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Антон Никонов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-54" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-54.html" aria-label="Тренер Юлия Кольт — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-54.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-54.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Юлия Кольт</h3>
+          <p class="coach-spec">Рекомпозиция тела · Снижение жировой массы · Набор мышечной массы</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-06" data-profile="Тренажёрный зал, Функциональный тренинг" data-gender="female">
+        <a class="coach-link" href="trainer-t-06.html" aria-label="Тренер Алёна Ганина — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-06.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-06.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Алёна Ганина</h3>
+          <p class="coach-spec">Снижение веса · Набор мышечной массы · Реабилитация</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-07" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-07.html" aria-label="Тренер Алена Лисовец — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-07.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-07.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Алена Лисовец</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-08" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-08.html" aria-label="Тренер Валерия Кабулова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-08.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-08.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Валерия Кабулова</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-09" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-09.html" aria-label="Тренер Виктория Ермакова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-09.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-09.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Виктория Ермакова</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-10" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-10.html" aria-label="Тренер Дмитрий Титов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-10.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-10.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Дмитрий Титов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-11" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-11.html" aria-label="Тренер Анастасия Молькова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-11.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-11.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Анастасия Молькова</h3>
+          <p class="coach-spec">Снижение веса · Коррекция фигуры · Набор мышечной массы</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-12" data-profile="Тренажёрный зал, Функциональный тренинг" data-gender="female">
+        <a class="coach-link" href="trainer-t-12.html" aria-label="Тренер Альбина Золотухина — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-12.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-12.jpg'"></div>
+        <span class="coach-badge">Стаж 2 года</span>
+        <div class="coach-body">
+          <h3 class="coach-name">Альбина Золотухина</h3>
+          <p class="coach-spec">Снижение веса · Укрепление мышечного корсета · Функциональный тренинг</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-13" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-13.html" aria-label="Тренер Артём Михеев — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-13.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-13.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Артём Михеев</h3>
+          <p class="coach-spec">ЛФК · Набор мышечной массы · Похудение</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-14" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-14.html" aria-label="Тренер Ирина Кащеева — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-14.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-14.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Ирина Кащеева</h3>
+          <p class="coach-spec">Набор мышечной массы · Похудение · Функциональные тренировки</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-15" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-15.html" aria-label="Тренер Дмитрий Томаев — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-15.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-15.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Дмитрий Томаев</h3>
+          <p class="coach-spec">Набор мышечной массы · Похудение · Рекомпозиция</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-16" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-16.html" aria-label="Тренер Александр Хайкин — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-16.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-16.jpg'"></div>
+        <span class="coach-badge">Чемпион мира</span>
+        <div class="coach-body">
+          <h3 class="coach-name">Александр Хайкин</h3>
+          <p class="coach-spec">Коррекция веса тела · Сжигание жира · Набор мышечной массы</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-17" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-17.html" aria-label="Тренер Александр Эбель — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-17.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-17.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Александр Эбель</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-18" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-18.html" aria-label="Тренер Алексей Мичков — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-18.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-18.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Алексей Мичков</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-19" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-19.html" aria-label="Тренер Алмаз Калимуллин — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-19.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-19.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Алмаз Калимуллин</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-20" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-20.html" aria-label="Тренер Альфия — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-20.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-20.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Альфия</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-21" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-21.html" aria-label="Тренер Анастасия Гаптрахманова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-21.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-21.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Анастасия Гаптрахманова</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-22" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-22.html" aria-label="Тренер Анастасия — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-22.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-22.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Анастасия</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-23" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-23.html" aria-label="Тренер Анастасия Михайлова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-23.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-23.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Анастасия Михайлова</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-24" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-24.html" aria-label="Тренер Артем Глухов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-24.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-24.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Артем Глухов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-25" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-25.html" aria-label="Тренер Артур Макаров — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-25.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-25.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Артур Макаров</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-26" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-26.html" aria-label="Тренер Валерий Ясинский — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-26.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-26.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Валерий Ясинский</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-27" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-27.html" aria-label="Тренер Валерия Кузь — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-27.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-27.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Валерия Кузь</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-28" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-28.html" aria-label="Тренер Виктория Михайлова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-28.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-28.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Виктория Михайлова</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-29" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-29.html" aria-label="Тренер Влад Карпов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-29.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-29.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Влад Карпов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-30" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-30.html" aria-label="Тренер Диана Татарская — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-30.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-30.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Диана Татарская</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-31" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-31.html" aria-label="Тренер Дмитрий Вискер — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-31.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-31.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Дмитрий Вискер</h3>
+          <p class="coach-spec">Коррекция фигуры · Набор мышечной массы · Силовой тренинг</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-32" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-32.html" aria-label="Тренер Евгений Еставьев — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-32.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-32.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Евгений Еставьев</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-33" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-33.html" aria-label="Тренер Екатерина Абрамова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-33.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-33.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Екатерина Абрамова</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-34" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-34.html" aria-label="Тренер Екатерина Дубынина — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-34.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-34.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Екатерина Дубынина</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-35" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-35.html" aria-label="Тренер Зиля Хусаинова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-35.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-35.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Зиля Хусаинова</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-36" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-36.html" aria-label="Тренер Игорь Кучерин — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-36.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-36.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Игорь Кучерин</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-38" data-profile="Тренажёрный зал, Функциональный тренинг" data-gender="female">
+        <a class="coach-link" href="trainer-t-38.html" aria-label="Тренер Ирина Фадеева — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-38.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-38.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Ирина Фадеева</h3>
+          <p class="coach-spec">Силовой и функциональный тренинг · Коррекция осанки и укрепление мышечного корсета · Набор мышечной массы и похудение</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-39" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-39.html" aria-label="Тренер Лариса Князева — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-39.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-39.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Лариса Князева</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-40" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-40.html" aria-label="Тренер Наталья Бараулина — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-40.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-40.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Наталья Бараулина</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-41" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-41.html" aria-label="Тренер Натальяыстрова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-41.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-41.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Натальяыстрова</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-42" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-42.html" aria-label="Тренер Николай Сергеев — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-42.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-42.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Николай Сергеев</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-43" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-43.html" aria-label="Тренер Олег Добронецкий — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-43.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-43.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Олег Добронецкий</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-44" data-profile="Тренажёрный зал, Групповые программы" data-gender="female">
+        <a class="coach-link" href="trainer-t-44.html" aria-label="Тренер Олеся Балабанова — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-44.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-44.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Олеся Балабанова</h3>
+          <p class="coach-spec">Набор мышечной массы · Коррекция веса · Коррекция осанки и укрепление мышечного корсета</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-45" data-profile="Тренажёрный зал" data-gender="female">
+        <a class="coach-link" href="trainer-t-45.html" aria-label="Тренер Регина Нурмиева — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-45.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-45.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Регина Нурмиева</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-46" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-46.html" aria-label="Тренер Роман Гимранов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-46.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-46.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Роман Гимранов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-47" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-47.html" aria-label="Тренер Роман Иванов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-47.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-47.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Роман Иванов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-48" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-48.html" aria-label="Тренер Руслан Ахметзянов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-48.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-48.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Руслан Ахметзянов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-49" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-49.html" aria-label="Тренер Руслан Хакимзянов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-49.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-49.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Руслан Хакимзянов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-50" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-50.html" aria-label="Тренер Самир Гасанов — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-50.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-50.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Самир Гасанов</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-51" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-51.html" aria-label="Тренер Сергей Файзуллин — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-51.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-51.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Сергей Файзуллин</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-52" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-52.html" aria-label="Тренер Тимур Халиков — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-52.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-52.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Тимур Халиков</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-53" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-53.html" aria-label="Тренер Тимур Шакиров — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-53.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-53.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Тимур Шакиров</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+      <article class="coach-card" data-slug="t-55" data-profile="Тренажёрный зал" data-gender="male">
+        <a class="coach-link" href="trainer-t-55.html" aria-label="Тренер Дмитрий Козенков — подробнее и запись">
+        <div class="coach-photo"><img src="assets/trainers/t-55.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-55.jpg'"></div>
+        
+        <div class="coach-body">
+          <h3 class="coach-name">Дмитрий Козенков</h3>
+          <p class="coach-spec">Тренер</p>
+          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+        </a>
+      </article>
+<!--c:coaches:end-->
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 6. АБОНЕМЕНТЫ ==================== -->
 <section id="prices">
   <div class="container">
     <h2 class="sec-title">Абонементы</h2>
@@ -1835,692 +2567,14 @@
         <div class="price-row"><span>3 месяца, безлимит</span><b>9 900 ₽</b></div>
         <div class="price-row"><span>6 месяцев, безлимит</span><b>15 000 ₽</b></div>
       </div>
-      <p class="price-extra-note">Цена действует для детей до 13 лет.</p>
+      <p class="price-extra-note">Цена действует для детей до 13 лет включительно.</p>
     </section>
 <!--c:priceskids:end-->
     </div>
   </div>
 </section>
 
-<!-- ==================== 6. ТРЕНЕРЫ ==================== -->
-<section id="coaches">
-  <div class="container">
-    <h2 class="sec-title">Тренеры</h2>
-    <div class="coach-nav">
-      <p class="rail-count" id="coachCount" aria-hidden="true">1 / 10</p>
-      <div class="coach-arrows">
-        <button class="coach-arrow" type="button" data-coach-prev aria-label="Предыдущие тренеры">‹</button>
-        <button class="coach-arrow" type="button" data-coach-next aria-label="Следующие тренеры">›</button>
-      </div>
-    </div>
-    <p class="sec-sub">Тренеры зала на Ямашева: тренажёрный зал, питание и нутрициология, функциональный тренинг, ЛФК.</p>
-    <div class="coach-filters" id="coachFilters" role="group"
-      aria-label="Фильтр тренеров по направлению" hidden></div>
-    <div class="coach-grid" data-stagger>
-      <!--c:coaches:start-->
-      <article class="coach-card" data-slug="t-01" data-profile="">
-        <a class="coach-link" href="trainer-t-01.html" aria-label="Тренер Айрат Самерханов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-01.webp" alt="" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-01.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Айрат Самерханов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-02" data-profile="">
-        <a class="coach-link" href="trainer-t-02.html" aria-label="Тренер Александр Садовников — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-02.webp" alt="" loading="eager" fetchpriority="high" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-02.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Александр Садовников</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-03" data-profile="">
-        <a class="coach-link" href="trainer-t-03.html" aria-label="Тренер Александр Семенов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-03.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-03.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Александр Семенов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-04" data-profile="">
-        <a class="coach-link" href="trainer-t-04.html" aria-label="Тренер Алексей Сунейкин — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-04.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-04.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Алексей Сунейкин</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-05" data-profile="">
-        <a class="coach-link" href="trainer-t-05.html" aria-label="Тренер Антон Никонов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-05.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-05.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Антон Никонов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-54" data-profile="Тренажёрный зал, Адаптивная физкультура, Реабилитация">
-        <a class="coach-link" href="trainer-t-54.html" aria-label="Тренер Юлия Кольт — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-54.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-54.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Юлия Кольт</h3>
-          <p class="coach-spec">Рекомпозиция тела · Снижение жировой массы · Набор мышечной массы</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-06" data-profile="Тренажёрный зал, Функциональный тренинг, ЛФК и реабилитация">
-        <a class="coach-link" href="trainer-t-06.html" aria-label="Тренер Алёна Ганина — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-06.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-06.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Алёна Ганина</h3>
-          <p class="coach-spec">Снижение веса · Набор мышечной массы · Реабилитация</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-07" data-profile="">
-        <a class="coach-link" href="trainer-t-07.html" aria-label="Тренер Алена Лисовец — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-07.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-07.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Алена Лисовец</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-08" data-profile="">
-        <a class="coach-link" href="trainer-t-08.html" aria-label="Тренер Валерия Кабулова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-08.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-08.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Валерия Кабулова</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-09" data-profile="">
-        <a class="coach-link" href="trainer-t-09.html" aria-label="Тренер Виктория Ермакова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-09.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-09.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Виктория Ермакова</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-10" data-profile="">
-        <a class="coach-link" href="trainer-t-10.html" aria-label="Тренер Дмитрий Титов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-10.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-10.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Дмитрий Титов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-11" data-profile="Тренажёрный зал, Питание и нутрициология">
-        <a class="coach-link" href="trainer-t-11.html" aria-label="Тренер Анастасия Молькова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-11.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-11.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Анастасия Молькова</h3>
-          <p class="coach-spec">Снижение веса · Коррекция фигуры · Набор мышечной массы</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-12" data-profile="Тренажёрный зал, Функциональный тренинг">
-        <a class="coach-link" href="trainer-t-12.html" aria-label="Тренер Альбина Золотухина — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-12.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-12.jpg'"></div>
-        <span class="coach-badge">Стаж 2 года</span>
-        <div class="coach-body">
-          <h3 class="coach-name">Альбина Золотухина</h3>
-          <p class="coach-spec">Снижение веса · Укрепление мышечного корсета · Функциональный тренинг</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-13" data-profile="Тренажёрный зал, ЛФК и реабилитация">
-        <a class="coach-link" href="trainer-t-13.html" aria-label="Тренер Артём Михеев — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-13.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-13.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Артём Михеев</h3>
-          <p class="coach-spec">ЛФК · Набор мышечной массы · Похудение</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-14" data-profile="Тренажёрный зал, Питание и нутрициология">
-        <a class="coach-link" href="trainer-t-14.html" aria-label="Тренер Ирина Кащеева — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-14.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-14.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Ирина Кащеева</h3>
-          <p class="coach-spec">Набор мышечной массы · Похудение · Функциональные тренировки</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-15" data-profile="Тренажёрный зал, ЛФК и реабилитация">
-        <a class="coach-link" href="trainer-t-15.html" aria-label="Тренер Дмитрий Томаев — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-15.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-15.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Дмитрий Томаев</h3>
-          <p class="coach-spec">Набор мышечной массы · Похудение · Рекомпозиция</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-16" data-profile="Тренажёрный зал">
-        <a class="coach-link" href="trainer-t-16.html" aria-label="Тренер Александр Хайкин — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-16.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-16.jpg'"></div>
-        <span class="coach-badge">Чемпион мира</span>
-        <div class="coach-body">
-          <h3 class="coach-name">Александр Хайкин</h3>
-          <p class="coach-spec">Коррекция веса тела · Сжигание жира · Набор мышечной массы</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-17" data-profile="">
-        <a class="coach-link" href="trainer-t-17.html" aria-label="Тренер Александр Эбель — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-17.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-17.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Александр Эбель</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-18" data-profile="">
-        <a class="coach-link" href="trainer-t-18.html" aria-label="Тренер Алексей Мичков — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-18.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-18.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Алексей Мичков</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-19" data-profile="">
-        <a class="coach-link" href="trainer-t-19.html" aria-label="Тренер Алмаз Калимуллин — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-19.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-19.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Алмаз Калимуллин</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-20" data-profile="">
-        <a class="coach-link" href="trainer-t-20.html" aria-label="Тренер Альфия — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-20.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-20.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Альфия</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-21" data-profile="">
-        <a class="coach-link" href="trainer-t-21.html" aria-label="Тренер Анастасия Гаптрахманова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-21.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-21.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Анастасия Гаптрахманова</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-22" data-profile="">
-        <a class="coach-link" href="trainer-t-22.html" aria-label="Тренер Анастасия — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-22.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-22.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Анастасия</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-23" data-profile="">
-        <a class="coach-link" href="trainer-t-23.html" aria-label="Тренер Анастасия Михайлова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-23.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-23.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Анастасия Михайлова</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-24" data-profile="">
-        <a class="coach-link" href="trainer-t-24.html" aria-label="Тренер Артем Глухов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-24.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-24.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Артем Глухов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-25" data-profile="">
-        <a class="coach-link" href="trainer-t-25.html" aria-label="Тренер Артур Макаров — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-25.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-25.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Артур Макаров</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-26" data-profile="">
-        <a class="coach-link" href="trainer-t-26.html" aria-label="Тренер Валерий Ясинский — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-26.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-26.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Валерий Ясинский</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-27" data-profile="">
-        <a class="coach-link" href="trainer-t-27.html" aria-label="Тренер Валерия Кузь — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-27.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-27.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Валерия Кузь</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-28" data-profile="">
-        <a class="coach-link" href="trainer-t-28.html" aria-label="Тренер Виктория Михайлова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-28.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-28.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Виктория Михайлова</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-29" data-profile="">
-        <a class="coach-link" href="trainer-t-29.html" aria-label="Тренер Влад Карпов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-29.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-29.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Влад Карпов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-30" data-profile="">
-        <a class="coach-link" href="trainer-t-30.html" aria-label="Тренер Диана Татарская — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-30.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-30.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Диана Татарская</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-31" data-profile="Тренажёрный зал, Питание и нутрициология">
-        <a class="coach-link" href="trainer-t-31.html" aria-label="Тренер Дмитрий Вискер — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-31.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-31.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Дмитрий Вискер</h3>
-          <p class="coach-spec">Коррекция фигуры · Набор мышечной массы · Силовой тренинг</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-32" data-profile="">
-        <a class="coach-link" href="trainer-t-32.html" aria-label="Тренер Евгений Еставьев — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-32.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-32.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Евгений Еставьев</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-33" data-profile="">
-        <a class="coach-link" href="trainer-t-33.html" aria-label="Тренер Екатерина Абрамова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-33.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-33.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Екатерина Абрамова</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-34" data-profile="">
-        <a class="coach-link" href="trainer-t-34.html" aria-label="Тренер Екатерина Дубынина — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-34.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-34.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Екатерина Дубынина</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-35" data-profile="">
-        <a class="coach-link" href="trainer-t-35.html" aria-label="Тренер Зиля Хусаинова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-35.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-35.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Зиля Хусаинова</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-36" data-profile="">
-        <a class="coach-link" href="trainer-t-36.html" aria-label="Тренер Игорь Кучерин — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-36.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-36.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Игорь Кучерин</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-38" data-profile="Тренажёрный зал, Функциональный тренинг">
-        <a class="coach-link" href="trainer-t-38.html" aria-label="Тренер Ирина Фадеева — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-38.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-38.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Ирина Фадеева</h3>
-          <p class="coach-spec">Силовой и функциональный тренинг · Коррекция осанки и укрепление мышечного корсета · Набор мышечной массы и похудение</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-39" data-profile="">
-        <a class="coach-link" href="trainer-t-39.html" aria-label="Тренер Лариса Князева — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-39.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-39.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Лариса Князева</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-40" data-profile="">
-        <a class="coach-link" href="trainer-t-40.html" aria-label="Тренер Наталья Бараулина — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-40.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-40.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Наталья Бараулина</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-41" data-profile="">
-        <a class="coach-link" href="trainer-t-41.html" aria-label="Тренер Натальяыстрова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-41.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-41.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Натальяыстрова</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-42" data-profile="">
-        <a class="coach-link" href="trainer-t-42.html" aria-label="Тренер Николай Сергеев — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-42.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-42.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Николай Сергеев</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-43" data-profile="">
-        <a class="coach-link" href="trainer-t-43.html" aria-label="Тренер Олег Добронецкий — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-43.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-43.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Олег Добронецкий</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-44" data-profile="Тренажёрный зал, Групповые программы">
-        <a class="coach-link" href="trainer-t-44.html" aria-label="Тренер Олеся Балабанова — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-44.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-44.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Олеся Балабанова</h3>
-          <p class="coach-spec">Набор мышечной массы · Коррекция веса · Коррекция осанки и укрепление мышечного корсета</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-45" data-profile="">
-        <a class="coach-link" href="trainer-t-45.html" aria-label="Тренер Регина Нурмиева — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-45.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-45.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Регина Нурмиева</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-46" data-profile="">
-        <a class="coach-link" href="trainer-t-46.html" aria-label="Тренер Роман Гимранов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-46.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-46.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Роман Гимранов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-47" data-profile="">
-        <a class="coach-link" href="trainer-t-47.html" aria-label="Тренер Роман Иванов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-47.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-47.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Роман Иванов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-48" data-profile="">
-        <a class="coach-link" href="trainer-t-48.html" aria-label="Тренер Руслан Ахметзянов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-48.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-48.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Руслан Ахметзянов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-49" data-profile="">
-        <a class="coach-link" href="trainer-t-49.html" aria-label="Тренер Руслан Хакимзянов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-49.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-49.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Руслан Хакимзянов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-50" data-profile="">
-        <a class="coach-link" href="trainer-t-50.html" aria-label="Тренер Самир Гасанов — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-50.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-50.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Самир Гасанов</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-51" data-profile="">
-        <a class="coach-link" href="trainer-t-51.html" aria-label="Тренер Сергей Файзуллин — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-51.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-51.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Сергей Файзуллин</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-52" data-profile="">
-        <a class="coach-link" href="trainer-t-52.html" aria-label="Тренер Тимур Халиков — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-52.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-52.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Тимур Халиков</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-53" data-profile="">
-        <a class="coach-link" href="trainer-t-53.html" aria-label="Тренер Тимур Шакиров — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-53.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-53.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Тимур Шакиров</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-      <article class="coach-card" data-slug="t-55" data-profile="">
-        <a class="coach-link" href="trainer-t-55.html" aria-label="Тренер Дмитрий Козенков — подробнее и запись">
-        <div class="coach-photo"><img src="assets/trainers/t-55.webp" alt="" loading="lazy" decoding="async" width="480" height="640" onerror="this.onerror=null;this.src='assets/trainers/t-55.jpg'"></div>
-        
-        <div class="coach-body">
-          <h3 class="coach-name">Дмитрий Козенков</h3>
-          <p class="coach-spec">Тренер</p>
-          <span class="coach-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        </a>
-      </article>
-<!--c:coaches:end-->
-    </div>
-  </div>
-</section>
-
-<!-- ==================== 7. ПОЧЕМУ МЫ ==================== -->
-<section id="why" style="padding-top:0">
-  <div class="container">
-    <h2 class="sec-title">Почему мы</h2>
-    <div class="why-grid" data-stagger>
-<!--c:whyitems:start-->
-      <div class="why-item">
-        <span class="why-num"></span>
-        <h3 class="why-title">С 2004 года</h3>
-        <p class="why-desc">Фитнес-центр на Ямашева: тренажёрный зал, кардио, бокс, группы и сауна в одном месте.</p>
-      </div>
-      <div class="why-item">
-        <span class="why-num"></span>
-        <h3 class="why-title">Тренеры — чемпионы</h3>
-        <p class="why-desc">Действующие и бывшие спортсмены: показывают движение сами и стоят рядом, пока техника не встанет.</p>
-      </div>
-      <div class="why-item">
-        <span class="why-num"></span>
-        <h3 class="why-title">Финская сауна</h3>
-        <p class="why-desc">Входит в абонемент: прогреться после тренировки и снять напряжение.</p>
-      </div>
-      <div class="why-item">
-        <span class="why-num"></span>
-        <h3 class="why-title">10 минут от центра</h3>
-        <p class="why-desc">Десять минут от центра на машине, парковка у входа. Третий этаж ТЦ Бахетле, главный вход.</p>
-      </div>
-<!--c:whyitems:end-->
-    </div>
-  </div>
-</section>
-
-
-<!-- ==================== 8. ВОПРОСЫ ==================== -->
-<section id="faq" style="padding-top:0">
-  <div class="container">
-    <h2 class="sec-title">Частые вопросы</h2>
-    <div class="faq-list" data-stagger>
-      <!--c:faq:start-->
-      <details class="faq-item">
-        <summary>Что взять на первую тренировку?</summary>
-        <p>Спортивную форму, сменную обувь и воду. Перчатки для бокса и кикбоксинга можно взять в аренду на месте. Приходи за 10–15 минут до начала, чтобы спокойно переодеться.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Нужна ли своя форма?</summary>
-        <p>Да, обычная спортивная одежда и сменная обувь с чистой подошвой. Специальную экипировку заранее покупать не нужно — на первую тренировку хватит того, что есть.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Можно ли прийти без опыта?</summary>
-        <p>Можно. Тренер ставит технику с первых занятий и подбирает нагрузку по силам.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Как проходит первая тренировка?</summary>
-        <p>Оставляешь заявку на сайте или звонишь — перезвоним в течение 30 минут и подберём время. На месте тренер покажет технику и составит программу под цель.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Что входит в абонемент?</summary>
-        <p>Групповые занятия, тренажёрный зал и финская сауна. Разовое занятие — 800 ₽, абонементы — на 1, 6 и 12 месяцев.</p>
-      </details>
-<!--c:faq:end-->
-    </div>
-  </div>
-</section>
-
-<!-- ==================== 9. АНКЕТА ==================== -->
+<!-- ==================== 7. АНКЕТА ==================== -->
 <section class="lead" id="lead">
   <div class="container">
     <div class="lead-grid">
@@ -2581,6 +2635,37 @@
   </div>
 </section>
 
+<!-- ==================== 8. ВОПРОСЫ ==================== -->
+<section id="faq" style="padding-top:0">
+  <div class="container">
+    <h2 class="sec-title">Частые вопросы</h2>
+    <div class="faq-list" data-stagger>
+      <!--c:faq:start-->
+      <details class="faq-item">
+        <summary>Что взять на первую тренировку?</summary>
+        <p>Спортивную форму, сменную обувь и воду. Перчатки для бокса и кикбоксинга можно взять в аренду на месте. Приходи за 10–15 минут до начала, чтобы спокойно переодеться.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Нужна ли своя форма?</summary>
+        <p>Да, обычная спортивная одежда и сменная обувь с чистой подошвой. Специальную экипировку заранее покупать не нужно — на первую тренировку хватит того, что есть.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Можно ли прийти без опыта?</summary>
+        <p>Можно. Тренер ставит технику с первых занятий и подбирает нагрузку по силам.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Как проходит первая тренировка?</summary>
+        <p>Оставляешь заявку на сайте или звонишь — перезвоним в течение 30 минут и подберём время. На месте тренер покажет технику и составит программу под цель.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Что входит в абонемент?</summary>
+        <p>Групповые занятия, тренажёрный зал и финская сауна. Разовое занятие — 800 ₽, абонементы — на 1, 6 и 12 месяцев.</p>
+      </details>
+<!--c:faq:end-->
+    </div>
+  </div>
+</section>
+
 <!-- ==================== 10. КОНТАКТЫ ==================== -->
 <section id="contacts" style="padding-top:96px">
   <div class="container">
@@ -2605,17 +2690,51 @@
         </div>
         <div class="messengers">
           <a class="chip" href="https://wa.me/78435285958" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="chip" href="https://t.me/dynamite_gym" target="_blank" rel="noopener">Telegram</a>
         </div>
 <!--c:contacts:end-->
       </div>
-      <div class="map">
-        <iframe src="https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16"
-          title="Карта: тренажёрный зал Динамит, Казань, проспект Ямашева, 71А"
-          loading="lazy" allowfullscreen></iframe>
+      <div class="map-column">
+        <div class="map-switch" role="group" aria-label="Карта">
+          <button type="button" class="is-on" data-map="yandex" aria-pressed="true">Яндекс</button>
+          <button type="button" data-map="gis" aria-pressed="false">2ГИС</button>
+        </div>
+        <div class="map">
+          <iframe id="mapFrame"
+            src="https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16"
+            title="Карта: тренажёрный зал Динамит, Казань, проспект Ямашева, 71А"
+            loading="lazy" allowfullscreen></iframe>
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<!-- ==================== МОДАЛКА ЗАПИСИ ==================== -->
+<div class="modal" id="leadModal" hidden role="dialog" aria-modal="true"
+     aria-labelledby="leadModalTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="leadModalClose" type="button" aria-label="Закрыть">×</button>
+    <h2 id="leadModalTitle">Записаться</h2>
+    <p>Оставь имя и телефон — перезвоним и подберём время.</p>
+    <form id="leadModalForm" novalidate>
+      <label class="field"><span>Имя</span>
+        <input id="mName" type="text" autocomplete="name" placeholder="Как к тебе обращаться"></label>
+      <label class="field"><span>Телефон</span>
+        <input id="mPhone" type="tel" inputmode="tel" autocomplete="tel"
+               placeholder="+7 ___ ___-__-__"></label>
+      <label class="consent"><input type="checkbox" id="mConsent">
+        <span>Согласен с <a href="privacy.html">политикой обработки персональных данных</a>
+          и <a href="cookies.html">политикой cookie</a></span></label>
+      <p class="modal-error" id="mError" hidden></p>
+      <button class="btn btn-primary" type="submit" id="mSubmit">Записаться</button>
+    </form>
+    <div class="modal-ok" id="mOk">
+      <b>Заявка принята</b>
+      <p id="mOkText">Перезвоним в течение 30 минут в часы работы.</p>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== ФУТЕР ==================== -->
 <footer class="footer">
@@ -2720,33 +2839,45 @@
   const filtersBox = document.getElementById('coachFilters')
   if (coachGrid && filtersBox) {
     const cards = [...coachGrid.querySelectorAll('.coach-card')]
-    const profiles = [...new Set(cards.flatMap((card) => (card.dataset.profile || '')
-      .split(',').map((s) => s.trim()).filter(Boolean)))]
-    if (profiles.length > 1) {
-      const makeBtn = (label, value) => {
-        const btn = document.createElement('button')
-        btn.type = 'button'
-        btn.className = 'coach-filter'
-        btn.textContent = label
-        btn.dataset.filter = value
-        btn.setAttribute('aria-pressed', String(value === ''))
-        btn.addEventListener('click', () => {
-          filtersBox.querySelectorAll('.coach-filter').forEach((b) => {
-            b.setAttribute('aria-pressed', String(b === btn))
-          })
-          cards.forEach((card) => {
-            const own = (card.dataset.profile || '').split(',').map((s) => s.trim())
-            card.hidden = Boolean(value) && !own.includes(value)
-          })
-          coachGrid.scrollTo({ left: 0, behavior: 'instant' })
-          document.dispatchEvent(new Event('coachfilter'))
-        })
-        return btn
-      }
-      filtersBox.append(makeBtn('Все', ''))
-      profiles.forEach((name) => filtersBox.append(makeBtn(name, name)))
-      filtersBox.hidden = false
+    const FILTERS = [
+      ['Все', ''],
+      ['Тренажёрный зал', 'cat:Тренажёрный зал'],
+      ['Функциональный тренинг', 'cat:Функциональный тренинг'],
+      ['Групповые программы', 'cat:Групповые программы'],
+      ['Бокс', 'cat:Бокс'],
+      ['Мужчины', 'gender:male'],
+      ['Женщины', 'gender:female'],
+    ]
+    const apply = (value) => {
+      cards.forEach((card) => {
+        let show = true
+        if (value.startsWith('gender:')) {
+          show = card.dataset.gender === value.slice(7)
+        } else if (value.startsWith('cat:')) {
+          const own = (card.dataset.profile || '').split(',').map((s) => s.trim())
+          show = own.includes(value.slice(4))
+        }
+        card.hidden = !show
+      })
+      coachGrid.scrollTo({ left: 0, behavior: 'instant' })
+      document.dispatchEvent(new Event('coachfilter'))
     }
+    FILTERS.forEach(([label, value], index) => {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'coach-filter'
+      btn.textContent = label
+      btn.dataset.filter = value
+      btn.setAttribute('aria-pressed', String(index === 0))
+      btn.addEventListener('click', () => {
+        filtersBox.querySelectorAll('.coach-filter').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn))
+        })
+        apply(value)
+      })
+      filtersBox.append(btn)
+    })
+    filtersBox.hidden = false
   }
 
   const rail = document.querySelector('.coach-grid')
@@ -2980,6 +3111,127 @@
       if (bar) bar.hidden = true;
     });
   })();
+
+  // Модалка записи с первого экрана
+  const leadModal = document.getElementById('leadModal')
+  if (leadModal) {
+    const heroLead = document.querySelector('.hero-cta .btn-primary')
+    const modalForm = document.getElementById('leadModalForm')
+    const mName = document.getElementById('mName')
+    const mPhone = document.getElementById('mPhone')
+    const mConsent = document.getElementById('mConsent')
+    const mError = document.getElementById('mError')
+    const mOk = document.getElementById('mOk')
+    const mOkText = document.getElementById('mOkText')
+    const mSubmit = document.getElementById('mSubmit')
+
+    const openModal = () => {
+      modalForm.hidden = false
+      mOk.classList.remove('is-on')
+      mError.hidden = true
+      leadModal.hidden = false
+      leadModal.classList.add('open')
+      document.body.classList.add('modal-open')
+      mName.focus()
+    }
+    const closeModal = () => {
+      leadModal.hidden = true
+      leadModal.classList.remove('open')
+      document.body.classList.remove('modal-open')
+    }
+    if (heroLead) {
+      heroLead.addEventListener('click', (e) => {
+        e.preventDefault()
+        openModal()
+      })
+    }
+    document.getElementById('leadModalClose').addEventListener('click', closeModal)
+    leadModal.addEventListener('click', (e) => {
+      if (e.target === leadModal) closeModal()
+    })
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !leadModal.hidden) closeModal()
+    })
+
+    modalForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const nameOk = mName.value.trim().length >= 2
+      const phoneDigits = mPhone.value.replace(/\D/g, '')
+      const phoneOk = phoneDigits.length === 11
+      const consentOk = mConsent.checked
+      let message = ''
+      if (!nameOk) message = 'Укажи имя'
+      else if (!phoneOk) message = 'Укажи телефон из 11 цифр'
+      else if (!consentOk) message = 'Нужно согласие на обработку данных'
+      if (message) {
+        mError.textContent = message
+        mError.hidden = false
+        ;(!nameOk ? mName : (!phoneOk ? mPhone : mConsent)).focus()
+        return
+      }
+      mError.hidden = true
+      mSubmit.disabled = true
+      mSubmit.textContent = 'Отправляем…'
+
+      const text = 'Заявка с сайта «Динамит»\nИмя: ' + mName.value.trim() +
+        '\nТелефон: ' + mPhone.value.trim() +
+        '\nСогласие на обработку персональных данных: да'
+      const endpoint = (document.getElementById('leadForm')?.dataset.endpoint || '').trim()
+
+      try {
+        if (endpoint) {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: mName.value.trim(), phone: mPhone.value.trim(),
+              direction: 'Запись с первого экрана', page: location.href,
+              sentAt: new Date().toISOString(),
+            }),
+          })
+          if (!res.ok) throw new Error('HTTP ' + res.status)
+        } else {
+          const digits = (document.querySelector('.head-phone')?.getAttribute('href') || '')
+            .replace(/\D/g, '')
+          const win = window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent(text),
+            '_blank', 'noopener')
+          if (!win) throw new Error('whatsapp')
+        }
+        modalForm.hidden = true
+        mOk.classList.add('is-on')
+        mOkText.textContent = 'Перезвоним в течение 30 минут в часы работы.'
+      } catch (err) {
+        mError.textContent = endpoint
+          ? 'Не удалось отправить заявку. Попробуй ещё раз или позвони по телефону.'
+          : 'Не удалось открыть WhatsApp. Позвони по телефону в шапке сайта.'
+        mError.hidden = false
+      } finally {
+        mSubmit.disabled = false
+        mSubmit.textContent = 'Записаться'
+      }
+    })
+  }
+
+  // Карта: Яндекс / 2ГИС
+  const mapFrame = document.getElementById('mapFrame')
+  const mapButtons = document.querySelectorAll('[data-map]')
+  if (mapFrame && mapButtons.length) {
+    const MAPS = {
+      yandex: 'https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16',
+      gis: 'https://widgets.2gis.com/widget?type=firmsonmap&options=%7B%22portal%22%3A%222gis.ru%22%2C%22center%22%3A%2249.135447%2C55.826170%22%2C%22zoom%22%3A17%7D',
+    }
+    mapButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.map
+        if (!MAPS[key]) return
+        mapFrame.src = MAPS[key]
+        mapButtons.forEach((b) => {
+          b.classList.toggle('is-on', b === btn)
+          b.setAttribute('aria-pressed', String(b === btn))
+        })
+      })
+    })
+  }
 </script>
 </body>
 </html>

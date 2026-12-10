@@ -4,35 +4,40 @@
     "name": "Айрат Самерханов",
     "role": "Тренер",
     "published": true,
-    "order": 1
+    "order": 1,
+    "gender": "male"
   },
   {
     "slug": "t-02",
     "name": "Александр Садовников",
     "role": "Тренер",
     "published": true,
-    "order": 2
+    "order": 2,
+    "gender": "male"
   },
   {
     "slug": "t-03",
     "name": "Александр Семенов",
     "role": "Тренер",
     "published": true,
-    "order": 3
+    "order": 3,
+    "gender": "male"
   },
   {
     "slug": "t-04",
     "name": "Алексей Сунейкин",
     "role": "Тренер",
     "published": true,
-    "order": 4
+    "order": 4,
+    "gender": "male"
   },
   {
     "slug": "t-05",
     "name": "Антон Никонов",
     "role": "Тренер",
     "published": true,
-    "order": 5
+    "order": 5,
+    "gender": "male"
   },
   {
     "slug": "t-06",
@@ -57,35 +62,40 @@
     ],
     "telegram": "gan_555",
     "instagram": "gan_555",
-    "phone": "79673755425"
+    "phone": "79673755425",
+    "gender": "female"
   },
   {
     "slug": "t-07",
     "name": "Алена Лисовец",
     "role": "Тренер",
     "published": true,
-    "order": 7
+    "order": 7,
+    "gender": "female"
   },
   {
     "slug": "t-08",
     "name": "Валерия Кабулова",
     "role": "Тренер",
     "published": true,
-    "order": 8
+    "order": 8,
+    "gender": "female"
   },
   {
     "slug": "t-09",
     "name": "Виктория Ермакова",
     "role": "Тренер",
     "published": true,
-    "order": 9
+    "order": 9,
+    "gender": "female"
   },
   {
     "slug": "t-10",
     "name": "Дмитрий Титов",
     "role": "Тренер",
     "published": true,
-    "order": 10
+    "order": 10,
+    "gender": "male"
   },
   {
     "slug": "t-11",
@@ -113,7 +123,8 @@
     "bio": "",
     "telegram": "anastasia_fitness13",
     "order": 11,
-    "published": true
+    "published": true,
+    "gender": "female"
   },
   {
     "slug": "t-12",
@@ -136,7 +147,8 @@
     "instagram": "albina_zolot_ay",
     "order": 12,
     "published": true,
-    "phone": "79172689895"
+    "phone": "79172689895",
+    "gender": "female"
   },
   {
     "slug": "t-13",
@@ -160,7 +172,8 @@
     "instagram": "iron_bear_prime",
     "order": 13,
     "published": true,
-    "phone": "79172240778"
+    "phone": "79172240778",
+    "gender": "male"
   },
   {
     "slug": "t-14",
@@ -183,7 +196,8 @@
     "instagram": "kashcheeva_fit",
     "order": 14,
     "published": true,
-    "phone": "79872132255"
+    "phone": "79872132255",
+    "gender": "female"
   },
   {
     "slug": "t-15",
@@ -207,7 +221,8 @@
     "instagram": "dimycom",
     "order": 15,
     "published": true,
-    "phone": "79053737124"
+    "phone": "79053737124",
+    "gender": "male"
   },
   {
     "slug": "t-16",
@@ -229,7 +244,8 @@
     ],
     "telegram": "akhaykin",
     "instagram": "a.khaykin",
-    "phone": "79172728896"
+    "phone": "79172728896",
+    "gender": "male"
   },
   {
     "slug": "t-17",
@@ -237,7 +253,8 @@
     "role": "Тренер",
     "published": true,
     "order": 17,
-    "source_file": "Александр Эбель1.jpg"
+    "source_file": "Александр Эбель1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-18",
@@ -245,7 +262,8 @@
     "role": "Тренер",
     "published": true,
     "order": 18,
-    "source_file": "Алексей Мичков_11.jpg"
+    "source_file": "Алексей Мичков_11.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-19",
@@ -253,7 +271,8 @@
     "role": "Тренер",
     "published": true,
     "order": 19,
-    "source_file": "Алмаз Калимуллин1.jpg"
+    "source_file": "Алмаз Калимуллин1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-20",
@@ -261,7 +280,8 @@
     "role": "Тренер",
     "published": true,
     "order": 20,
-    "source_file": "Альфия.jpg"
+    "source_file": "Альфия.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-21",
@@ -269,7 +289,8 @@
     "role": "Тренер",
     "published": true,
     "order": 21,
-    "source_file": "Анастасия Гаптрахманова.jpg"
+    "source_file": "Анастасия Гаптрахманова.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-22",
@@ -277,7 +298,8 @@
     "role": "Тренер",
     "published": true,
     "order": 22,
-    "source_file": "Анастасия1.jpg"
+    "source_file": "Анастасия1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-23",
@@ -285,7 +307,8 @@
     "role": "Тренер",
     "published": true,
     "order": 23,
-    "source_file": "Анастасмя Михайлова1.jpg"
+    "source_file": "Анастасмя Михайлова1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-24",
@@ -293,7 +316,8 @@
     "role": "Тренер",
     "published": true,
     "order": 24,
-    "source_file": "Артем_Глухов1.jpg"
+    "source_file": "Артем_Глухов1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-25",
@@ -301,7 +325,8 @@
     "role": "Тренер",
     "published": true,
     "order": 25,
-    "source_file": "Артур Макаров.jpg"
+    "source_file": "Артур Макаров.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-26",
@@ -309,7 +334,8 @@
     "role": "Тренер",
     "published": true,
     "order": 26,
-    "source_file": "Валерий Ясинский1.jpg"
+    "source_file": "Валерий Ясинский1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-27",
@@ -317,7 +343,8 @@
     "role": "Тренер",
     "published": true,
     "order": 27,
-    "source_file": "Валерия Кузь.jpg"
+    "source_file": "Валерия Кузь.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-28",
@@ -325,7 +352,8 @@
     "role": "Тренер",
     "published": true,
     "order": 28,
-    "source_file": "Виктория Михайлова1.jpg"
+    "source_file": "Виктория Михайлова1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-29",
@@ -333,7 +361,8 @@
     "role": "Тренер",
     "published": true,
     "order": 29,
-    "source_file": "Влад карпов.jpg"
+    "source_file": "Влад карпов.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-30",
@@ -341,7 +370,8 @@
     "role": "Тренер",
     "published": true,
     "order": 30,
-    "source_file": "Диана Татарская1.jpg"
+    "source_file": "Диана Татарская1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-31",
@@ -366,7 +396,8 @@
     ],
     "telegram": "DMITRYVISKER",
     "instagram": "DMITRY_VISKER",
-    "phone": "79656054535"
+    "phone": "79656054535",
+    "gender": "male"
   },
   {
     "slug": "t-32",
@@ -374,7 +405,8 @@
     "role": "Тренер",
     "published": true,
     "order": 32,
-    "source_file": "Евгений Еставьев1.jpg"
+    "source_file": "Евгений Еставьев1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-33",
@@ -382,7 +414,8 @@
     "role": "Тренер",
     "published": true,
     "order": 33,
-    "source_file": "Екатерина Абрамова1.jpg"
+    "source_file": "Екатерина Абрамова1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-34",
@@ -390,7 +423,8 @@
     "role": "Тренер",
     "published": true,
     "order": 34,
-    "source_file": "Екатерина Дубынина.jpg"
+    "source_file": "Екатерина Дубынина.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-35",
@@ -398,7 +432,8 @@
     "role": "Тренер",
     "published": true,
     "order": 35,
-    "source_file": "Зиля Хусаинова1.jpg"
+    "source_file": "Зиля Хусаинова1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-36",
@@ -406,7 +441,8 @@
     "role": "Тренер",
     "published": true,
     "order": 36,
-    "source_file": "Игорь Кучерин.jpg"
+    "source_file": "Игорь Кучерин.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-38",
@@ -428,7 +464,8 @@
     ],
     "telegram": "Irinafadeeva_ironbeauty",
     "instagram": "Irinafadeeva_ironbeauty",
-    "phone": "79274628518"
+    "phone": "79274628518",
+    "gender": "female"
   },
   {
     "slug": "t-39",
@@ -436,7 +473,8 @@
     "role": "Тренер",
     "published": true,
     "order": 39,
-    "source_file": "Лариса Князева.jpg"
+    "source_file": "Лариса Князева.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-40",
@@ -444,7 +482,8 @@
     "role": "Тренер",
     "published": true,
     "order": 40,
-    "source_file": "Наталья Бараулина1.jpg"
+    "source_file": "Наталья Бараулина1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-41",
@@ -452,7 +491,8 @@
     "role": "Тренер",
     "published": true,
     "order": 41,
-    "source_file": "Натальяыстрова1.jpg"
+    "source_file": "Натальяыстрова1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-42",
@@ -460,7 +500,8 @@
     "role": "Тренер",
     "published": true,
     "order": 42,
-    "source_file": "Николай Сергее1в.jpg"
+    "source_file": "Николай Сергее1в.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-43",
@@ -468,7 +509,8 @@
     "role": "Тренер",
     "published": true,
     "order": 43,
-    "source_file": "Олег добронецкий1.jpg"
+    "source_file": "Олег добронецкий1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-44",
@@ -492,7 +534,8 @@
     ],
     "telegram": "Lesya_fitkzn",
     "instagram": "Olesya_fitkzn",
-    "phone": "79046682403"
+    "phone": "79046682403",
+    "gender": "female"
   },
   {
     "slug": "t-45",
@@ -500,7 +543,8 @@
     "role": "Тренер",
     "published": true,
     "order": 45,
-    "source_file": "Регина Нурмиева1.jpg"
+    "source_file": "Регина Нурмиева1.jpg",
+    "gender": "female"
   },
   {
     "slug": "t-46",
@@ -508,7 +552,8 @@
     "role": "Тренер",
     "published": true,
     "order": 46,
-    "source_file": "Роман Гимранов1.jpg"
+    "source_file": "Роман Гимранов1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-47",
@@ -516,7 +561,8 @@
     "role": "Тренер",
     "published": true,
     "order": 47,
-    "source_file": "Роман Иванов.jpg"
+    "source_file": "Роман Иванов.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-48",
@@ -524,7 +570,8 @@
     "role": "Тренер",
     "published": true,
     "order": 48,
-    "source_file": "Руслан Ахметзянов.jpg"
+    "source_file": "Руслан Ахметзянов.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-49",
@@ -532,7 +579,8 @@
     "role": "Тренер",
     "published": true,
     "order": 49,
-    "source_file": "Руслан Хакимзянов1.jpg"
+    "source_file": "Руслан Хакимзянов1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-50",
@@ -540,7 +588,8 @@
     "role": "Тренер",
     "published": true,
     "order": 50,
-    "source_file": "Самир Гасанов1.jpg"
+    "source_file": "Самир Гасанов1.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-51",
@@ -548,7 +597,8 @@
     "role": "Тренер",
     "published": true,
     "order": 51,
-    "source_file": "Сергей Файзуллин.jpg"
+    "source_file": "Сергей Файзуллин.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-52",
@@ -556,7 +606,8 @@
     "role": "Тренер",
     "published": true,
     "order": 52,
-    "source_file": "Тимур Халиков.jpg"
+    "source_file": "Тимур Халиков.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-53",
@@ -564,7 +615,8 @@
     "role": "Тренер",
     "published": true,
     "order": 53,
-    "source_file": "Тимур Шакиров.jpg"
+    "source_file": "Тимур Шакиров.jpg",
+    "gender": "male"
   },
   {
     "slug": "t-54",
@@ -591,7 +643,8 @@
     "bio": "Работаю над рекомпозицией тела — снижением жировой массы и набором мышечной. Учитываю особенности: гастроптоз, спланхоптоз, аплазию, ПТСР, СДВГ, иммобилизационный и постиммобилизационный периоды — по диагностике лечащего врача.\n\nРаботаю с людьми с ОВЗ и инвалидами: ДЦП, РАС, синдром Дауна — с сохранным интеллектом и без, при необходимости с тьютором.",
     "phone": "79870698292",
     "telegram": "koltjulia",
-    "instagram": "koltjulia"
+    "instagram": "koltjulia",
+    "gender": "female"
   },
   {
     "slug": "t-55",
@@ -599,6 +652,7 @@
     "role": "Тренер",
     "published": true,
     "order": 55,
-    "source_file": "дмитрий Козенков1.jpg"
+    "source_file": "дмитрий Козенков1.jpg",
+    "gender": "male"
   }
 ]

@@ -39,7 +39,7 @@ TRAINER_TPL = os.path.join(CONTENT, 'trainer-page.tpl')
 TRAINER_PAGE_RE = re.compile(r'^trainer-([a-z0-9]+(?:-[a-z0-9]+)*)\.html$')
 SLUG_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
-CARD = '''      <article class="coach-card" data-slug="{slug}" data-profile="{profile}">
+CARD = '''      <article class="coach-card" data-slug="{slug}" data-profile="{profile}" data-gender="{gender}">
         <a class="coach-link" href="trainer-{slug}.html" aria-label="Тренер {name} — подробнее и запись">
         {photo}
         {badge}
@@ -82,6 +82,7 @@ CONTACTS_INFO = '''        <div class="c-card">
         </div>
         <div class="messengers">
           <a class="chip" href="{wa}" target="_blank" rel="noopener">{waLabel}</a>
+          {telegramChip}
         </div>'''
 
 # Часы работы приходят как '7:00' / '22:00', в schema.org нужен '07:00' / '22:00'
@@ -170,6 +171,25 @@ def trainer_card_badge(t):
     return ''
 
 
+def trainer_filter_categories(t):
+    """Категории для фильтра тренеров: четыре направления."""
+    cats = []
+    for value in (t.get('profile') or []):
+        text = str(value)
+        mapping = (
+            ('Тренаж', 'Тренажёрный зал'),
+            ('Функциональн', 'Функциональный тренинг'),
+            ('Группов', 'Групповые программы'),
+            ('Бокс', 'Бокс'),
+            ('Кикбокс', 'Бокс'),
+            ('ММА', 'Бокс'),
+        )
+        for marker, label in mapping:
+            if marker in text and label not in cats:
+                cats.append(label)
+    return cats or ['Тренажёрный зал']
+
+
 def render_cards(trainers):
     items = [t for t in trainers if trainer_visible(t)]
     items.sort(key=lambda t: (t.get('order', 999), t.get('name', '')))
@@ -179,7 +199,8 @@ def render_cards(trainers):
             name=html.escape(t['name']),
             spec=html.escape(trainer_card_spec(t)),
             badge=trainer_card_badge(t),
-            profile=html.escape(', '.join(str(p).strip() for p in (t.get('profile') or [])), quote=True),
+            profile=html.escape(', '.join(trainer_filter_categories(t)), quote=True),
+            gender=html.escape(str(t.get('gender') or ''), quote=True),
             photo=trainer_photo_card(t, eager=i < 2),
         )
         for i, t in enumerate(items)
@@ -996,6 +1017,10 @@ def render_blocks(site):
 
     about = []
     for item in need('about', 'карточки «Зал»'):
+        if item.get('divider'):
+            about.append('          <li class="about-divider"><span>%s</span></li>'
+                         % esc(item['divider']))
+            continue
         about.append('          <li>\n'
                      '            <span class="about-num">' + esc(item.get('num', '')) + '</span>\n'
                      '            <div><b>' + esc(item.get('title', '')) + '</b><p>'
@@ -1264,7 +1289,8 @@ def apply_contacts(src, site):
         ('telmenu', '  <a class="mm-phone" href="tel:{href}">{display}</a>'.format(**hx), 'html'),
         ('telbar', '  <a class="m-bar__call" href="tel:{href}" aria-label="Позвонить в зал">'.format(**hx), 'html'),
         ('heroeyebrow', '      <p class="hero-meta">{addressFull} · {hoursShort}</p>'.format(**hx), 'html'),
-                ('contacts', CONTACTS_INFO.format(**dict(hx, **_contact_texts(site))), 'html'),
+                ('contacts', CONTACTS_INFO.format(**dict(hx, **_contact_texts(site),
+                                                          telegramChip=_telegram_chip(site))), 'html'),
         ('leadtel', '          <a href="tel:{href}">{display}</a>'.format(**hx), 'html'),
         ('leadok', '          <p id="leadOkText">Перезвоним в течение 30 минут в часы работы зала ({hours}).</p>'.format(**hx), 'html'),
         ('jscontact', "  const PHONE = {digits}\n"
@@ -1291,6 +1317,14 @@ def _contact_texts(site):
         'hoursSub': esc(get('contacts.hoursSub', 'Мессенджеры — дополнительный способ связи')),
         'waLabel': esc(get('contacts.waLabel', 'WhatsApp')),
     }
+
+
+def _telegram_chip(site):
+    tg = str((site.get('contacts') or {}).get('telegram') or '').strip().lstrip('@')
+    if not tg:
+        return ''
+    return ('<a class="chip" href="https://t.me/%s" target="_blank" rel="noopener">Telegram</a>'
+            % esc(tg))
 
 
 def schema_street(x):
