@@ -182,7 +182,10 @@
   .logo-img--on-dark { display: block; }
   [data-theme="light"] .logo-img--on-dark { display: none; }
   [data-theme="light"] .logo-img--on-light { display: block; }
-  .logo-text { font-family: var(--font-display); font-size: 17px; letter-spacing: .06em; }
+  .logo-text { font-family: var(--font-display); font-size: var(--logo-height, 40px);
+    line-height: .82; letter-spacing: -.02em; text-transform: uppercase; }
+  @media (max-width: 1200px) { .logo-text { font-size: 28px; } .head .tel { font-size: 13px; } }
+  @media (max-width: 860px) { .logo-text { font-size: 23px; line-height: .9; } }
   .head a.tel { margin-left: auto; color: var(--text); text-decoration: none; font-weight: 800; font-size: 15px; }
   .theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
     border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: none; color: var(--text); cursor: pointer; }

@@ -16,7 +16,8 @@
   .wrap { max-width: 840px; margin: 0 auto; padding: 0 20px; }
   header.top { display:flex; align-items:center; justify-content:space-between; gap:16px;
     padding:18px 0; border-bottom:1px solid var(--hairline); }
-  header.top .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.04em; }
+  header.top .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em;
+    text-transform:uppercase; font-size:30px; line-height:1; }
   header.top img { height:40px; width:auto; display:block; }
   a { color:var(--accent); }
   a:hover { text-decoration:none; }
