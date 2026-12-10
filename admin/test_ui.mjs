@@ -241,8 +241,8 @@ try {
   await sleep(400);
   check('блоки: бегущая строка из 8 пунктов',
     (await evalJs(`document.querySelectorAll('[data-block="ticker"] [data-block-value]').length`)) === 6);
-  check('блоки: четыре карточки «Зал»',
-    (await evalJs(`document.querySelectorAll('[data-block="about"] [data-block-title]').length`)) === 5);
+  check('блоки: семь карточек «Зал»',
+    (await evalJs(`document.querySelectorAll('[data-block="about"] [data-block-title]').length`)) === 7);
   check('блоки: первая карточка «Зал» с текстом',
     (await evalJs(`document.querySelector('[data-block="about"] [data-block-title]').value`)).length > 3);
   await evalJs(`document.querySelector('[data-block-add="why"]').click()`);
@@ -600,7 +600,7 @@ try {
   check('расписание: семь колонок',
     (await evalJs(`document.querySelectorAll('[name$="title"]').length`)) === 7);
   check('расписание: ячейка «9:00 / ПН»',
-    (await evalJs(`document.querySelector('[data-day] [name="cell0"]').value`)) === 'Здоровая спина · Алина');
+    (await evalJs(`document.querySelector('[data-day] [name="cell0"]').value`)) === 'Здоровая спина');
   await evalJs(`document.querySelector('[data-add="day"]').click()`);
   await sleep(300);
   check('расписание: «добавить строку» даёт девятую',

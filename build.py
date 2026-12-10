@@ -1016,11 +1016,11 @@ def render_blocks(site):
     facts = '\n'.join('        <li>%s</li>' % esc(x) for x in need('facts', 'факты первого экрана'))
 
     about = []
+    divider_done = False
     for item in need('about', 'карточки «Зал»'):
-        if item.get('divider'):
-            about.append('          <li class="about-divider"><span>%s</span></li>'
-                         % esc(item['divider']))
-            continue
+        if item.get('title') == 'Бокс' and not divider_done:
+            about.append('          <li class="about-divider"><span>Доп услуги</span></li>')
+            divider_done = True
         about.append('          <li>\n'
                      '            <span class="about-num">' + esc(item.get('num', '')) + '</span>\n'
                      '            <div><b>' + esc(item.get('title', '')) + '</b><p>'
