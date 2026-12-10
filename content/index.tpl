@@ -1457,8 +1457,7 @@
     background: var(--ed-paper); border-radius: 50%; padding: 10px; box-sizing: border-box; }
 
   /* ---------- Шапка: название как логотип ---------- */
-  .logo-text { font-size: 34px; line-height: 1; letter-spacing: -0.02em; }
-  @media (max-width: 860px) { .logo-text { font-size: 24px; } }
+  /* шапка: шрифт и размер не меняем */
 
   /* ---------- Почему мы: история, а не карточки ---------- */
   #why .why-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1655,9 +1654,9 @@
     <div class="hero-photo">
       <picture>
         <source media="(max-width: 700px)" srcset="assets/hero-390x260.webp" type="image/webp" />
-        <img src="assets/hero-900x600.webp" alt="Тренажёрный зал «Динамит»: ряды силовых тренажёров с синей обивкой и стойки с гантелями"
+        <img src="assets/gym-hall.webp" alt="Тренажёрный зал «Динамит»: ряды силовых тренажёров с синей обивкой и стойки с гантелями"
              width="900" height="600" loading="eager" fetchpriority="high" decoding="async"
-             onerror="this.onerror=null;this.src='assets/hero-900x600.jpg'" />
+             onerror="this.onerror=null;this.src='assets/gym-hall.jpg'" />
       </picture>
     </div>
   </div>
@@ -1703,6 +1702,8 @@
         <div class="ph ph-main"><img src="assets/gym-main.webp" alt="Силовая зона зала: тренажёры, стойки и свободные веса" loading="lazy" decoding="async" width="1200" height="750" onerror="this.onerror=null;this.src='assets/gym-main.jpg'"></div>
         <div class="ph ph-small"><img src="assets/gym-weights.webp" alt="Стойки с гантелями и блины в зоне свободных весов" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-weights.jpg'"></div>
         <div class="ph ph-small"><img src="assets/gym-cardio.webp" alt="Дорожки кардиозоны у панорамных окон" loading="lazy" decoding="async" width="800" height="600" onerror="this.onerror=null;this.src='assets/gym-cardio.jpg'"></div>
+           <div class="ph ph-small"><img src="assets/gym-hall.webp" alt="Общий вид тренажёрного зала" loading="lazy" decoding="async" width="900" height="600" onerror="this.onerror=null;this.src='assets/gym-hall.jpg'"></div>
+           <div class="ph ph-small"><img src="assets/sauna.webp" alt="Финская сауна в фитнес-центре" loading="lazy" decoding="async" width="1200" height="750" onerror="this.onerror=null;this.src='assets/sauna.jpg'"></div>
       </div>
       <div>
         <p class="sec-sub" style="margin-bottom: 28px;">{{about.sub}}</p>
@@ -1973,7 +1974,7 @@
       <div class="map-column">
         <div class="map-switch" role="group" aria-label="Карта">
           <button type="button" class="is-on" data-map="yandex" aria-pressed="true">Яндекс</button>
-          <button type="button" data-map="gis" aria-pressed="false">2ГИС</button>
+          <button type="button" data-map="gis" aria-pressed="false" title="Откроется в новой вкладке">2ГИС ↗</button>
         </div>
         <p class="map-links">
           <a href="https://yandex.ru/maps/?text=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF.%20%D0%AF%D0%BC%D0%B0%D1%88%D0%B5%D0%B2%D0%B0%2C%2071%D0%90"
@@ -2549,12 +2550,16 @@
   if (mapFrame && mapButtons.length) {
     const MAPS = {
       yandex: 'https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16',
-      gis: 'https://widgets.2gis.com/widget?type=firmsonmap&options=%7B%22portal%22%3A%222gis.ru%22%2C%22center%22%3A%2249.135447%2C55.826170%22%2C%22zoom%22%3A17%7D',
+      gis: 'https://2gis.ru/kazan/search/%D0%AF%D0%BC%D0%B0%D1%88%D0%B5%D0%B2%D0%B0%2071%D0%90',
     }
     mapButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.map
         if (!MAPS[key]) return
+        if (key === 'gis') {
+          window.open(MAPS[key], '_blank', 'noopener')
+          return
+        }
         mapFrame.src = MAPS[key]
         mapButtons.forEach((b) => {
           b.classList.toggle('is-on', b === btn)
