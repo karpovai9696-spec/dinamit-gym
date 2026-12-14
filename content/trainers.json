@@ -1,13 +1,5 @@
 [
   {
-    "slug": "t-01",
-    "name": "Айрат Самерханов",
-    "role": "Тренер",
-    "published": true,
-    "order": 1,
-    "gender": "male"
-  },
-  {
     "slug": "t-02",
     "name": "Александр Садовников",
     "role": "Тренер",
@@ -29,14 +21,6 @@
     "role": "Тренер",
     "published": true,
     "order": 4,
-    "gender": "male"
-  },
-  {
-    "slug": "t-05",
-    "name": "Антон Никонов",
-    "role": "Тренер",
-    "published": true,
-    "order": 5,
     "gender": "male"
   },
   {
@@ -71,22 +55,6 @@
     "role": "Тренер",
     "published": true,
     "order": 7,
-    "gender": "female"
-  },
-  {
-    "slug": "t-08",
-    "name": "Валерия Кабулова",
-    "role": "Тренер",
-    "published": true,
-    "order": 8,
-    "gender": "female"
-  },
-  {
-    "slug": "t-09",
-    "name": "Виктория Ермакова",
-    "role": "Тренер",
-    "published": true,
-    "order": 9,
     "gender": "female"
   },
   {
@@ -293,24 +261,6 @@
     "gender": "female"
   },
   {
-    "slug": "t-22",
-    "name": "Анастасия",
-    "role": "Тренер",
-    "published": true,
-    "order": 22,
-    "source_file": "Анастасия1.jpg",
-    "gender": "female"
-  },
-  {
-    "slug": "t-23",
-    "name": "Анастасия Михайлова",
-    "role": "Тренер",
-    "published": true,
-    "order": 23,
-    "source_file": "Анастасмя Михайлова1.jpg",
-    "gender": "female"
-  },
-  {
     "slug": "t-24",
     "name": "Артем Глухов",
     "role": "Тренер",
@@ -424,15 +374,6 @@
     "published": true,
     "order": 34,
     "source_file": "Екатерина Дубынина.jpg",
-    "gender": "female"
-  },
-  {
-    "slug": "t-35",
-    "name": "Зиля Хусаинова",
-    "role": "Тренер",
-    "published": true,
-    "order": 35,
-    "source_file": "Зиля Хусаинова1.jpg",
     "gender": "female"
   },
   {
@@ -580,15 +521,6 @@
     "published": true,
     "order": 49,
     "source_file": "Руслан Хакимзянов1.jpg",
-    "gender": "male"
-  },
-  {
-    "slug": "t-50",
-    "name": "Самир Гасанов",
-    "role": "Тренер",
-    "published": true,
-    "order": 50,
-    "source_file": "Самир Гасанов1.jpg",
     "gender": "male"
   },
   {

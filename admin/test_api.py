@@ -472,22 +472,22 @@ def main():
         patched = []
         for item in trainers_now:
             copy = dict(item)
-            if copy['slug'] == 't-01':
+            if copy['slug'] == 't-02':
                 copy.update(trainer_extra)
             patched.append(copy)
         code, payload, _ = request('POST', '/api/trainers', {'trainers': patched}, headers=auth)
-        page = open(os.path.join(REPO, 'trainer-t-01.html'), encoding='utf-8').read()
+        page = open(os.path.join(REPO, 'trainer-t-02.html'), encoding='utf-8').read()
         check('тренер: новые поля попадают на страницу',
               payload['ok'] and 'Эксперт тренажёрного зала' in page
               and 'Высшее, тестовый вуз' in page and 'Первый абзац биографии' in page
               and 'Набор массы' in page, payload.get('errors'))
         check('тренер: кнопка записи к нему',
-              'index.html?trainer=t-01#lead' in page)
+              'index.html?trainer=t-02#lead' in page)
         check('тренер: телефон публикуется', 'tel:+79172728896' in page)
         check('тренер: страница следует палитре сайта', '--bg:' in page and '#17130F' in page)
         broken = [dict(x) for x in patched]
         for item in broken:
-            if item['slug'] == 't-01':
+            if item['slug'] == 't-02':
                 item['profile'] = 'Тренажёрный зал'
         code, bad, _ = request('POST', '/api/trainers', {'trainers': broken}, headers=auth)
         check('тренер: profile строкой — 400', code == 400, bad.get('errors'))
