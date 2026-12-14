@@ -419,8 +419,9 @@ def apply_contacts(site, c):
         contacts.pop('hoursText', None)
         contacts.pop('openingHours', None)
     contacts['phone'] = c['phone']
-    if c['since'].isdigit():
-        contacts['since'] = int(c['since'])
+    since = str(c.get('since') or '')
+    if since.isdigit():
+        contacts['since'] = int(since)
     else:
         contacts.pop('since', None)
     site['contacts'] = contacts

@@ -239,8 +239,8 @@ try {
   // блоки
   await evalJs(`document.querySelector('#tabs [data-tab="blocks"]').click()`);
   await sleep(400);
-  check('блоки: бегущая строка из 8 пунктов',
-    (await evalJs(`document.querySelectorAll('[data-block="ticker"] [data-block-value]').length`)) === 6);
+  check('блоки: бегущая строка из 5 пунктов',
+    (await evalJs(`document.querySelectorAll('[data-block="ticker"] [data-block-value]').length`)) === 5);
   check('блоки: семь карточек «Зал»',
     (await evalJs(`document.querySelectorAll('[data-block="about"] [data-block-title]').length`)) === 7);
   check('блоки: первая карточка «Зал» с текстом',
@@ -248,11 +248,11 @@ try {
   await evalJs(`document.querySelector('[data-block-add="why"]').click()`);
   await sleep(300);
   check('блоки: «+ Добавить» даёт четвёртую причину',
-    (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 3);
+    (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 4);
   await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-remove]')[3].click()`);
   await sleep(300);
   check('блоки: удаление возвращает три',
-    (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 4);
+    (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 3);
 
   // оформление
   await evalJs(`document.querySelector('#tabs [data-tab="brand"]').click()`);
