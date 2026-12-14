@@ -247,11 +247,11 @@ try {
     (await evalJs(`document.querySelector('[data-block="about"] [data-block-title]').value`)).length > 3);
   await evalJs(`document.querySelector('[data-block-add="why"]').click()`);
   await sleep(300);
-  check('блоки: «+ Добавить» даёт пятую причину',
-    (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 5);
-  await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-remove]')[4].click()`);
+  check('блоки: «+ Добавить» даёт четвёртую причину',
+    (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 3);
+  await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-remove]')[3].click()`);
   await sleep(300);
-  check('блоки: удаление возвращает четыре',
+  check('блоки: удаление возвращает три',
     (await evalJs(`document.querySelectorAll('[data-block="why"] [data-block-title]').length`)) === 4);
 
   // оформление

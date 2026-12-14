@@ -1662,7 +1662,7 @@
         <span class="hero-note">{{hero.note}}</span>
       </div>
       <!--c:heroeyebrow:start-->
-      <p class="hero-meta">Казань · Ямашева, 71А · с 2004 года</p>
+      <p class="hero-meta">Казань · Ямашева, 71А</p>
 <!--c:heroeyebrow:end-->
       <ul class="hero-facts">
 <!--c:facts:start-->        <li>Разовое — 500 ₽</li>
@@ -1689,25 +1689,20 @@
     <div class="why-grid" data-stagger>
 <!--c:whyitems:start-->      <div class="why-item">
         <span class="why-num">01</span>
-        <h3 class="why-title">Работаем с 2004 года</h3>
-        <p class="why-desc">Двадцать два года в одном зале на Ямашева. Видели, как люди возвращаются после пауз и приводят детей.</p>
+        <h3 class="why-title">Профессиональное оборудование</h3>
+        <p class="why-desc">Силовые станции, свободные веса и кардио рассчитаны на ежедневную нагрузку. Следим за состоянием и постепенно обновляем парк.</p>
       </div>
       <div class="why-item">
         <span class="why-num">02</span>
-        <h3 class="why-title">Тренеры — чемпионы</h3>
-        <p class="why-desc">Тренеры — действующие и бывшие спортсмены. Показывают движение сами, а не по картинке, и стоят рядом, пока техника не встанет.</p>
+        <h3 class="why-title">Тренеры-чемпионы</h3>
+        <p class="why-desc">Действующие и бывшие спортсмены: показывают движение сами и стоят рядом, пока техника не встанет.</p>
       </div>
       <div class="why-item">
         <span class="why-num">03</span>
-        <h3 class="why-title">Финская сауна</h3>
-        <p class="why-desc">Входит в абонемент: прогреться после тренировки и снять напряжение.</p>
+        <h3 class="why-title">Атмосфера</h3>
+        <p class="why-desc">Зал, куда возвращаются после пауз и приводят детей. Без пафоса и очередей к тренажёрам.</p>
       </div>
-      <div class="why-item">
-        <span class="why-num">04</span>
-        <h3 class="why-title">10 минут от центра</h3>
-        <p class="why-desc">Десять минут от центра на машине, парковка у входа. Третий этаж комбината «Здоровье», вход с торца.</p>
-      </div>
-<!--c:whyitems:end-->
+      <!--c:whyitems:end-->
     </div>
   </div>
 </section>
