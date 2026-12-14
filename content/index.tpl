@@ -1787,7 +1787,7 @@
       <article class="extra-card">
         <span class="extra-num">01</span>
         <h3>Бокс</h3>
-        <p>Зона бокса входит в абонемент, но заниматься можно только с тренером.</p>
+        <p>Зона бокса входит в абонемент. Заниматься можно с тренером — по купленным персональным тренировкам.</p>
       </article>
       <article class="extra-card extra-card--sauna">
         <img src="assets/sauna.webp" alt="Финская сауна Dynamite Gym" width="1200" height="750"
