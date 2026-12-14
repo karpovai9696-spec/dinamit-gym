@@ -418,6 +418,11 @@
     h1 { font-size: clamp(40px, 11.5vw, 62px); }
     .actions .btn { flex: 1 1 100%; }
   }
+
+  [data-theme="light"] { --bg: #E4E0DA; --surface: #EDE8E1; --raised: #D6D0C7; --hairline: rgba(23,19,15,.16); }
+  [data-theme="light"] header { background: #D7D1C8; }
+  [data-theme="light"] .facts { background: var(--surface); box-shadow: none; }
+  [data-theme="light"] .chip { background: var(--surface); }
 </style>
 </head>
 <body>

@@ -586,5 +586,30 @@
     "order": 55,
     "source_file": "дмитрий Козенков1.jpg",
     "gender": "male"
+  },
+  {
+    "slug": "t-57",
+    "name": "Петрухина Ксения",
+    "role": "Тренер",
+    "published": true,
+    "order": 56,
+    "tier": "Тренер тренажёрного зала",
+    "education": "Федеральная школа тренеров «HLS GO»",
+    "profile": [
+      "Тренажёрный зал",
+      "Функциональный тренинг",
+      "ЛФК и реабилитация"
+    ],
+    "specializations": [
+      "Набор мышечной массы",
+      "Похудение",
+      "Рекомпозиция",
+      "ЛФК",
+      "Стретчинг"
+    ],
+    "telegram": "Kseniyamur0",
+    "instagram": "kseniyamurtazinaa",
+    "phone": "79520309650",
+    "gender": "female"
   }
 ]

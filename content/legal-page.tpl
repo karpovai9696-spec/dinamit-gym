@@ -9,7 +9,7 @@
 <meta name="description" content="${description}">
 <link rel="canonical" href="${canonical}">
 <style>
-  :root { --bg:#F6F4F0; --text:#17130F; --muted:#5A5652; --accent:#C0241C; --hairline:#DAD5CE; --card:#FFFFFF; }
+  :root { --bg:#E4E0DA; --text:#17130F; --muted:#5A5652; --accent:#C0241C; --hairline:rgba(23,19,15,.16); --card:#EDE8E1; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
     font: 16px/1.65 'Golos Text', 'Segoe UI', Arial, sans-serif; }
