@@ -1608,6 +1608,368 @@
   [data-theme="light"] .hero-facts li { background: transparent; }
   [data-theme="light"] .table-wrap { background: transparent; }
   [data-theme="light"] .coach-filters { background: transparent; }
+
+  /* ==========================================================================
+     POWER EDITORIAL — финальный визуальный слой (ТЗ GPT-6.3 Astra)
+     Светлая журнальная палитра от логотипа: #E23A2E / #17130F / #E4E0DA
+     ========================================================================== */
+  :root {
+    --bg: #E4E0DA;
+    --surface: #ECE8E1;
+    --surface-alt: #DCD6CD;
+    --text: #17130F;
+    --text-soft: #3E3832;
+    --muted: #554F48;
+    --hairline: #B8B0A6;
+    --line: #B8B0A6;
+    --line-soft: #CCC5BB;
+    --line-strong: #756E65;
+    --raised: #DCD6CD;
+    --accent: #E23A2E;
+    --accent-ink: #AC281F;
+    --ed-red: #E23A2E;
+    --ed-ink: #17130F;
+    --ed-paper: #F4F1EC;
+    --glass: transparent;
+    --glass-strong: #DCD6CD;
+  }
+  body { background: var(--bg); color: var(--text); }
+  .container { max-width: 1320px; padding-left: 40px; padding-right: 40px; }
+
+  /* ---------- шапка: как колонтитул журнала ---------- */
+  .header {
+    background: #DDD8D0 !important;
+    border-bottom: 1px solid var(--line-strong);
+    box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .header-in { min-height: 72px; gap: 18px; }
+  .nav { gap: 22px; }
+  .nav a { font-size: 11px; letter-spacing: .1em; color: #3E3832; }
+  .nav a:hover { color: var(--red, #E23A2E); }
+  .head-phone {
+    background: transparent !important; color: var(--text) !important;
+    border: 1px solid var(--line-strong); padding: 11px 14px;
+    font-family: var(--ed-mono); font-size: 11px; letter-spacing: .05em;
+    white-space: nowrap;
+  }
+  .head-phone:hover { background: var(--text) !important; color: #F4F1EC !important; }
+  .head-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 42px; padding: 0 16px; background: var(--accent, #E23A2E);
+    color: #F4F1EC; border: 1px solid var(--accent, #E23A2E);
+    font-family: var(--ed-mono); font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; text-decoration: none; white-space: nowrap;
+  }
+  .head-cta:hover { background: var(--text); border-color: var(--text); color: #F4F1EC; }
+  .theme-toggle { display: none !important; }
+  @media (max-width: 1320px) { .head-cta { display: none; } }
+
+  /* ---------- ритм секций ---------- */
+  #why, #about, #schedule, #extra, #coaches, #prices, #faq, #contacts {
+    padding: 52px 0 !important;
+  }
+  .lead { padding: 52px 0; background: var(--bg) !important; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+
+  /* ---------- hero: обложка журнала ---------- */
+  .hero { padding: 36px 0 44px !important; position: relative; }
+  .hero-in { grid-template-columns: 1.04fr .96fr; gap: 44px; align-items: end; }
+  .hero-title {
+    font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: clamp(52px, 6.1vw, 96px); line-height: .9; letter-spacing: -.025em;
+  }
+  .hero-title .hero-accent { color: var(--accent, #E23A2E); }
+  .hero-sub { font-size: 15.5px; line-height: 1.5; max-width: 430px; margin: 22px 0 24px; color: #3E3832; }
+  .hero-cta { gap: 16px; align-items: center; }
+  .hero-cta .btn-primary {
+    background: var(--accent, #E23A2E); border: 1px solid var(--accent, #E23A2E);
+    color: #F4F1EC; border-radius: 0; padding: 16px 24px;
+    font-family: var(--ed-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .hero-cta .btn-primary:hover { background: var(--text); border-color: var(--text); color: #F4F1EC; }
+  .hero-note { color: #554F48; }
+  .hero-meta { color: #554F48; }
+  .hero-facts { border-top: 1px solid var(--line-strong); padding-top: 14px; margin-top: 18px; gap: 8px 20px; }
+  .hero-facts li { color: #3E3832; }
+  .hero-photo { position: relative; overflow: visible; border-radius: 0; }
+  .hero-photo::before { display: none !important; }
+  .hero-photo picture { position: relative; z-index: 1; display: block; }
+  .hero-photo img { border-radius: 0; filter: grayscale(1) contrast(1.08); }
+  @media (min-width: 1200px) {
+    .hero::before {
+      content: 'DYNAMITE GYM · КАЗАНЬ'; display: block !important;
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%) rotate(180deg);
+      writing-mode: vertical-rl; font-family: var(--ed-mono); font-size: 9px;
+      letter-spacing: .22em; color: #6E665D; white-space: nowrap;
+    }
+  }
+
+  /* ---------- заголовки секций ---------- */
+  .sec-title {
+    font-family: var(--font-display); text-transform: uppercase; font-weight: 700;
+    font-size: clamp(40px, 4.6vw, 68px); line-height: .92; letter-spacing: -.02em;
+    margin-bottom: 20px;
+  }
+  .sec-title::before {
+    content: ''; display: inline-block; width: 32px; height: 3px;
+    background: var(--accent, #E23A2E); margin-right: 14px; vertical-align: middle;
+  }
+  .sec-sub { font-size: 15px; color: #554F48; max-width: 620px; }
+
+  /* ---------- «Почему мы»: три равные колонки ---------- */
+  #why .why-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+    margin-top: 28px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+  }
+  #why .why-item, #why .why-item:nth-child(1) {
+    grid-column: auto; border: 0; border-top: 0; padding: 20px 22px 22px; background: transparent;
+  }
+  #why .why-item + .why-item { border-left: 1px solid var(--line); }
+  #why .why-num {
+    display: block; font-family: var(--font-display); font-size: clamp(46px, 4.2vw, 66px);
+    line-height: 1; letter-spacing: -.02em; color: var(--text);
+  }
+  #why .why-title, #why .why-item:nth-child(1) .why-title {
+    font-family: var(--font-display); font-size: clamp(19px, 1.8vw, 25px); line-height: 1.05;
+    margin: 12px 0 8px; color: var(--accent-ink, #AC281F); text-transform: uppercase;
+  }
+  #why .why-desc { font-size: 14.5px; line-height: 1.5; color: #3E3832; max-width: 34ch; }
+
+  /* ---------- «Зал»: фотографический разворот ---------- */
+  .about-grid { grid-template-columns: 1.12fr .88fr; gap: 36px; align-items: start; }
+  .about-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .about-photos .ph { border: 0; border-radius: 0; overflow: hidden; }
+  .about-photos .ph-main { grid-column: 1 / -1; }
+  .about-photos img { filter: grayscale(1) contrast(1.04); border-radius: 0; }
+  .about-photos .ph:last-child img { filter: saturate(.85) contrast(1.02); }
+  .about-list li { padding: 14px 0; }
+  .about-list li b { font-family: var(--font-display); text-transform: uppercase; font-size: 17px; }
+  .about-divider { border-top: 1px solid var(--line-strong); padding-top: 12px; }
+  .about-num { color: var(--accent-ink, #AC281F); }
+
+  /* ---------- расписание: печатная таблица ---------- */
+  #schedule .table-wrap {
+    border: 0; border-radius: 0; margin-top: 24px; background: transparent;
+    box-shadow: none; overflow-x: auto;
+  }
+  table.sched { border: 0; background: transparent; font-size: 14px; }
+  table.sched caption { color: #554F48; padding: 0 0 12px; font-family: var(--ed-mono); font-size: 11px; letter-spacing: .12em; }
+  table.sched thead th, [data-theme="light"] .sched thead th {
+    background: var(--surface-alt, #DCD6CD) !important; color: var(--text) !important;
+    border: 0; border-bottom: 1px solid var(--text);
+    font-family: var(--ed-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  }
+  table.sched thead th:first-child, [data-theme="light"] .sched thead th:first-child {
+    background: var(--surface-alt, #DCD6CD) !important; color: var(--text) !important;
+  }
+  table.sched tbody td { border-bottom: 1px solid var(--line); background: transparent; }
+  table.sched tbody td:first-child, [data-theme="light"] .sched tbody td:first-child {
+    background: var(--bg) !important; font-weight: 700;
+  }
+  #schedule .sched-mobile { border: 1px solid var(--line); border-radius: 0; }
+  .sched-tab.is-on { background: var(--accent, #E23A2E); border-color: var(--accent, #E23A2E); color: #F4F1EC; }
+
+  /* ---------- доп услуги: четыре компактные колонки ---------- */
+  #extra .extra-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+    border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+    margin-top: 26px;
+  }
+  #extra .extra-card {
+    background: transparent; border: 0; border-right: 1px solid var(--line);
+    border-radius: 0; padding: 18px 20px 22px;
+  }
+  #extra .extra-card:last-child { border-right: 0; }
+  #extra .extra-card h3 { font-size: clamp(20px, 1.8vw, 25px); margin: 10px 0 8px; line-height: 1.05; }
+  #extra .extra-card p { font-size: 13.5px; line-height: 1.45; color: #3E3832; }
+  #extra .extra-num { font-family: var(--ed-mono); color: var(--accent-ink, #AC281F); }
+  #extra .extra-card--sauna { padding: 0; display: flex; flex-direction: column; }
+  #extra .extra-card--sauna img { height: 150px; width: 100%; object-fit: cover; }
+  #extra .extra-card--sauna > div { padding: 16px 20px 20px; }
+
+  /* ---------- тренеры: журнальный каталог ---------- */
+  .coach-card { border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: transparent; overflow: hidden; }
+  .coach-photo { border-radius: 0; }
+  .coach-photo img { filter: grayscale(1) contrast(1.06); }
+  .coach-body {
+    position: static !important; background: transparent !important; color: var(--text) !important;
+    padding: 12px 0 14px !important;
+  }
+  .coach-name {
+    color: var(--text) !important; font-family: var(--font-display); text-transform: uppercase;
+    font-size: clamp(17px, 1.3vw, 21px); line-height: 1.05; padding-right: 28px; letter-spacing: 0;
+  }
+  .coach-spec { color: #554F48 !important; text-shadow: none !important; font-family: var(--font-text); font-size: 12.5px; padding-right: 28px; }
+  .coach-go {
+    background: none !important; border: 0 !important; color: var(--accent, #E23A2E) !important;
+    width: 22px; height: 22px; right: 0; bottom: 14px;
+  }
+  .coach-go svg { width: 18px; height: 18px; }
+  #coaches .coach-filters { border-bottom: 1px solid var(--line-strong); }
+  .coach-filter { color: #554F48; }
+  .coach-filter[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent, #E23A2E); }
+  #coaches .coach-grid { grid-auto-columns: 220px; }
+
+  /* ---------- абонементы: светлая тарифная полоса ---------- */
+  #prices .price-grid {
+    gap: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+  }
+  #prices .price-card {
+    background: transparent; border: 0; border-right: 1px solid var(--line);
+    border-radius: 0; padding: 22px 20px 24px; color: var(--text);
+  }
+  #prices .price-card:last-child { border-right: 0; }
+  #prices .price-card.featured {
+    background: var(--surface, #ECE8E1); border: 2px solid var(--accent, #E23A2E);
+    margin: -1px; color: var(--text);
+  }
+  #prices .price-card.featured .price-label,
+  #prices .price-card.featured .price-per,
+  #prices .price-card.featured .price-amount,
+  #prices .price-card.featured .price-list li { color: var(--text) !important; }
+  #prices .price-card.featured .price-list li::before { color: var(--accent, #E23A2E) !important; }
+  #prices .price-card .btn {
+    background: transparent; border: 1px solid var(--line-strong); color: var(--text); border-radius: 0;
+  }
+  #prices .price-card .btn:hover { background: var(--text); color: #F4F1EC; border-color: var(--text); }
+  #prices .price-card.featured .btn {
+    background: var(--accent, #E23A2E) !important; border-color: var(--accent, #E23A2E) !important;
+    color: #F4F1EC !important;
+  }
+  #prices .price-chip { background: var(--accent, #E23A2E); color: #F4F1EC; }
+  #prices .price-extra { background: transparent; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  /* ---------- форма записи: светлый печатный бланк ---------- */
+  #lead .lead-form {
+    background: var(--surface, #ECE8E1); color: var(--text);
+    border: 1px solid var(--line-strong); border-top: 3px solid var(--accent, #E23A2E);
+    border-radius: 0; box-shadow: none; padding: 26px 24px;
+  }
+  #lead .lead-form .field label, #lead .lead-form .field > span { color: #3E3832; }
+  #lead .lead-form .field input, #lead .lead-form .field select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--line-strong);
+    border-radius: 0;
+  }
+  #lead .lead-form .field input::placeholder { color: #7A7268; opacity: 1; }
+  #lead .lead-form .consent, #lead .lead-form .consent span { color: #2E2923; }
+  #lead .lead-form .consent a { color: var(--accent-ink, #AC281F); }
+  #lead .lead-form .btn { background: var(--accent, #E23A2E); border-color: var(--accent, #E23A2E); color: #F4F1EC; border-radius: 0; }
+  #lead .lead-form .btn:hover { background: var(--text); border-color: var(--text); }
+  #lead .lead-note { color: #554F48; }
+  #lead .lead-trainer { background: var(--surface); color: #3E3832; border-left: 3px solid var(--accent, #E23A2E); }
+  #lead .lead-ok b { color: var(--text); }
+  #lead .lead-ok p { color: #554F48; }
+  #lead .consent-err, #lead .err-msg, #lead .lead-error { color: #A32118; }
+
+  /* ---------- FAQ: единый список ---------- */
+  #faq .faq-item { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+  #faq .faq-item summary { font-family: var(--font-display); text-transform: uppercase; font-size: 22px; padding: 16px 0; color: var(--text); }
+  #faq .faq-item p { color: #3E3832; font-size: 15.5px; }
+
+  /* ---------- контакты: строки вместо плашек ---------- */
+  #contacts .contact-grid { grid-template-columns: .8fr 1.2fr; gap: 32px; margin-top: 28px; }
+  #contacts .contact-info { gap: 0; }
+  #contacts .c-card { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 16px 0; }
+  #contacts .c-card:first-child { border-top: 1px solid var(--line-strong); }
+  #contacts .c-label { color: var(--accent-ink, #AC281F); }
+  #contacts .chip { border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--text); }
+  #contacts .chip:hover { background: var(--text); color: #F4F1EC; }
+  #contacts .map, #contacts .map iframe { border-radius: 0; }
+  #contacts .map { border: 1px solid var(--line-strong); background: var(--surface); }
+
+  /* ---------- футер: нижний колонтитул, без чёрной полосы ---------- */
+  footer, .footer {
+    background: var(--surface-alt, #DCD6CD) !important; color: var(--text) !important;
+    border-top: 1px solid var(--text); margin-top: 0; padding: 26px 0;
+  }
+  footer .footer-logo, footer .footer-note, footer .footer-legal a { color: var(--text) !important; }
+  footer .footer-note { color: #554F48 !important; }
+  footer .footer-legal a { color: #554F48 !important; }
+  footer .footer-legal a:hover { color: var(--accent, #E23A2E) !important; }
+  .footer-logo .logo-img { background: transparent !important; border-radius: 0 !important; padding: 0 !important; width: 52px !important; height: 52px !important; object-fit: contain; }
+
+  /* ---------- кнопки и мобильная панель ---------- */
+  .btn { border-radius: 0; }
+  .btn-primary { background: var(--accent, #E23A2E); border-color: var(--accent, #E23A2E); color: #F4F1EC; }
+  .btn-primary:hover { background: var(--text); border-color: var(--text); color: #F4F1EC; }
+  .btn-outline { background: transparent; border-color: var(--line-strong); color: var(--text); }
+  .btn-outline:hover { background: var(--text); color: #F4F1EC; border-color: var(--text); }
+  .mobile-menu { background: var(--bg); color: var(--text); }
+  .m-bar { background: var(--surface) !important; color: var(--text) !important; border-top: 1px solid var(--line-strong); border-radius: 0; box-shadow: none; }
+  .m-bar .btn { background: var(--accent, #E23A2E); color: #F4F1EC; }
+  .cookie { background: var(--surface); color: var(--text); border-top: 1px solid var(--line-strong); box-shadow: none; }
+  .cookie__text p { color: #3E3832; }
+
+  /* ---------- мобильная версия ---------- */
+  @media (max-width: 980px) {
+    #why .why-grid { grid-template-columns: 1fr; }
+    #why .why-item + .why-item { border-left: 0; border-top: 1px solid var(--line); }
+    #extra .extra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #extra .extra-card:nth-child(2) { border-right: 0; }
+    #extra .extra-card:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 860px) {
+    .container { padding-left: 20px; padding-right: 20px; }
+    .header-in { gap: 10px; }
+    .head-phone { width: 42px; height: 42px; padding: 0 !important; font-size: 0 !important;
+      border: 1px solid var(--line-strong); overflow: hidden; }
+    .hero-in { grid-template-columns: 1fr; gap: 28px; align-items: start; }
+    #why, #about, #schedule, #extra, #coaches, #prices, #faq, #contacts { padding: 36px 0 !important; }
+    .lead { padding: 36px 0; }
+    .hero { padding: 92px 0 32px !important; }
+    .hero-title { font-size: clamp(44px, 13vw, 76px); }
+    .sec-title { font-size: clamp(32px, 9.4vw, 46px); }
+    .sec-title::before { width: 20px; height: 3px; margin-right: 10px; }
+    .about-grid { grid-template-columns: 1fr; gap: 24px; }
+    #prices .price-card, #prices .price-card:last-child { border-right: 0; border-bottom: 1px solid var(--line); padding: 18px 16px; }
+    #prices .price-card.featured { border: 2px solid var(--accent, #E23A2E); margin: 0 0 8px; }
+    #extra .extra-grid { grid-template-columns: 1fr; }
+    #extra .extra-card, #extra .extra-card:nth-child(2), #extra .extra-card:nth-child(-n+2) {
+      border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 0 18px;
+    }
+    #extra .extra-card:last-child { border-bottom: 0; }
+    #extra .extra-card--sauna { padding: 0; }
+    #extra .extra-card--sauna > div { padding: 14px 0 16px; }
+    #contacts .contact-grid { grid-template-columns: 1fr; gap: 22px; }
+    #faq .faq-item summary { font-size: 18px; padding: 14px 0; }
+    #coaches .coach-grid { grid-auto-columns: 190px; }
+    footer, .footer { padding: 22px 0; }
+    .footer-logo .logo-img { width: 44px !important; height: 44px !important; }
+  }
+
+  /* ---------- POWER EDITORIAL — уточнения после QA GPT-6.3 Astra ---------- */
+  .hero::before { background: none !important; inset: auto !important; }
+  .hero { padding: 96px 0 44px !important; }
+  .hero-in { min-height: 0 !important; padding-block: 0 !important; }
+  .hero-sub { font-size: 17px; line-height: 1.5; max-width: 42ch; }
+  .hero-facts { font-size: 13px; line-height: 1.6; letter-spacing: .035em; color: #17130F; }
+  @media (min-width: 992px) {
+    .hero-photo { aspect-ratio: 5 / 4; }
+    .hero-photo picture { height: 100%; }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  #why .why-item, #why .why-item:nth-child(1) { padding: 28px 24px; }
+  #why .why-num { font-size: 64px; line-height: 1; margin-bottom: 14px; }
+  #why .why-title, #why .why-item:nth-child(1) .why-title { line-height: 1.05; margin-bottom: 10px; }
+  .sec-title { line-height: .98; text-wrap: balance; margin-bottom: 32px; }
+  #coaches .coach-grid { gap: 24px 14px; align-items: stretch; }
+  .coach-card { display: flex; flex-direction: column; box-shadow: none; border-bottom: 1px solid rgba(23,19,15,.4); }
+  .coach-body { flex: 1; min-height: 88px; padding-block: 12px !important; }
+  #prices .price-grid, #prices .price-card, #lead .lead-form, #faq .faq-item, #contacts .c-card, .extra-card { box-shadow: none !important; }
+  #prices .price-card.featured { background: #ECE8E2; }
+  #lead .lead-form { background: transparent; }
+  #faq .faq-list { border-top: 1px solid rgba(23,19,15,.4); }
+  #faq .faq-item { border-bottom: 1px solid rgba(23,19,15,.4); }
+  .head-phone svg { color: var(--text) !important; }
+  @media (max-width: 600px) {
+    #why .why-item, #why .why-item:nth-child(1) { padding: 24px 0; }
+    .sec-title { font-size: clamp(28px, 8.2vw, 38px); line-height: 1; margin-bottom: 24px; }
+    .coach-grid { grid-auto-columns: calc((100% - 14px) / 2); }
+    .head-phone, .burger { border-radius: 0 !important; width: 44px; height: 44px; border: 1px solid var(--text) !important; background: transparent !important; }
+    .head-phone { color: var(--text) !important; display: grid; place-items: center; }
+    .head-phone::before { color: var(--text) !important; }
+    .head-phone svg { color: var(--text) !important; }
+  }
 </style>
 </head>
 <body>
@@ -1630,6 +1992,7 @@
     <!--c:telhead:start-->
     <a class="head-phone" href="tel:+79001234567">+7 (900) 123-45-67</a>
 <!--c:telhead:end-->
+    <a class="head-cta" href="#lead">Записаться</a>
     <button class="theme-toggle" id="themeToggle" aria-label="Переключить светлую или тёмную тему" title="Светлая / тёмная тема">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -1655,7 +2018,7 @@
 <section class="hero" id="top">
   <div class="container hero-in">
     <div class="hero-copy" data-stagger>
-      <h1 class="hero-title"><span class="kin"><b style="--i:0">{{hero.k1}}</b></span><br /><span class="kin"><b style="--i:1">{{hero.k2}}</b></span> <span class="kin"><b style="--i:2">{{hero.k3}}</b></span> <span class="kin"><b style="--i:3">{{hero.k4}}</b></span></h1>
+      <h1 class="hero-title"><span class="kin"><b style="--i:0">{{hero.k1}}</b></span><br /><span class="kin"><b style="--i:1">{{hero.k2}}</b></span> <span class="kin"><b style="--i:2">{{hero.k3}}</b></span> <span class="kin"><b class="hero-accent" style="--i:3">{{hero.k4}}</b></span></h1>
       <p class="hero-sub">{{hero.sub}}</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#lead">{{hero.cta}}</a>
