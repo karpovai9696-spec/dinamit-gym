@@ -1539,9 +1539,9 @@
      Мобильная вёрстка: серый фон, одна колонка, компактное расписание
      ========================================================================== */
   [data-theme="light"] {
-    --bg: #E4E0DA;
-    --surface: #EDE8E1;
-    --raised: #D6D0C7;
+    --bg: #DFDBD4;
+    --surface: #EAE5DE;
+    --raised: #D2CCC3;
     --hairline: rgba(23, 19, 15, .16);
     --glass: rgba(237, 232, 225, .82);
     --glass-strong: rgba(237, 232, 225, .96);
@@ -1611,12 +1611,12 @@
 
   /* ==========================================================================
      POWER EDITORIAL — финальный визуальный слой (ТЗ GPT-6.3 Astra)
-     Светлая журнальная палитра от логотипа: #E23A2E / #17130F / #E4E0DA
+     Светлая журнальная палитра от логотипа: #E23A2E / #17130F / #DFDBD4
      ========================================================================== */
   :root {
-    --bg: #E4E0DA;
-    --surface: #ECE8E1;
-    --surface-alt: #DCD6CD;
+    --bg: #DFDBD4;
+    --surface: #EAE5DE;
+    --surface-alt: #D7D2CA;
     --text: #17130F;
     --text-soft: #3E3832;
     --muted: #554F48;
@@ -1624,21 +1624,21 @@
     --line: #B8B0A6;
     --line-soft: #CCC5BB;
     --line-strong: #756E65;
-    --raised: #DCD6CD;
+    --raised: #D7D2CA;
     --accent: #E23A2E;
     --accent-ink: #AC281F;
     --ed-red: #E23A2E;
     --ed-ink: #17130F;
     --ed-paper: #F4F1EC;
     --glass: transparent;
-    --glass-strong: #DCD6CD;
+    --glass-strong: #D7D2CA;
   }
   body { background: var(--bg); color: var(--text); }
   .container { max-width: 1320px; padding-left: 40px; padding-right: 40px; }
 
   /* ---------- шапка: как колонтитул журнала ---------- */
   .header {
-    background: #DDD8D0 !important;
+    background: #D7D2CA !important;
     border-bottom: 1px solid var(--line-strong);
     box-shadow: none;
     -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -1755,12 +1755,12 @@
   table.sched { border: 0; background: transparent; font-size: 14px; }
   table.sched caption { color: #554F48; padding: 0 0 12px; font-family: var(--ed-mono); font-size: 11px; letter-spacing: .12em; }
   table.sched thead th, [data-theme="light"] .sched thead th {
-    background: var(--surface-alt, #DCD6CD) !important; color: var(--text) !important;
+    background: var(--surface-alt, #D7D2CA) !important; color: var(--text) !important;
     border: 0; border-bottom: 1px solid var(--text);
     font-family: var(--ed-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
   }
   table.sched thead th:first-child, [data-theme="light"] .sched thead th:first-child {
-    background: var(--surface-alt, #DCD6CD) !important; color: var(--text) !important;
+    background: var(--surface-alt, #D7D2CA) !important; color: var(--text) !important;
   }
   table.sched tbody td { border-bottom: 1px solid var(--line); background: transparent; }
   table.sched tbody td:first-child, [data-theme="light"] .sched tbody td:first-child {
@@ -1820,7 +1820,7 @@
   }
   #prices .price-card:last-child { border-right: 0; }
   #prices .price-card.featured {
-    background: var(--surface, #ECE8E1); border: 2px solid var(--accent, #E23A2E);
+    background: var(--surface, #EAE5DE); border: 2px solid var(--accent, #E23A2E);
     margin: -1px; color: var(--text);
   }
   #prices .price-card.featured .price-label,
@@ -1841,7 +1841,7 @@
 
   /* ---------- форма записи: светлый печатный бланк ---------- */
   #lead .lead-form {
-    background: var(--surface, #ECE8E1); color: var(--text);
+    background: var(--surface, #EAE5DE); color: var(--text);
     border: 1px solid var(--line-strong); border-top: 3px solid var(--accent, #E23A2E);
     border-radius: 0; box-shadow: none; padding: 26px 24px;
   }
@@ -1879,7 +1879,7 @@
 
   /* ---------- футер: нижний колонтитул, без чёрной полосы ---------- */
   footer, .footer {
-    background: var(--surface-alt, #DCD6CD) !important; color: var(--text) !important;
+    background: var(--surface-alt, #D7D2CA) !important; color: var(--text) !important;
     border-top: 1px solid var(--text); margin-top: 0; padding: 26px 0;
   }
   footer .footer-logo, footer .footer-note, footer .footer-legal a { color: var(--text) !important; }
