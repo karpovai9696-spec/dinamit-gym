@@ -2150,7 +2150,7 @@
       <article class="extra-card">
         <span class="extra-num">01</span>
         <h3>Бокс</h3>
-        <p>Зона бокса входит в абонемент. Заниматься можно с тренером — по купленным персональным тренировкам.</p>
+        <p>Зона бокса входит в абонемент. Посещать зону бокса можно только с тренером — по купленным персональным тренировкам.</p>
       </article>
       <article class="extra-card extra-card--sauna">
         <img src="assets/sauna.webp" alt="Финская сауна Dynamite Gym" width="1200" height="750"
@@ -2357,7 +2357,7 @@
         <p class="map-links">
           <a href="https://yandex.ru/maps/?text=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF.%20%D0%AF%D0%BC%D0%B0%D1%88%D0%B5%D0%B2%D0%B0%2C%2071%D0%90"
              target="_blank" rel="noopener">Открыть в Яндекс.Картах</a>
-          <a href="https://2gis.ru/kazan/search/%D0%AF%D0%BC%D0%B0%D1%88%D0%B5%D0%B2%D0%B0%2071%D0%90"
+          <a href="https://2gis.ru/kazan/search/Dynamite%20Gym"
              target="_blank" rel="noopener">Открыть в 2ГИС</a>
         </p>
         <div class="map">
@@ -2928,7 +2928,7 @@
   if (mapFrame && mapButtons.length) {
     const MAPS = {
       yandex: 'https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16',
-      gis: 'https://2gis.ru/kazan/search/%D0%AF%D0%BC%D0%B0%D1%88%D0%B5%D0%B2%D0%B0%2071%D0%90',
+      gis: 'https://2gis.ru/kazan/search/Dynamite%20Gym',
     }
     mapButtons.forEach((btn) => {
       btn.addEventListener('click', () => {

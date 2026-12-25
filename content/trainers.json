@@ -99,7 +99,6 @@
     "name": "Альбина Золотухина",
     "role": "Тренер",
     "tier": "Тренер тренажёрного зала",
-    "experience": "2 года",
     "education": "Высшее, Казанский государственный университет им. В.И. Ульянова-Ленина (КФУ)\nФедеральная школа фитнес-тренеров «HLS GO»",
     "profile": [
       "Тренажёрный зал",
@@ -244,7 +243,7 @@
   },
   {
     "slug": "t-20",
-    "name": "Альфия",
+    "name": "Альфия Турна",
     "role": "Тренер",
     "published": true,
     "order": 20,
@@ -276,15 +275,6 @@
     "published": true,
     "order": 25,
     "source_file": "Артур Макаров.jpg",
-    "gender": "male"
-  },
-  {
-    "slug": "t-26",
-    "name": "Валерий Ясинский",
-    "role": "Тренер",
-    "published": true,
-    "order": 26,
-    "source_file": "Валерий Ясинский1.jpg",
     "gender": "male"
   },
   {
@@ -321,7 +311,14 @@
     "published": true,
     "order": 30,
     "source_file": "Диана Татарская1.jpg",
-    "gender": "female"
+    "gender": "female",
+    "profile": [
+      "Групповые программы"
+    ],
+    "tier": "Тренер групповых программ",
+    "specializations": [
+      "Зумба"
+    ]
   },
   {
     "slug": "t-31",
@@ -351,7 +348,7 @@
   },
   {
     "slug": "t-32",
-    "name": "Евгений Еставьев",
+    "name": "Евгений Евстафьев",
     "role": "Тренер",
     "published": true,
     "order": 32,
@@ -365,7 +362,14 @@
     "published": true,
     "order": 33,
     "source_file": "Екатерина Абрамова1.jpg",
-    "gender": "female"
+    "gender": "female",
+    "profile": [
+      "Групповые программы"
+    ],
+    "tier": "Тренер групповых программ",
+    "specializations": [
+      "Зумба"
+    ]
   },
   {
     "slug": "t-34",
@@ -378,7 +382,7 @@
   },
   {
     "slug": "t-36",
-    "name": "Игорь Кучерин",
+    "name": "Игорь Кучергин",
     "role": "Тренер",
     "published": true,
     "order": 36,
@@ -424,11 +428,15 @@
     "published": true,
     "order": 40,
     "source_file": "Наталья Бараулина1.jpg",
-    "gender": "female"
+    "gender": "female",
+    "profile": [
+      "Групповые программы"
+    ],
+    "tier": "Тренер групповых программ"
   },
   {
     "slug": "t-41",
-    "name": "Натальяыстрова",
+    "name": "Наталья Быстрова",
     "role": "Тренер",
     "published": true,
     "order": 41,
