@@ -1970,6 +1970,32 @@
     .head-phone::before { color: var(--text) !important; }
     .head-phone svg { color: var(--text) !important; }
   }
+
+  /* ---------- Карта: 2ГИС-предпоказ рядом с Яндексом ---------- */
+  .map { position: relative; }
+  .map-gis { display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--surface); color: var(--ink); text-decoration: none;
+    opacity: 0; visibility: hidden; pointer-events: none; }
+  .map-gis.is-on { opacity: 1; visibility: visible; pointer-events: auto; }
+  .map iframe[hidden] { display: none !important; }
+  .map-gis img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .map-gis-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%);
+    background: var(--accent, #E23A2E); color: #F4F1EC; padding: 9px 12px 8px;
+    font-family: var(--font-display); font-size: 15px; line-height: 1; text-transform: uppercase;
+    letter-spacing: .02em; text-align: left; pointer-events: none; white-space: nowrap; }
+  .map-gis-pin::after { content: ''; position: absolute; left: 50%; top: 100%;
+    transform: translateX(-50%); border: 7px solid transparent; border-top-color: var(--accent, #E23A2E); }
+  .map-gis-pin b { display: block; font-weight: 700; }
+  .map-gis-pin small { display: block; margin-top: 5px; font-family: var(--font-text);
+    font-size: 10px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: .9; }
+  .map-gis-open { position: absolute; right: 12px; bottom: 12px; padding: 8px 10px;
+    background: var(--surface-alt, #D7D2CA); border: 1px solid var(--line-strong);
+    font-family: var(--ed-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .map-gis:hover .map-gis-open { background: var(--ink); color: #F4F1EC; }
+  @media (max-width: 600px) {
+    .map-gis-pin { font-size: 13px; padding: 7px 9px; max-width: 90%; white-space: normal; }
+    .map-gis-pin small { font-size: 9px; }
+  }
 </style>
 </head>
 <body>
@@ -2352,12 +2378,12 @@
       <div class="map-column">
         <div class="map-switch" role="group" aria-label="Карта">
           <button type="button" class="is-on" data-map="yandex" aria-pressed="true">Яндекс</button>
-          <button type="button" data-map="gis" aria-pressed="false" title="Откроется в новой вкладке">2ГИС ↗</button>
+          <button type="button" data-map="gis" aria-pressed="false">2ГИС</button>
         </div>
         <p class="map-links">
           <a href="https://yandex.ru/maps/?text=%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%8C%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF.%20%D0%AF%D0%BC%D0%B0%D1%88%D0%B5%D0%B2%D0%B0%2C%2071%D0%90"
              target="_blank" rel="noopener">Открыть в Яндекс.Картах</a>
-          <a href="https://2gis.ru/kazan/search/Dynamite%20Gym"
+          <a href="https://2gis.ru/kazan/firm/70000001109866461"
              target="_blank" rel="noopener">Открыть в 2ГИС</a>
         </p>
         <div class="map">
@@ -2365,6 +2391,15 @@
             src="https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16"
             title="Карта: тренажёрный зал Динамит, Казань, проспект Ямашева, 71А"
             loading="lazy" allowfullscreen></iframe>
+          <a class="map-gis" id="mapGis" href="https://2gis.ru/kazan/firm/70000001109866461"
+             target="_blank" rel="noopener"
+             aria-label="Открыть карточку Dynamite Gym в 2ГИС">
+            <img src="assets/2gis-map.webp" alt="Карта 2ГИС: Dynamite Gym, просп. Ямашева, 71А"
+                 width="960" height="640" loading="lazy" decoding="async"
+                 onerror="this.onerror=null;this.src='assets/2gis-map.jpg'">
+            <span class="map-gis-pin"><b>Dynamite Gym</b><small>просп. Ямашева, 71А, 3 этаж</small></span>
+            <span class="map-gis-open">Открыть в 2ГИС ↗</span>
+          </a>
         </div>
       </div>
     </div>
@@ -2925,20 +2960,20 @@
   // Карта: Яндекс / 2ГИС
   const mapFrame = document.getElementById('mapFrame')
   const mapButtons = document.querySelectorAll('[data-map]')
+  const mapGis = document.getElementById('mapGis')
   if (mapFrame && mapButtons.length) {
-    const MAPS = {
-      yandex: 'https://yandex.ru/map-widget/v1/?ll=49.135447%2C55.826170&mode=search&oid=101072557354&ol=biz&z=16',
-      gis: 'https://2gis.ru/kazan/search/Dynamite%20Gym',
-    }
     mapButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.map
-        if (!MAPS[key]) return
         if (key === 'gis') {
-          window.open(MAPS[key], '_blank', 'noopener')
+          mapFrame.hidden = true
+          if (mapGis) mapGis.classList.add('is-on')
+        } else if (key === 'yandex') {
+          if (mapGis) mapGis.classList.remove('is-on')
+          mapFrame.hidden = false
+        } else {
           return
         }
-        mapFrame.src = MAPS[key]
         mapButtons.forEach((b) => {
           b.classList.toggle('is-on', b === btn)
           b.setAttribute('aria-pressed', String(b === btn))
